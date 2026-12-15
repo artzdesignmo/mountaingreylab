@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* ============ themes (OpenX spec: default silver #EAEDEF) ============ */
+/* ============ themes (Mountain Grey Lab spec: default silver #EAEDEF) ============ */
 :root{ --accent:#8a867e; }
 [data-theme="silver"]{ --bg:#EAEDEF; --panel:#F6F8F9; --panel2:#ffffff; --ink:#1d2126; --muted:#6b7280; --line:#D5D9DC; --shadow:0 8px 28px rgba(20,24,30,.14); --chip:#eceff1; }
 [data-theme="white"]{ --bg:#ffffff; --panel:#f7f7f7; --panel2:#ffffff; --ink:#1d2126; --muted:#6b7280; --line:#e2e2e0; --shadow:0 8px 28px rgba(20,24,30,.12); --chip:#efefed; }
@@ -170,13 +170,14 @@ body.ed-hidden #expandRail{display:flex}
   .page{box-shadow:none;margin:0;page-break-after:always;break-after:page}
   .page:last-child{page-break-after:auto;break-after:auto}
 }
+.mgl-home{display:inline-flex;align-items:center;align-self:center;color:inherit;flex:none;line-height:0}.mgl-home svg{height:24px;width:auto;display:block}
 </style>
 </head>
 <body data-theme="silver" data-tab="edit">
 <header class="topbar">
   <button class="iconbtn" id="drawerBtn" aria-label="Menu">☰</button>
   <button class="iconbtn" id="collapseBtn" aria-label="Hide editor" title="Hide editor">«</button>
-  <div class="brand"><span class="dela">Letter Mo</span><small data-i18n="tagline">POCKET DOCUMENT STUDIO</small></div>
+  <a class="mgl-home" href="https://openx-mo.vercel.app/" aria-label="Mountain Grey Lab home"><svg viewBox="0 0 532 339" fill="currentColor" aria-hidden="true"><path d="M238.85,6.9c2.05,.03,4.1,.07,6.15,.1c1.68,3.79,2.48,7.3,3.09,11.39c3.27,20.21,8.63,39.41,14.97,58.86c.4,1.21,.79,2.42,1.19,3.66c6.8,20.82,6.8,20.82,10.81,30.95c3.21,8.35,5.42,16.93,7.75,25.56c3.59,13.25,7.73,26.31,11.94,39.37c1.08,3.37,2.16,6.75,3.23,10.12c1.34,4.18,2.68,8.37,4.01,12.55c4.3,13.42,8.55,26.85,12.78,40.29c1.49,4.72,2.98,9.44,4.47,14.16c.68,2.14,1.36,4.29,2.03,6.43c1.43,4.56,2.87,9.12,4.38,13.66c.24,.74,.48,1.49,.73,2.26c.63,1.92,1.27,3.83,1.91,5.75c.71,3.01,.57,4.13-.29,6.99c-.58,.01-1.16,.02-1.76,.03c-6.09,.11-12.17,.22-18.25,.34c-2.27,.05-4.54,.09-6.8,.13c-3.27,.06-6.54,.12-9.81,.18c-.5,.01-.5,.01-3.04,.05c-.96,.02-1.92,.04-2.91,.06c-.83,.02-1.67,.04-2.53,.05c-2.36,.13-4.65,.37-7,.67c-5.59,.64-11.14,.62-16.75,.6c-1.16,0-2.31,0-3.5,0c-3.78,0-7.56,0-11.34-.01c-2.63,0-5.27-.01-7.9-.01c-6.2,0-12.41-.01-18.61-.02c-7.07-.01-14.14-.01-21.21-.02c-14.53-.01-29.06-.03-43.59-.05c-.15,1.09-.3,2.17-.45,3.29c-.54,3.61-1.35,6.95-2.36,10.45c-.36,1.23-.71,2.46-1.07,3.73c-.19,.63-.37,1.26-.56,1.91c-.56,1.94-1.12,3.89-1.68,5.83c-2.73,9.5-2.73,9.5-3.88,11.79c62.33,0,124.67,0,187,0c.66-1.65,1.32-3.3,2-5c.96-1.84,1.94-3.67,2.95-5.48c.59-1.07,1.19-2.14,1.8-3.24c.64-1.14,1.28-2.29,1.94-3.47c.67-1.21,1.35-2.42,2.02-3.63c3.31-5.94,6.66-11.84,10.13-17.69c6.78-11.45,12.89-22.92,18.35-35.05c4.84-10.77,10.28-20.34,17.49-29.7c13.68-18.06,24.09-38.9,32.41-59.88c.46-1.13,.92-2.26,1.39-3.42c.39-1,.78-2.01,1.19-3.04c1.48-2.68,2.49-3.38,5.33-4.4c19.44,24.34,34.5,51.52,49,79c.39,.74,.78,1.47,1.18,2.23c3.27,6.24,6.33,12.5,9,19.02c4.8,11.64,10.28,22.16,17.13,32.74c6.11,9.48,11.37,19.33,16.39,29.43c.9,1.79,1.84,3.57,2.81,5.32c.24,.44,.24,.44,1.45,2.67c.44,.79,.88,1.58,1.33,2.39C526,329,526,329,524,333c-128.67,0-257.33,0-386,0c-1.04-5.2-.41-8.19,1.05-13.07c.23-.77,.45-1.53,.67-2.32c.71-2.44,1.43-4.87,2.16-7.3c.47-1.64,.95-3.29,1.43-4.94c3.48-11.95,3.48-11.95,4.69-14.37c-.59,.01-1.19,.01-1.8,.02c-14.55,.17-29.11,.33-43.66,.47c-7.04,.08-14.08,.15-21.11,.23c-6.81,.09-13.62,.15-20.43,.22c-2.58,.02-5.16,.05-7.74,.09C13.08,292.54,13.08,292.54,6,289c1.79-5.66,3.82-11.19,6-16.72c.27-.7,.55-1.41,.83-2.14c1.16-2.94,2.31-5.89,3.48-8.83c3.15-7.9,5.86-15.55,7.54-23.9c1.42-6.88,3.97-12.18,7.59-18.16c5.01-8.41,8.14-17.52,11.5-26.69c1.03-2.78,2.07-5.56,3.12-8.35c.68-1.83,1.36-3.66,2.05-5.49c2.85-7.66,5.83-15.26,8.89-22.84c.41-1.03,.83-2.06,1.26-3.12c.91-2.26,1.82-4.51,2.74-6.76c2.31,.18,2.31,.18,5,1c1.65,2.21,1.65,2.21,3.09,5.16c.53,1.09,1.07,2.18,1.62,3.31c.55,1.18,1.1,2.37,1.67,3.59c.28,.61,.57,1.22,.87,1.84c4.32,9.15,7.62,18.35,10.21,28.14c3.57,13.3,8.92,26.07,14.64,38.58c2.06,4.58,3.58,9.28,5.09,14.07c2.54,7.83,5.37,15.5,8.5,23.12c.37,.9,.73,1.8,1.11,2.73c1.7,4.07,3.46,8.05,5.47,11.97C120,283,120,283,120,285c10,0,20,0,30,0c.33-2.31,.66-4.62,1-7c.78-2.48,1.59-4.92,2.45-7.37c1.86-5.65,3.05-11.05,3.6-16.98c.07-.7,.14-1.4,.2-2.13c.14-1.44,.27-2.89,.41-4.34c1.8-18.42,7.75-32.67,16.54-48.76c5.39-10.24,9.19-20.97,12.49-32.04c.21-.69,.41-1.38,.63-2.09c3.76-12.52,6.99-25.16,10.12-37.85c7.54-30.58,15.05-60.7,27.09-89.86c1.5-3.66,2.96-7.33,4.42-11.01c3.58-9.07,3.58-9.07,5.19-13.09c.33-.85,.67-1.69,1.02-2.56c1.27-2.89,1.27-2.89,3.69-3.02Z"/></svg></a><div class="brand"><span class="dela">Letter</span><small data-i18n="tagline">POCKET DOCUMENT STUDIO</small></div>
   <div class="spacer"></div>
   <span class="countpill" id="pageCount">1 page</span>
   <button class="pillbtn pro" id="proBtn">Pro</button>
@@ -297,17 +298,17 @@ body.ed-hidden #expandRail{display:flex}
       <p class="lock" data-i18n="fontNote">Serif, Mono and Kai are Pro. The preview font also carries into PNG / JPG export.</p>
     </div>
     <div class="sec">
-      <h3 data-i18n="secPro">OpenX Pro</h3>
+      <h3 data-i18n="secPro">MGL Pro</h3>
       <p data-i18n="proNote">Pro unlocks all 4 templates, unlimited letterhead profiles, custom fonts, JPG export and batch file naming.</p>
       <div class="keyrow"><input id="proKeyIn" type="text" data-i18n-ph="keyPh" placeholder="OX1-XXXX-XXXX"><button class="btn" id="proKeyBtn" data-i18n="unlock">Unlock</button></div>
       <div class="msg" id="proMsg"></div>
-      <div class="actions"><button class="btn ghost" id="buyBtn" data-i18n="getPro">Get OpenX Pro</button></div>
+      <div class="actions"><button class="btn ghost" id="buyBtn" data-i18n="getPro">Get MGL Pro</button></div>
     </div>
     <div class="sec">
       <h3 data-i18n="secHow">How the markup works</h3>
       <div class="cheat" data-i18n="howText">Write in the mini-markup on the left; the A4 pages on the right update live. <code>#</code> <code>##</code> <code>###</code> headings, <code>*bold*</code>, <code>_italic_</code>, lists <code>-</code> and <code>1.</code>, tables <code>| a | b |</code>, quotes <code>&gt;</code>, <code>---</code> for a rule, <code>[pagebreak]</code> for a new page.</div>
     </div>
-    <p class="foot"><span data-i18n="footCopy">© 2026 OpenX Mo — a pocket document studio. Mini-markup inspired by Typst (Apache-2.0).</span><br><a href="https://openx-mo.vercel.app/" target="_blank" rel="noopener">OpenX</a> · <a href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener">Buy Me a Coffee</a> · <a href="https://github.com/typst/typst" target="_blank" rel="noopener">Typst</a></p>
+    <p class="foot"><span data-i18n="footCopy">© 2026 Mountain Grey Lab Mo — a pocket document studio. Mini-markup inspired by Typst (Apache-2.0).</span><br><a href="https://openx-mo.vercel.app/" target="_blank" rel="noopener">Mountain Grey Lab</a> · <a href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener">Buy Me a Coffee</a> · <a href="https://github.com/typst/typst" target="_blank" rel="noopener">Typst</a></p>
   </div>
 </aside>
 
@@ -315,11 +316,11 @@ body.ed-hidden #expandRail{display:flex}
   <div class="mbox">
     <button class="x" data-close="proModal">✕</button>
     <h2 data-i18n="proTitle">This one is Pro</h2>
-    <p data-i18n="proBody">OpenX Pro unlocks the full letter desk — all templates, unlimited letterhead profiles, custom fonts, JPG export and batch naming. One key unlocks every OpenX tool.</p>
+    <p data-i18n="proBody">MGL Pro unlocks the full letter desk — all templates, unlimited letterhead profiles, custom fonts, JPG export and batch naming. One key unlocks every Mountain Grey Lab tool.</p>
     <ul class="prolist"><li data-i18n="proLi1">Monthly US$9.99 · Yearly US$88 · Lifetime US$166</li><li data-i18n="proLi2">Keys are validated per device; offline checks are honoured for a while.</li></ul>
     <div class="keyrow"><input id="proKeyIn2" type="text" data-i18n-ph="keyPh" placeholder="OX1-XXXX-XXXX"><button class="btn" id="proKeyBtn2" data-i18n="unlock">Unlock</button></div>
     <div class="msg" id="proMsg2"></div>
-    <div class="actions"><button class="btn" id="buyBtn2" data-i18n="getPro">Get OpenX Pro</button></div>
+    <div class="actions"><button class="btn" id="buyBtn2" data-i18n="getPro">Get MGL Pro</button></div>
   </div>
 </div>
 
@@ -331,7 +332,7 @@ body.ed-hidden #expandRail{display:flex}
 /* ================= i18n ================= */
 const I18N={
 en:{tagline:"POCKET DOCUMENT STUDIO",edit:"Edit",preview:"Preview",zoom:"Zoom",zoomFit:"Fit",
-drawerTitle:"Letter desk",secLetterhead:"Letterhead",secTemplates:"Templates",secExport:"Export",secFont:"Document font",secPro:"OpenX Pro",secHow:"How the markup works",
+drawerTitle:"Letter desk",secLetterhead:"Letterhead",secTemplates:"Templates",secExport:"Export",secFont:"Document font",secPro:"MGL Pro",secHow:"How the markup works",
 lhNote:"Upload your own header and footer images, or type your company details. Saved on this device only.",
 lhNone:"None",lhImage:"Image",lhText:"Text",lhHeadImg:"Header image",lhFootImg:"Footer image",lhUpload:"Choose",
 lhImgNote:"Images are scaled to max 1200px wide and kept on this device.",
@@ -345,19 +346,19 @@ expPng:"Export PNG (all pages)",expPrint:"Print / Save as PDF",expPrefix:"File n
 fontDefault:"Default (sans)",fontSerif:"Serif",fontMono:"Mono",fontKai:"Kai (Chinese)",
 fontNote:"Serif, Mono and Kai are Pro. The preview font also carries into PNG / JPG export.",
 proNote:"Pro unlocks all 4 templates, unlimited letterhead profiles, custom fonts, JPG export and batch file naming.",
-unlock:"Unlock",getPro:"Get OpenX Pro",keyPh:"OX1-XXXX-XXXX",
-proTitle:"This one is Pro",proBody:"OpenX Pro unlocks the full letter desk — all templates, unlimited letterhead profiles, custom fonts, JPG export and batch naming. One key unlocks every OpenX tool.",
+unlock:"Unlock",getPro:"Get MGL Pro",keyPh:"OX1-XXXX-XXXX",
+proTitle:"This one is Pro",proBody:"MGL Pro unlocks the full letter desk — all templates, unlimited letterhead profiles, custom fonts, JPG export and batch naming. One key unlocks every Mountain Grey Lab tool.",
 proLi1:"Monthly US$9.99 · Yearly US$88 · Lifetime US$166",proLi2:"Keys are validated per device; offline checks are honoured for a while.",
 key_ok:"Pro unlocked — welcome aboard.",key_bad:"That key did not check out. Try again.",key_net:"Could not reach the license server. Check your connection and try again.",key_saved:"Checking…",
-needPro:"Pro feature — unlock OpenX Pro to use it.",proOn:"Pro ✓",proActive:"Pro is active on this device.",
+needPro:"Pro feature — unlock MGL Pro to use it.",proOn:"Pro ✓",proActive:"Pro is active on this device.",
 copied:"Copied",imgLoaded:"Letterhead image loaded",imgFail:"That file could not be read as an image.",
 lhRemoved:"Letterhead removed",profileSaved:"Profile saved",profileDeleted:"Profile deleted",profileCap:"Free keeps 1 letterhead profile — Pro keeps them all.",
 expDone:"Exported",expFail:"Export failed — try again.",
 advLabel:"Advanced · Markup",collapseEditor:"Hide editor",expandEditor:"Show editor",pvHint:"Click into a page to edit directly — no markup needed.",pvClickFirst:"Click into the preview first.",pvClear:"Clear",
 howText:"Write in the mini-markup on the left; the A4 pages on the right update live. <code>#</code> <code>##</code> <code>###</code> headings, <code>*bold*</code>, <code>_italic_</code>, lists <code>-</code> and <code>1.</code>, tables <code>| a | b |</code>, quotes <code>&gt;</code>, <code>---</code> for a rule, <code>[pagebreak]</code> for a new page. You can also click straight into the A4 preview on the right and type — no markup needed. The preview toolbar above the pages formats whatever your cursor is on.",
-footCopy:"© 2026 OpenX Mo — a pocket document studio. Mini-markup inspired by Typst (Apache-2.0)."},
+footCopy:"© 2026 Mountain Grey Lab Mo — a pocket document studio. Mini-markup inspired by Typst (Apache-2.0)."},
 zh:{tagline:"口袋文書工作室",edit:"編輯",preview:"預覽",zoom:"縮放",zoomFit:"適應",
-drawerTitle:"文書工作台",secLetterhead:"信頭信尾",secTemplates:"範本",secExport:"匯出",secFont:"文件字體",secPro:"OpenX Pro",secHow:"標記寫法",
+drawerTitle:"文書工作台",secLetterhead:"信頭信尾",secTemplates:"範本",secExport:"匯出",secFont:"文件字體",secPro:"MGL Pro",secHow:"標記寫法",
 lhNote:"上載自己嘅信頭／信尾圖片，或者直接打公司資料。只係存喺呢部裝置。",
 lhNone:"唔用",lhImage:"圖片",lhText:"文字",lhHeadImg:"信頭圖片",lhFootImg:"信尾圖片",lhUpload:"揀檔案",
 lhImgNote:"圖片會縮到最闊 1200px，只係存喺呢部裝置。",
@@ -371,17 +372,17 @@ expPng:"匯出 PNG（全部頁數）",expPrint:"列印／存做 PDF",expPrefix:"
 fontDefault:"預設（無襯線）",fontSerif:"襯線體",fontMono:"等寬體",fontKai:"楷體（中文）",
 fontNote:"襯線體、等寬體同楷體係 Pro。預覽字體會一併帶入 PNG／JPG 匯出。",
 proNote:"Pro 解鎖全部 4 個範本、無上限信頭檔案、自訂字體、JPG 匯出同批量檔名。",
-unlock:"解鎖",getPro:"拎 OpenX Pro",keyPh:"OX1-XXXX-XXXX",
-proTitle:"呢個係 Pro 功能",proBody:"OpenX Pro 解鎖完整文書台——全部範本、無上限信頭檔案、自訂字體、JPG 匯出同批量檔名。一條 key 解鎖全部 OpenX 工具。",
+unlock:"解鎖",getPro:"拎 MGL Pro",keyPh:"OX1-XXXX-XXXX",
+proTitle:"呢個係 Pro 功能",proBody:"MGL Pro 解鎖完整文書台——全部範本、無上限信頭檔案、自訂字體、JPG 匯出同批量檔名。一條 key 解鎖全部 Mountain Grey Lab 工具。",
 proLi1:"月費 US$9.99 · 年費 US$88 · 終身 US$166",proLi2:"每部裝置驗證一次 key；離線嗰陣會寬限一段時間。",
 key_ok:"Pro 已解鎖——歡迎。",key_bad:"呢條 key 驗唔到，再試一次。",key_net:"連唔到授權伺服器，檢查網絡再試。",key_saved:"檢查緊…",
-needPro:"Pro 功能——解鎖 OpenX Pro 先用到。",proOn:"Pro ✓",proActive:"呢部裝置已開通 Pro。",
+needPro:"Pro 功能——解鎖 MGL Pro 先用到。",proOn:"Pro ✓",proActive:"呢部裝置已開通 Pro。",
 copied:"已複製",imgLoaded:"信頭圖片已載入",imgFail:"讀唔到呢個圖片檔。",
 lhRemoved:"信頭信尾已清除",profileSaved:"檔案已儲存",profileDeleted:"檔案已刪除",profileCap:"免費版只 keep 1 個信頭檔案——Pro 無上限。",
 expDone:"已匯出",expFail:"匯出失敗——再試一次。",
 advLabel:"進階 · Markup",collapseEditor:"收起編輯器",expandEditor:"展開編輯器",pvHint:"撳入頁面直接改——唔使識標記。",pvClickFirst:"先撳入預覽。",pvClear:"清除格式",
 howText:"左邊用迷你標記寫，右邊 A4 即時更新。<code>#</code> <code>##</code> <code>###</code> 標題、<code>*粗體*</code>、<code>_斜體_</code>、清單 <code>-</code> 同 <code>1.</code>、表格 <code>| a | b |</code>、引言 <code>&gt;</code>、<code>---</code> 分隔線、<code>[pagebreak]</code> 換頁。亦可以直接撳入右邊 A4 預覽打字——唔使識標記。預覽上面嘅工具列可以幫游標位置嘅文字加格式。",
-footCopy:"© 2026 OpenX Mo — 口袋文書工作室。迷你標記靈感來自 Typst（Apache-2.0）。"}};
+footCopy:"© 2026 Mountain Grey Lab Mo — 口袋文書工作室。迷你標記靈感來自 Typst（Apache-2.0）。"}};
 let LANG="en";
 function T(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;}
 function applyLang(){
