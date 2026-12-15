@@ -31,6 +31,7 @@ button{font-family:inherit;cursor:pointer}input,select{font-family:inherit}
 .coffee{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
 .coffee svg{width:21px;height:21px}
 .stage{flex:1;position:relative;min-height:0;padding:14px}
+.benchwrap.drop{outline:3px dashed var(--accent);outline-offset:-10px}
 .benchwrap{position:absolute;inset:14px;border-radius:18px;overflow:hidden;box-shadow:0 18px 44px rgba(20,22,30,.22);border:1px solid rgba(20,22,30,.25)}
 #bench{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #bench:active{cursor:grabbing}
@@ -117,6 +118,18 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
     <button class="iconbtn" id="drawerClose" aria-label="Close">✕</button></div>
   <div class="drawerbody">
     <div class="dsec"><h3 data-i18n="presetTitle">Presets</h3><div class="chips" id="presetChips"></div></div>
+    <div class="dsec"><h3 data-i18n="imgTitle">Image glass</h3>
+      <div class="btnrow">
+        <button class="btn small primary" id="uploadBtn"><span data-i18n="uploadBtn">Upload a picture</span></button>
+        <button class="btn small" id="invertBtn"><span data-i18n="invertBtn">Invert shape</span></button>
+      </div>
+      <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp" hidden>
+      <div style="height:9px"></div>
+      <div class="chips" id="imgModeChips"></div>
+      <div class="sliderrow"><label data-i18n="sizeLab">Picture size</label><input type="range" id="imgSizeSlider" min="140" max="640" step="4" value="380"><output id="imgSizeOut">380</output></div>
+      <p class="foot" id="dropHint" style="margin-top:8px"></p>
+      <p class="foot" id="privacyNote" style="margin-top:4px"></p>
+    </div>
     <div class="dsec"><h3 data-i18n="readTitle">Live readouts</h3>
       <div class="readout">
         <div><span data-i18n="rInc">Incidence θ₁</span><b id="rInc">—</b></div>
@@ -279,6 +292,105 @@ function refractDir(d, n, n1, n2) {
   const k = eta * cosI - Math.sqrt(1 - sin2T);
   return V.norm({ x: eta * d.x + k * n.x, y: eta * d.y + k * n.y });
 }
+/* ---- image glass: a picture becomes a dielectric solid ----
+   el.img = { mw, mh, cov, gx, gy, rgb }: a coverage mask (0..1) sampled
+   from the picture's alpha channel (or its luminance), the mask's
+   gradient field, and the picture colours. Rays march through the mask;
+   where coverage crosses 0.5 is the glass surface, and the negated
+   gradient there is its outward normal — so the picture's silhouette
+   decides how the light bends. In coloured mode the beam is also
+   filtered by the picture colours it passes through. */
+function sampleField(f, mw, mh, u, v) {
+  u = Math.max(0, Math.min(mw - 1.001, u));
+  v = Math.max(0, Math.min(mh - 1.001, v));
+  const x0 = Math.floor(u), y0 = Math.floor(v), fx = u - x0, fy = v - y0;
+  const i = y0 * mw + x0;
+  const a = f[i], b = f[i + 1], c = f[i + mw], d = f[i + mw + 1];
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
+function imageLocal(el, p) {           // bench point -> mask pixel coords
+  const sc = el.img.mw / el.w;
+  const lp = V.rot(V.sub(p, { x: el.cx, y: el.cy }), -el.rot);
+  return { u: lp.x * sc + el.img.mw / 2, v: lp.y * sc + el.img.mh / 2, sc };
+}
+function rayImage(o, d, el, inside) {
+  const img = el.img, mw = img.mw, mh = img.mh, sc = mw / el.w;
+  const lo = imageLocal(el, o);
+  const ld = V.rot(d, -el.rot);        // unit vector (uniform scale)
+  let t0 = 0, t1 = Infinity;           // clip ray to the mask bbox
+  const slabs = [[lo.u, ld.x, mw], [lo.v, ld.y, mh]];
+  for (const slab of slabs) {
+    const p = slab[0], q = slab[1], lim = slab[2];
+    if (Math.abs(q) < 1e-9) { if (p < 0 || p > lim) return null; }
+    else {
+      let ta = (0 - p) / q, tb = (lim - p) / q;
+      if (ta > tb) { const tmp = ta; ta = tb; tb = tmp; }
+      t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+    }
+  }
+  if (t1 <= 0 || t0 > t1) return null;
+  const covAt = t => sampleField(img.cov, mw, mh, lo.u + ld.x * t, lo.v + ld.y * t);
+  const start = Math.max(t0, 0.3);
+  if (start > t1) return null;
+  const cStart = covAt(start);
+  let tHit = null;
+  if (!inside && cStart >= 0.5) {
+    tHit = start;                      // ray begins inside the silhouette
+  } else if (inside && cStart < 0.5) {
+    return null;                       // already out (numerical)
+  } else {
+    const step = 0.6;                  // mask pixels per marching step
+    let tPrev = start, cPrev = cStart;
+    for (let t = start + step; ; t += step) {
+      const tt = Math.min(t, t1);
+      const c = covAt(tt);
+      if ((cPrev - 0.5) * (c - 0.5) <= 0 && c !== cPrev) {
+        let loT = tPrev, hiT = tt;     // bisect the 0.5 crossing
+        for (let i = 0; i < 9; i++) {
+          const mid = (loT + hiT) / 2;
+          if ((covAt(mid) - 0.5) * (cPrev - 0.5) > 0) loT = mid; else hiT = mid;
+        }
+        tHit = (loT + hiT) / 2;
+        break;
+      }
+      tPrev = tt; cPrev = c;
+      if (tt >= t1) break;
+    }
+    if (tHit === null) {
+      if (!inside) return null;
+      tHit = t1;                       // leaves through the mask edge
+    }
+  }
+  const u = lo.u + ld.x * tHit, v = lo.v + ld.y * tHit;
+  const gx = sampleField(img.gx, mw, mh, u, v);
+  const gy = sampleField(img.gy, mw, mh, u, v);
+  const nLocal = Math.hypot(gx, gy) < 1e-4
+    ? { x: -ld.x, y: -ld.y }
+    : V.norm({ x: -gx, y: -gy });     // outward normal
+  return { t: tHit / sc, point: V.add(o, V.mul(d, tHit / sc)), normal: V.rot(nLocal, el.rot) };
+}
+function imageTintAlong(el, a, b) {
+  /* average picture colour along bench segment a->b, as a filter tint */
+  const img = el.img;
+  const la = imageLocal(el, a), lb = imageLocal(el, b);
+  const dist = Math.hypot(lb.u - la.u, lb.v - la.v);
+  const n = Math.max(2, Math.min(48, Math.round(dist / 3)));
+  let r = 0, g = 0, bl = 0, wSum = 0;
+  for (let i = 0; i <= n; i++) {
+    const f = i / n;
+    const u = la.u + (lb.u - la.u) * f, v = la.v + (lb.v - la.v) * f;
+    const cov = sampleField(img.cov, img.mw, img.mh, u, v);
+    if (cov < 0.05) continue;
+    const ui = Math.max(0, Math.min(img.mw - 1, Math.round(u)));
+    const vi = Math.max(0, Math.min(img.mh - 1, Math.round(v)));
+    const idx = (vi * img.mw + ui) * 3;
+    r += img.rgb[idx] * cov; g += img.rgb[idx + 1] * cov; bl += img.rgb[idx + 2] * cov;
+    wSum += cov;
+  }
+  if (wSum <= 0) return [1, 1, 1];
+  const ch = v => Math.max(0.04, Math.min(1, Math.pow(v / wSum / 255, 0.75)));
+  return [ch(r), ch(g), ch(bl)];
+}
 /*
  * Trace one wavelength from origin along dir through the bench.
  * elements: [{id,type:'prism'|'lens'|'mirror',...}]
@@ -290,7 +402,20 @@ function traceRay(origin, dir, lambdaNm, elements, screenX) {
   let pos = { x: origin.x, y: origin.y }, d = V.norm(dir);
   const d0 = { x: d.x, y: d.y };
   let medium = { n: 1, id: null };
+  let mediumEl = null;
   let incidence = null, tirCount = 0, screenY = null, hitGlass = false;
+  /* coloured image glass filters the beam: segTints[i] tints the segment
+     points[i] -> points[i+1]; `tint` is the running filter after exits */
+  let tint = [1, 1, 1];
+  const segTints = [];
+  let segStart = { x: origin.x, y: origin.y };
+  const pushSegTint = end => {
+    let f = null;
+    if (mediumEl && mediumEl.type === 'image' && mediumEl.mode === 'color')
+      f = imageTintAlong(mediumEl, segStart, end);
+    segTints.push(f ? [tint[0] * f[0], tint[1] * f[1], tint[2] * f[2]] : tint.slice());
+    return f;
+  };
   for (let bounce = 0; bounce < 16; bounce++) {
     let best = null;
     const consider = (hit, kind, el) => {
@@ -310,6 +435,8 @@ function traceRay(origin, dir, lambdaNm, elements, screenX) {
         }
       } else if (el.type === 'lens') {
         consider(rayEllipse(pos, d, el), 'glass', el);
+      } else if (el.type === 'image') {
+        consider(rayImage(pos, d, el, medium.id === el.id), 'glass', el);
       } else if (el.type === 'mirror') {
         const u = { x: Math.cos(el.rot), y: Math.sin(el.rot) };
         const a = V.sub({ x: el.cx, y: el.cy }, V.mul(u, el.len / 2));
@@ -332,10 +459,13 @@ function traceRay(origin, dir, lambdaNm, elements, screenX) {
     if (d.y > 1e-9) tExit = Math.min(tExit, (BENCH.H - pos.y) / d.y);
     if (d.y < -1e-9) tExit = Math.min(tExit, (0 - pos.y) / d.y);
     if (!best || tExit < best.hit.t) {
-      points.push(V.add(pos, V.mul(d, Math.max(0, tExit))));
+      const endP = V.add(pos, V.mul(d, Math.max(0, tExit)));
+      pushSegTint(endP);
+      points.push(endP);
       break;
     }
     const { hit, kind, el } = best;
+    const segFilter = pushSegTint(hit.point);
     points.push(hit.point);
     if (kind === 'screen') { screenY = hit.point.y; break; }
     let n = hit.normal;
@@ -356,13 +486,17 @@ function traceRay(origin, dir, lambdaNm, elements, screenX) {
         d = reflectDir(d, n);
       } else {
         d = rd;
+        if (!entering && segFilter)
+          tint = [tint[0] * segFilter[0], tint[1] * segFilter[1], tint[2] * segFilter[2]];
         medium = entering ? { n: glassN, id: el.id } : { n: 1, id: null };
+        mediumEl = entering ? el : null;
       }
     }
+    segStart = hit.point;
     pos = V.add(hit.point, V.mul(d, 0.05));
   }
   const deviation = Math.acos(Math.max(-1, Math.min(1, V.dot(d0, d)))) * 180 / Math.PI;
-  return { points, screenY, incidence, deviation, tirCount, hitGlass, finalDir: d };
+  return { points, segTints, tint, screenY, incidence, deviation, tirCount, hitGlass, finalDir: d };
 }
 /*ENGINE-END*/
 
@@ -375,26 +509,33 @@ const STR = {
     rInc: "Incidence θ₁", rDev: "Deviation δ · 550 nm",
     rN: "Refractive index n · 550 nm", rSpread: "Spectrum spread on screen",
     angleLab: "Beam angle", lightTitle: "Light", waveLab: "Wavelength", widthLab: "Parallel rays",
-    glassTitle: "Prism glass", elemTitle: "Bench elements",
+    glassTitle: "Glass material", elemTitle: "Bench elements",
+    imgTitle: "Image glass", uploadBtn: "Upload a picture", invertBtn: "Invert shape",
+    modeClear: "Clear glass", modeColor: "Coloured glass", sizeLab: "Picture size",
+    dropHint: "…or drag & drop a PNG / JPG / WebP onto the bench. The picture's silhouette becomes glass — a heart, a letter, a face all bend light differently. Transparent pictures use their alpha shape; photos use their dark areas (Invert shape flips it).",
+    privacy: "Your picture is processed locally in this browser only — nothing is uploaded to any server.",
+    imgAdded: "Picture added — drag it, spin it, scale it.",
+    imgBad: "That file is not a PNG / JPG / WebP picture.",
+    imgNone: "Select a picture element first.",
     addPrism: "+ Prism", addLens: "+ Lens", addMirror: "+ Mirror", delElem: "Remove selected",
     benchTitle: "Bench theme", exportTitle: "Export & share",
     pngHdBtn: "PNG 2048", shareBtn: "Share link", jsonBtn: "JSON save / load",
     howTitle: "How it works",
-    how: "Every ray obeys Snell's law at each glass surface, and the glass itself bends violet more than red — Cauchy dispersion, n(λ) = A + B/λ². Drag the prism, spin it with the round handle, slide the screen, or tilt the beam until the ray can no longer escape and reflects inside the glass: total internal reflection, the trick inside fibre-optic cables. Honest model, real angles — a teaching bench, not a laser safety device.",
+    how: "Every ray obeys Snell's law at each glass surface, and the glass itself bends violet more than red — Cauchy dispersion, n(λ) = A + B/λ². Drag the prism, spin it with the round handle, slide the screen, or tilt the beam until the ray can no longer escape and reflects inside the glass: total internal reflection, the trick inside fibre-optic cables. Upload your own picture and its silhouette becomes the glass — the shape itself decides how the light bends, and coloured-glass mode filters the beam through the picture's colours. Honest model, real angles — a teaching bench, not a laser safety device.",
     foot: "Prism Mo · OpenX lab · single HTML file, local-first, zero dependencies. Your bench never leaves the browser.",
-    proBlurb: "Free: white beam, crown-glass prism, screen spectrum, live angle readouts and PNG 1024. Pro unlocks flint + diamond glass, laser colours with a wavelength dial, extra prisms / lens / mirrors, parallel beams, Newton + lens + periscope presets, more bench themes, PNG 2048, share links and JSON save/load.",
+    proBlurb: "Free: white beam, crown-glass prism, one picture of your own as glass, screen spectrum, live angle readouts and PNG 1024. Pro unlocks several pictures at once, finer picture masks, flint/diamond picture glass, flint + diamond glass, laser colours with a wavelength dial, extra prisms / lens / mirrors, parallel beams, Newton + lens + periscope presets, more bench themes, PNG 2048, share links and JSON save/load.",
     keyPh: "Paste your license key", validate: "Validate", close: "Close",
     proActive: "Pro is active on this device.", keyOk: "Pro unlocked — thank you!", keyBad: "That key did not validate.",
     checkoutSoon: "Checkout opening soon — Pro keys are on their way.",
     copied: "Share link copied.", saved: "Bench saved as JSON.", loaded: "Bench loaded.",
     jsonAsk: "OK = save bench as JSON · Cancel = load a JSON file",
     curveNote: "Refractive index n(λ) of the selected glass — steeper curve, wider rainbow.",
-    presets: { rainbow: "Rainbow", tir: "Trapped light", newton: "Newton recombine", lens: "Lens focus", periscope: "Periscope" },
+    presets: { rainbow: "Rainbow", heart: "Heart glass", tir: "Trapped light", newton: "Newton recombine", lens: "Lens focus", periscope: "Periscope" },
     lights: { white: "White beam", laser: "Laser" },
     glasses: { crown: "Crown glass", flint: "Flint glass", diamond: "Diamond" },
     benches: { midnight: "Midnight", paper: "Paper", blueprint: "Blueprint", ember: "Ember", violet: "Violet lab" },
     statTir: "TOTAL INTERNAL REFLECTION", statMiss: "beam misses the glass", statOk: "spectrum on screen",
-    elemNames: { prism: "prism", lens: "lens", mirror: "mirror" },
+    elemNames: { prism: "prism", lens: "lens", mirror: "mirror", image: "image glass" },
     maxElem: "Bench is full — remove an element first.", noPrism: "Add a prism first."
   },
   zh: {
@@ -404,27 +545,34 @@ const STR = {
     rInc: "入射角 θ₁", rDev: "偏向角 δ · 550 nm",
     rN: "折射率 n · 550 nm", rSpread: "屏幕光譜闊度",
     angleLab: "光束角度", lightTitle: "光源", waveLab: "波長", widthLab: "平行光線",
-    glassTitle: "稜鏡玻璃", elemTitle: "枱面元件",
+    glassTitle: "玻璃材質", elemTitle: "枱面元件",
+    imgTitle: "圖片玻璃", uploadBtn: "上傳圖片", invertBtn: "反轉形態",
+    modeClear: "透明玻璃", modeColor: "彩色玻璃", sizeLab: "圖片大小",
+    dropHint: "…或者將 PNG／JPG／WebP 拖放入實驗枱。圖片嘅輪廓會變成玻璃——心形、字母、人像剪影，折射出嚟嘅效果都唔同。有透明底嘅圖用 alpha 形態；相片就用暗位做實體（反轉形態可以掉轉）。",
+    privacy: "圖片只會喺你部瀏覽器本地處理，唔會上傳去任何伺服器。",
+    imgAdded: "圖片已加入——拖得、轉得、縮放得。",
+    imgBad: "呢個檔唔係 PNG／JPG／WebP 圖片。",
+    imgNone: "先揀一塊圖片玻璃。",
     addPrism: "+ 稜鏡", addLens: "+ 透鏡", addMirror: "+ 鏡",
     delElem: "移除已選元件",
     benchTitle: "實驗枱主題", exportTitle: "匯出與分享",
     pngHdBtn: "PNG 2048", shareBtn: "分享連結", jsonBtn: "JSON 存取",
     howTitle: "點運作",
-    how: "每一條光線喺每個玻璃面都跟足司乃耳定律，而玻璃本身折紫光勁過紅光——呢個就係柯西色散 n(λ) = A + B/λ²。拖郁稜鏡、用圓形手柄轉佢、移吓屏幕，或者傾斜光束到光線逃唔出玻璃、喺入面反射——全內反射，光纖入面就係用呢招。模型誠實、角度真實，係教學實驗枱，唔係激光安全設備。",
+    how: "每一條光線喺每個玻璃面都跟足司乃耳定律，而玻璃本身折紫光勁過紅光——呢個就係柯西色散 n(λ) = A + B/λ²。拖郁稜鏡、用圓形手柄轉佢、移吓屏幕，或者傾斜光束到光線逃唔出玻璃、喺入面反射——全內反射，光纖入面就係用呢招。上傳你自己張圖，佢嘅輪廓就變成玻璃——形態本身決定光點折，彩色玻璃模式仲會用圖片嘅顏色做濾光。模型誠實、角度真實，係教學實驗枱，唔係激光安全設備。",
     foot: "Prism Mo · OpenX 實驗室 · 單一 HTML，本地優先，零依賴。你嘅實驗枱唔會離開瀏覽器。",
-    proBlurb: "免費：白光束、冕牌玻璃稜鏡、屏幕光譜、即時角度讀數同 PNG 1024。Pro 解鎖燧石＋鑽石玻璃、激光顏色連波長掣、額外稜鏡／透鏡／鏡、平行光束、牛頓重組＋透鏡聚焦＋潛望鏡預設、更多實驗枱主題、PNG 2048、分享連結同 JSON 存取。",
+    proBlurb: "免費：白光束、冕牌玻璃稜鏡、一張自己嘅圖片做玻璃、屏幕光譜、即時角度讀數同 PNG 1024。Pro 解鎖同時多張圖片、更高解析度輪廓、圖片玻璃用燧石／鑽石、燧石＋鑽石玻璃、激光顏色連波長掣、額外稜鏡／透鏡／鏡、平行光束、牛頓重組＋透鏡聚焦＋潛望鏡預設、更多實驗枱主題、PNG 2048、分享連結同 JSON 存取。",
     keyPh: "貼上你嘅授權 key", validate: "驗證", close: "關閉",
     proActive: "Pro 已喺呢部裝置啟用。", keyOk: "Pro 已解鎖——多謝！", keyBad: "呢條 key 驗唔到。",
     checkoutSoon: "結帳即將開通——Pro key 就嚟到。",
     copied: "分享連結已複製。", saved: "實驗枱已存做 JSON。", loaded: "實驗枱已載入。",
     jsonAsk: "確定＝存做 JSON · 取消＝載入 JSON 檔",
     curveNote: "已選玻璃嘅折射率 n(λ)——曲線越斜，彩虹越闊。",
-    presets: { rainbow: "彩虹", tir: "困住嘅光", newton: "牛頓重組", lens: "透鏡聚焦", periscope: "潛望鏡" },
+    presets: { rainbow: "彩虹", heart: "心形玻璃", tir: "困住嘅光", newton: "牛頓重組", lens: "透鏡聚焦", periscope: "潛望鏡" },
     lights: { white: "白光束", laser: "激光" },
     glasses: { crown: "冕牌玻璃", flint: "燧石玻璃", diamond: "鑽石" },
     benches: { midnight: "午夜", paper: "紙面", blueprint: "藍圖", ember: "餘燼", violet: "紫光實驗室" },
     statTir: "全內反射", statMiss: "光束冇打中玻璃", statOk: "光譜已上屏幕",
-    elemNames: { prism: "稜鏡", lens: "透鏡", mirror: "鏡" },
+    elemNames: { prism: "稜鏡", lens: "透鏡", mirror: "鏡", image: "圖片玻璃" },
     maxElem: "枱面滿咗——先移除一個元件。", noPrism: "先加一個稜鏡。"
   }
 };
@@ -443,9 +591,115 @@ let nextId = 1;
 const mkPrism = (cx, cy, R, rot, material) => ({ id: nextId++, type: "prism", cx, cy, R, rot, material });
 const mkLens = (cx, cy, rot) => ({ id: nextId++, type: "lens", cx, cy, a: 34, b: 150, rot: rot || 0 });
 const mkMirror = (cx, cy, rot) => ({ id: nextId++, type: "mirror", cx, cy, len: 230, rot });
+
+/* ---- image glass: picture -> coverage mask + gradient + colours ---- */
+function blurField(f, w, h) {
+  const src = Float32Array.from(f);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let sum = 0, n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+      sum += src[yy * w + xx]; n++;
+    }
+    f[y * w + x] = sum / n;
+  }
+}
+function buildImageData(source, maxSide, invert) {
+  const sw = source.width, sh = source.height;
+  const scale = Math.min(1, maxSide / Math.max(sw, sh));
+  const mw = Math.max(8, Math.round(sw * scale)), mh = Math.max(8, Math.round(sh * scale));
+  const c = document.createElement("canvas"); c.width = mw; c.height = mh;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(source, 0, 0, mw, mh);
+  const px = g.getImageData(0, 0, mw, mh).data;
+  let hasAlpha = false;
+  for (let i = 3; i < px.length; i += 4) if (px[i] < 250) { hasAlpha = true; break; }
+  const cov = new Float32Array(mw * mh);
+  const rgb = new Uint8ClampedArray(mw * mh * 3);
+  for (let i = 0, j = 0; i < px.length; i += 4, j++) {
+    let cover;
+    if (hasAlpha) {
+      cover = px[i + 3] / 255;                    // silhouette from alpha
+    } else {
+      const lum = (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255;
+      cover = Math.max(0, Math.min(1, (0.68 - lum) / 0.36));  // dark = solid
+    }
+    cov[j] = invert ? 1 - cover : cover;
+    rgb[j * 3] = px[i]; rgb[j * 3 + 1] = px[i + 1]; rgb[j * 3 + 2] = px[i + 2];
+  }
+  /* smooth over a constant bench-space radius at any mask resolution,
+     so surface normals (and the spectrum) agree free vs Pro */
+  const blurPasses = Math.max(2, Math.round(maxSide / 80));
+  for (let i = 0; i < blurPasses; i++) blurField(cov, mw, mh);
+  const gx = new Float32Array(mw * mh), gy = new Float32Array(mw * mh);
+  for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+    const xm = Math.max(0, x - 1), xp = Math.min(mw - 1, x + 1);
+    const ym = Math.max(0, y - 1), yp = Math.min(mh - 1, y + 1);
+    gx[y * mw + x] = (cov[y * mw + xp] - cov[y * mw + xm]) / (xp - xm);
+    gy[y * mw + x] = (cov[yp * mw + x] - cov[ym * mw + x]) / (yp - ym);
+  }
+  return { mw, mh, cov, gx, gy, rgb, hasAlpha };
+}
+function buildImageView(source, data) {
+  const sc = Math.min(1, 640 / Math.max(source.width, source.height));
+  const img = document.createElement("canvas");
+  img.width = Math.max(2, Math.round(source.width * sc));
+  img.height = Math.max(2, Math.round(source.height * sc));
+  img.getContext("2d").drawImage(source, 0, 0, img.width, img.height);
+  const sil = document.createElement("canvas"); sil.width = data.mw; sil.height = data.mh;
+  const sg = sil.getContext("2d");
+  const simg = sg.createImageData(data.mw, data.mh);
+  const edge = document.createElement("canvas"); edge.width = data.mw; edge.height = data.mh;
+  const eg = edge.getContext("2d");
+  const eimg = eg.createImageData(data.mw, data.mh);
+  for (let j = 0; j < data.mw * data.mh; j++) {
+    simg.data[j * 4] = 130; simg.data[j * 4 + 1] = 180; simg.data[j * 4 + 2] = 240;
+    simg.data[j * 4 + 3] = Math.round(255 * Math.min(1, data.cov[j] * 1.1));
+    const gm = Math.hypot(data.gx[j], data.gy[j]);
+    eimg.data[j * 4] = 185; eimg.data[j * 4 + 1] = 220; eimg.data[j * 4 + 2] = 255;
+    eimg.data[j * 4 + 3] = Math.round(255 * Math.min(1, gm * 2.6));
+  }
+  sg.putImageData(simg, 0, 0); eg.putImageData(eimg, 0, 0);
+  return { img, sil, edge };
+}
+function mkImage(source, opts) {
+  opts = opts || {};
+  const data = buildImageData(source, state.PRO ? 256 : 160, !!opts.invert);
+  const aspect = source.height / source.width;
+  let w = opts.w || 380;
+  if (aspect > 1) w = Math.min(w, 430 / aspect);
+  return { id: nextId++, type: "image",
+    cx: opts.cx !== undefined ? opts.cx : 560,
+    cy: opts.cy !== undefined ? opts.cy : 340,
+    rot: opts.rot || 0, w,
+    material: opts.material || "crown",
+    mode: opts.mode || state.imgMode || "color",
+    invert: !!opts.invert, shape: opts.shape || null,
+    img: data, view: buildImageView(source, data), source };
+}
+function heartSource() {
+  const c = document.createElement("canvas"); c.width = c.height = 512;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 50, 0, 470);
+  grad.addColorStop(0, "#ffd9e8"); grad.addColorStop(0.45, "#ff8fb8"); grad.addColorStop(1, "#e84a7f");
+  g.fillStyle = grad;
+  const s = 512;
+  g.beginPath();
+  g.moveTo(s * 0.5, s * 0.88);
+  g.bezierCurveTo(s * 0.08, s * 0.60, s * 0.06, s * 0.30, s * 0.24, s * 0.16);
+  g.bezierCurveTo(s * 0.38, s * 0.05, s * 0.50, s * 0.14, s * 0.50, s * 0.26);
+  g.bezierCurveTo(s * 0.50, s * 0.14, s * 0.62, s * 0.05, s * 0.76, s * 0.16);
+  g.bezierCurveTo(s * 0.94, s * 0.30, s * 0.92, s * 0.60, s * 0.50, s * 0.88);
+  g.closePath(); g.fill();
+  return c;
+}
+const imageHeight = el => el.w * el.img.mh / el.img.mw;
 function presetScene(name) {
   nextId = 1;
   switch (name) {
+    case "heart": return { angle: -18, sourceY: 300, screenX: 1075, light: "white", rays: 1,
+      elements: [mkImage(heartSource(), { cx: 540, cy: 310, w: 400, rot: -0.18, mode: "color", shape: "heart" })] };
     case "tir": return { angle: 12, sourceY: 240, screenX: 1075, light: "white", rays: 1,
       elements: [mkPrism(500, 330, 185, 0, "crown")] };
     case "newton": return { angle: -14, sourceY: 368, screenX: 1100, light: "white", rays: 1,
@@ -464,7 +718,7 @@ const state = {
   lang: store.get("prismmo_lang", "en"),
   theme: store.get("prismmo_theme", "silver"),
   bench: store.get("prismmo_bench", "midnight"),
-  preset: "rainbow", light: "white", lambda: 550, rays: 1,
+  preset: "rainbow", light: "white", lambda: 550, rays: 1, imgMode: "color",
   angle: -14, sourceY: 368, screenX: 1075,
   elements: [], selectedId: null
 };
@@ -479,7 +733,22 @@ function applyScene(sc) {
 }
 function sceneJSON() {
   return { angle: state.angle, sourceY: state.sourceY, screenX: state.screenX,
-    light: state.light, lambda: state.lambda, rays: state.rays, elements: state.elements };
+    light: state.light, lambda: state.lambda, rays: state.rays,
+    elements: state.elements.map(el => el.type === "image"
+      ? { type: "image", cx: el.cx, cy: el.cy, rot: el.rot, w: el.w,
+          material: el.material, mode: el.mode, invert: el.invert, shape: el.shape }
+      : el) };
+}
+function reviveScene(sc) {
+  /* uploaded pictures stay on the device: only built-in shapes revive */
+  sc.elements = (sc.elements || []).map(el => {
+    if (el.type !== "image") { el.id = nextId++; return el; }
+    if (el.shape === "heart")
+      return mkImage(heartSource(), { cx: el.cx, cy: el.cy, rot: el.rot, w: el.w,
+        material: el.material, mode: el.mode, invert: el.invert, shape: "heart" });
+    return null;
+  }).filter(Boolean);
+  return sc;
 }
 const T = k => STR[state.lang][k];
 const selectedEl = () => state.elements.find(e => e.id === state.selectedId) || null;
@@ -513,10 +782,11 @@ function traceBench() {
     spread = Math.max(...ys) - Math.min(...ys);
   }
   const prism = firstPrism();
+  const anyGlass = prism || state.elements.find(e => e.type === "image") || null;
   lastRead = {
     incidence: ref ? ref.res.incidence : null,
     deviation: ref && ref.res.hitGlass ? ref.res.deviation : null,
-    n: prism ? refractiveIndex(prism.material, 550) : null,
+    n: anyGlass ? refractiveIndex(anyGlass.material, 550) : null,
     spread, tir: ref ? ref.res.tirCount : 0,
     hitGlass: ref ? ref.res.hitGlass : false,
     onScreen: hits.length > 0
@@ -571,39 +841,46 @@ function drawScene(c, scale, ox, oy) {
       c.save(); c.translate(el.cx, el.cy); c.rotate(el.rot);
       c.beginPath(); c.ellipse(0, 0, el.a, el.b, 0, 0, Math.PI * 2);
       c.fillStyle = th.glass; c.fill(); c.restore();
+    } else if (el.type === "image") {
+      const ih = imageHeight(el);
+      c.save(); c.translate(el.cx, el.cy); c.rotate(el.rot);
+      c.globalAlpha = 0.45;
+      c.drawImage(el.view.sil, -el.w / 2, -ih / 2, el.w, ih);
+      c.globalAlpha = el.mode === "color" ? 0.60 : 0.28;
+      c.drawImage(el.view.img, -el.w / 2, -ih / 2, el.w, ih);
+      c.globalAlpha = 1;
+      c.restore();
     }
   }
   /* beams */
   c.lineCap = "round"; c.lineJoin = "round";
   if (th.dark) c.globalCompositeOperation = "lighter";
-  const beamPath = (pts, from) => {
-    c.beginPath();
-    for (let i = from; i < pts.length; i++)
-      i === from ? c.moveTo(pts[i].x, pts[i].y) : c.lineTo(pts[i].x, pts[i].y);
-  };
   for (const r of rays) {
     const pts = r.res.points;
     if (pts.length < 2) continue;
     const [R, G, B] = wavelengthRGB(r.lam);
-    const col = `rgb(${R},${G},${B})`;
     const splitAt = (state.light === "white" && r.res.hitGlass) ? 1 : 0;
-    if (splitAt === 1) {
+    if (splitAt === 1 && Math.abs(r.lam - 550) < 7) {
       /* incoming white segment, drawn once per offset (only on 550 sample) */
-      if (Math.abs(r.lam - 550) < 7) {
-        c.strokeStyle = th.dark ? "rgba(255,255,255,.95)" : "rgba(70,66,58,.9)";
-        c.lineWidth = 3.4; c.shadowColor = "rgba(255,255,255,.85)"; c.shadowBlur = th.dark ? 16 : 0;
-        c.beginPath(); c.moveTo(pts[0].x, pts[0].y); c.lineTo(pts[1].x, pts[1].y); c.stroke();
-        c.shadowBlur = 0;
-      }
+      c.strokeStyle = th.dark ? "rgba(255,255,255,.95)" : "rgba(70,66,58,.9)";
+      c.lineWidth = 3.4; c.shadowColor = "rgba(255,255,255,.85)"; c.shadowBlur = th.dark ? 16 : 0;
+      c.beginPath(); c.moveTo(pts[0].x, pts[0].y); c.lineTo(pts[1].x, pts[1].y); c.stroke();
+      c.shadowBlur = 0;
     }
-    c.strokeStyle = col; c.globalAlpha = th.dark ? 0.05 : 0.10; c.lineWidth = 4.5;
-    beamPath(pts, splitAt); c.stroke();
-    c.globalAlpha = th.dark ? 0.62 : 0.80; c.lineWidth = 1.7;
-    c.shadowColor = col; c.shadowBlur = th.dark ? 7 : 3;
-    beamPath(pts, splitAt); c.stroke();
-    c.shadowBlur = 0; c.globalAlpha = 1;
+    for (let i = splitAt; i < pts.length - 1; i++) {
+      const tn = r.res.segTints[i] || [1, 1, 1];
+      const col = `rgb(${Math.round(R * tn[0])},${Math.round(G * tn[1])},${Math.round(B * tn[2])})`;
+      c.strokeStyle = col; c.globalAlpha = th.dark ? 0.05 : 0.10; c.lineWidth = 4.5;
+      c.beginPath(); c.moveTo(pts[i].x, pts[i].y); c.lineTo(pts[i + 1].x, pts[i + 1].y); c.stroke();
+      c.globalAlpha = th.dark ? 0.62 : 0.80; c.lineWidth = 1.7;
+      c.shadowColor = col; c.shadowBlur = th.dark ? 7 : 3;
+      c.beginPath(); c.moveTo(pts[i].x, pts[i].y); c.lineTo(pts[i + 1].x, pts[i + 1].y); c.stroke();
+      c.shadowBlur = 0; c.globalAlpha = 1;
+    }
     /* spectrum tick where the ray lands on the screen */
     if (r.res.screenY !== null && r.off === 0) {
+      const tn = r.res.tint || [1, 1, 1];
+      const col = `rgb(${Math.round(R * tn[0])},${Math.round(G * tn[1])},${Math.round(B * tn[2])})`;
       c.fillStyle = col; c.shadowColor = col; c.shadowBlur = th.dark ? 14 : 4;
       c.fillRect(sx + 1, r.res.screenY - 3.4, 12, 6.8);
       c.shadowBlur = 0;
@@ -640,6 +917,13 @@ function drawScene(c, scale, ox, oy) {
       c.beginPath(); c.moveTo(0, -el.b - 26); c.lineTo(0, el.b + 26);
       c.strokeStyle = th.muted; c.lineWidth = 1; c.setLineDash([5, 6]); c.stroke(); c.setLineDash([]);
       c.restore();
+    } else if (el.type === "image") {
+      const ih = imageHeight(el);
+      c.save(); c.translate(el.cx, el.cy); c.rotate(el.rot);
+      c.globalAlpha = sel ? 0.95 : 0.65;
+      c.drawImage(el.view.edge, -el.w / 2, -ih / 2, el.w, ih);
+      c.globalAlpha = 1;
+      c.restore();
     } else if (el.type === "mirror") {
       const u = { x: Math.cos(el.rot), y: Math.sin(el.rot) };
       const ctr = { x: el.cx, y: el.cy };
@@ -664,8 +948,20 @@ function drawScene(c, scale, ox, oy) {
       c.beginPath(); c.arc(hp.x, hp.y, 5.5, -0.4, Math.PI * 1.25);
       c.strokeStyle = th.ink; c.lineWidth = 2; c.stroke();
       c.font = "600 14px 'IBM Plex Mono',monospace"; c.fillStyle = th.muted; c.textBaseline = "alphabetic";
+      if (el.type === "image") {
+        const sp = scaleHandlePos(el);
+        c.beginPath(); c.rect(sp.x - 10, sp.y - 10, 20, 20);
+        c.fillStyle = th.dark ? "#22252e" : "#fff"; c.fill();
+        c.strokeStyle = th.edge; c.lineWidth = 2.2; c.stroke();
+        c.beginPath();
+        c.moveTo(sp.x - 4.5, sp.y + 4.5); c.lineTo(sp.x + 4.5, sp.y - 4.5);
+        c.moveTo(sp.x + 0.5, sp.y - 4.5); c.lineTo(sp.x + 4.5, sp.y - 4.5); c.lineTo(sp.x + 4.5, sp.y - 0.5);
+        c.strokeStyle = th.ink; c.lineWidth = 2; c.stroke();
+      }
       const label = el.type === "prism" ? T("glasses")[el.material] : T("elemNames")[el.type];
-      c.fillText(label, el.cx - c.measureText(label).width / 2, el.cy + (el.type === "prism" ? el.R * 0.62 : 34));
+      const labelDy = el.type === "prism" ? el.R * 0.62
+        : el.type === "image" ? imageHeight(el) / 2 + 26 : 34;
+      c.fillText(label, el.cx - c.measureText(label).width / 2, el.cy + labelDy);
     }
   }
   /* light source device */
@@ -684,9 +980,16 @@ function drawScene(c, scale, ox, oy) {
   c.restore();
 }
 function rotateHandlePos(el) {
-  const dist = el.type === "prism" ? el.R + 38 : el.type === "lens" ? el.b + 34 : el.len / 2 + 30;
+  const dist = el.type === "prism" ? el.R + 38
+    : el.type === "lens" ? el.b + 34
+    : el.type === "image" ? imageHeight(el) / 2 + 38
+    : el.len / 2 + 30;
   const t = el.rot - Math.PI / 2;
   return { x: el.cx + dist * Math.cos(t), y: el.cy + dist * Math.sin(t) };
+}
+function scaleHandlePos(el) {
+  const p = V.rot({ x: el.w / 2 + 6, y: imageHeight(el) / 2 + 6 }, el.rot);
+  return { x: el.cx + p.x, y: el.cy + p.y };
 }
 function render() {
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
@@ -711,7 +1014,8 @@ function drawCurve() {
   const cv = $("curve"), c = cv.getContext("2d");
   const W = cv.width, H = cv.height, padL = 74, padR = 22, padT = 22, padB = 40;
   const prism = firstPrism();
-  const mat = prism ? prism.material : "crown";
+  const anyGlass = prism || state.elements.find(e => e.type === "image") || null;
+  const mat = anyGlass ? anyGlass.material : "crown";
   const nMin = refractiveIndex(mat, 700), nMax = refractiveIndex(mat, 380);
   const span = Math.max(0.01, nMax - nMin);
   const X = lam => padL + (lam - 380) / 320 * (W - padL - padR);
@@ -768,11 +1072,23 @@ function refreshUI() {
   $("drawerFoot").textContent = T("foot");
   $("proBlurb").textContent = T("proBlurb");
   $("curveNote").textContent = T("curveNote");
+  $("dropHint").textContent = T("dropHint");
+  $("privacyNote").textContent = T("privacy");
+  const selImg = selectedEl() && selectedEl().type === "image" ? selectedEl() : null;
+  chipRow($("imgModeChips"),
+    [{ key: "clear", label: T("modeClear") }, { key: "color", label: T("modeColor") }],
+    selImg ? selImg.mode : state.imgMode, k => {
+      state.imgMode = k;
+      const im = selectedEl() && selectedEl().type === "image" ? selectedEl() : null;
+      if (im) im.mode = k;
+      refreshUI(); render();
+    });
+  syncImgSize();
   $("proKeyIn").placeholder = T("keyPh");
   $("validateKeyBtn").textContent = T("validate");
   $("proClose").textContent = T("close");
   chipRow($("presetChips"),
-    ["rainbow", "tir", "newton", "lens", "periscope"].map(k => ({ key: k, label: T("presets")[k], pro: PRO_PRESETS.includes(k) })),
+    ["rainbow", "heart", "tir", "newton", "lens", "periscope"].map(k => ({ key: k, label: T("presets")[k], pro: PRO_PRESETS.includes(k) })),
     state.preset, k => {
       if (PRO_PRESETS.includes(k) && !state.PRO) return needPro();
       state.preset = k; applyScene(presetScene(k)); refreshUI(); render();
@@ -784,12 +1100,17 @@ function refreshUI() {
       if (k === "laser" && !state.PRO) return needPro();
       state.light = k; refreshUI(); render();
     });
-  const prism = selectedEl() && selectedEl().type === "prism" ? selectedEl() : firstPrism();
+  const glassTarget = () => {
+    const sel = selectedEl();
+    if (sel && (sel.type === "prism" || sel.type === "image")) return sel;
+    return firstPrism() || state.elements.find(e => e.type === "image") || null;
+  };
+  const prism = glassTarget();
   chipRow($("glassChips"),
     ["crown", "flint", "diamond"].map(k => ({ key: k, label: T("glasses")[k], pro: PRO_GLASSES.includes(k) })),
     prism ? prism.material : null, k => {
       if (PRO_GLASSES.includes(k) && !state.PRO) return needPro();
-      const p = selectedEl() && selectedEl().type === "prism" ? selectedEl() : firstPrism();
+      const p = glassTarget();
       if (!p) return toast(T("noPrism"));
       p.material = k; state.selectedId = p.id; refreshUI(); render();
     });
@@ -800,6 +1121,12 @@ function refreshUI() {
       state.bench = k; store.set("prismmo_bench", k); refreshUI(); render();
     });
   syncSliders();
+}
+function syncImgSize() {
+  const im = selectedEl() && selectedEl().type === "image" ? selectedEl() : null;
+  const v = im ? Math.round(im.w) : 380;
+  $("imgSizeSlider").value = v;
+  $("imgSizeOut").textContent = v + "";
 }
 function syncSliders() {
   $("angleSlider").value = state.angle;
@@ -831,6 +1158,14 @@ function hitElement(p) {
       const lp = V.rot(V.sub(p, { x: el.cx, y: el.cy }), -el.rot);
       if ((lp.x * lp.x) / ((el.a + 16) ** 2) + (lp.y * lp.y) / (el.b ** 2) <= 1) return el;
     }
+    if (el.type === "image") {
+      const lp = V.rot(V.sub(p, { x: el.cx, y: el.cy }), -el.rot);
+      if (Math.abs(lp.x) <= el.w / 2 && Math.abs(lp.y) <= imageHeight(el) / 2) {
+        const lc = imageLocal(el, p);
+        if (sampleField(el.img.cov, el.img.mw, el.img.mh, lc.u, lc.v) > 0.18) return el;
+        if (Math.hypot(lp.x, lp.y) < 44) return el;
+      }
+    }
     if (el.type === "mirror") {
       const u = { x: Math.cos(el.rot), y: Math.sin(el.rot) };
       const rel = V.sub(p, { x: el.cx, y: el.cy });
@@ -844,6 +1179,7 @@ canvas.addEventListener("pointerdown", ev => {
   const p = toLogical(ev);
   canvas.setPointerCapture(ev.pointerId);
   const sel = selectedEl();
+  if (sel && sel.type === "image" && V.len(V.sub(p, scaleHandlePos(sel))) <= 28) { drag = { mode: "scale", el: sel }; return; }
   if (sel && V.len(V.sub(p, rotateHandlePos(sel))) <= 26) { drag = { mode: "rotate", el: sel }; return; }
   if (Math.hypot(p.x - 80, p.y - state.sourceY) <= 58) { drag = { mode: "source" }; return; }
   if (Math.abs(p.x - state.screenX) <= 24 && p.y > 40 && p.y < BENCH.H - 40) { drag = { mode: "screen" }; return; }
@@ -863,6 +1199,10 @@ canvas.addEventListener("pointermove", ev => {
     drag.el.cy = clamp(p.y + drag.dy, 90, BENCH.H - 90);
   } else if (drag.mode === "rotate") {
     drag.el.rot = Math.atan2(p.y - drag.el.cy, p.x - drag.el.cx) + Math.PI / 2;
+  } else if (drag.mode === "scale") {
+    const lp = V.rot(V.sub(p, { x: drag.el.cx, y: drag.el.cy }), -drag.el.rot);
+    drag.el.w = clamp(Math.max(lp.x * 2, lp.y * 2 * drag.el.img.mw / drag.el.img.mh), 140, 640);
+    syncImgSize();
   } else if (drag.mode === "source") {
     state.sourceY = clamp(p.y, 70, BENCH.H - 70);
   } else if (drag.mode === "screen") {
@@ -903,7 +1243,7 @@ function loadFromHash() {
   try {
     const sc = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
     if (!sc || !Array.isArray(sc.elements)) return false;
-    sc.elements.forEach(el => { el.id = nextId++; });
+    reviveScene(sc);
     applyScene(sc); state.preset = "";
     return true;
   } catch (e) { return false; }
@@ -1013,7 +1353,7 @@ $("jsonBtn").onclick = () => {
       f.text().then(txt => {
         try {
           const sc = JSON.parse(txt);
-          sc.elements.forEach(el => { el.id = nextId++; });
+          reviveScene(sc);
           applyScene(sc); state.preset = ""; refreshUI(); render(); toast(T("loaded"));
         } catch (e) { toast(T("keyBad")); }
       });
@@ -1021,6 +1361,56 @@ $("jsonBtn").onclick = () => {
     inp.click();
   }
 };
+/* ---- image glass: upload, drag & drop, invert, size ---- */
+function addImageFromSource(source, shape) {
+  const imgs = state.elements.filter(e => e.type === "image").length;
+  if (imgs >= 1 && !state.PRO) return needPro();
+  if (state.elements.length >= 6) return toast(T("maxElem"));
+  const el = mkImage(source, { shape: shape || null });
+  state.elements.push(el); state.selectedId = el.id; state.preset = "";
+  refreshUI(); render(); toast(T("imgAdded"));
+  return el;
+}
+function loadImageFile(file) {
+  if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) return toast(T("imgBad"));
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  im.onload = () => {
+    URL.revokeObjectURL(url);
+    const sc = Math.min(1, 1024 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.max(2, Math.round(im.naturalWidth * sc));
+    c.height = Math.max(2, Math.round(im.naturalHeight * sc));
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    addImageFromSource(c, null);
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); toast(T("imgBad")); };
+  im.src = url;
+}
+$("uploadBtn").onclick = () => $("imgFile").click();
+$("imgFile").onchange = e => { loadImageFile(e.target.files[0]); e.target.value = ""; };
+$("invertBtn").onclick = () => {
+  const im = selectedEl() && selectedEl().type === "image" ? selectedEl() : null;
+  if (!im) return toast(T("imgNone"));
+  im.invert = !im.invert;
+  im.img = buildImageData(im.source, state.PRO ? 256 : 160, im.invert);
+  im.view = buildImageView(im.source, im.img);
+  refreshUI(); render();
+};
+$("imgSizeSlider").oninput = e => {
+  const im = selectedEl() && selectedEl().type === "image" ? selectedEl() : null;
+  if (!im) { syncImgSize(); return toast(T("imgNone")); }
+  im.w = parseInt(e.target.value, 10);
+  $("imgSizeOut").textContent = im.w + "";
+  render();
+};
+const benchWrapEl = $("benchWrap");
+benchWrapEl.addEventListener("dragover", e => { e.preventDefault(); benchWrapEl.classList.add("drop"); });
+benchWrapEl.addEventListener("dragleave", () => benchWrapEl.classList.remove("drop"));
+benchWrapEl.addEventListener("drop", e => {
+  e.preventDefault(); benchWrapEl.classList.remove("drop");
+  if (e.dataTransfer && e.dataTransfer.files.length) loadImageFile(e.dataTransfer.files[0]);
+});
 new ResizeObserver(resize).observe($("benchWrap"));
 
 /* ---------------- init ---------------- */
@@ -1031,7 +1421,22 @@ resize();
 revalidatePro();
 window.__prism = { state, readouts: () => lastRead,
   applyPreset: name => { state.preset = name; applyScene(presetScene(name)); refreshUI(); render(); },
-  setPro: v => { state.PRO = v; refreshUI(); render(); } };
+  setPro: v => { state.PRO = v; refreshUI(); render(); },
+  trace: () => traceBench().map(r => ({ lam: r.lam, off: r.off,
+    deviation: r.res.deviation, incidence: r.res.incidence, tir: r.res.tirCount,
+    hitGlass: r.res.hitGlass, screenY: r.res.screenY,
+    segTints: r.res.segTints, tint: r.res.tint, points: r.res.points })),
+  loadImageDataURL: dataURL => new Promise(resolve => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      c.getContext("2d").drawImage(im, 0, 0);
+      resolve(addImageFromSource(c, null) || null);
+    };
+    im.onerror = () => resolve(null);
+    im.src = dataURL;
+  }) };
 </script>
 </body>
 </html>
