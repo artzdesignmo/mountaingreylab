@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ring — Pocket Ringtone Studio</title>
-<meta name="description" content="Ring Mo is a pocket ringtone studio: drop in your own song, trim the best 30 seconds on the waveform, preview the loop, and export a ringtone for iPhone or Android. Single HTML file, local-first, zero dependencies — your song never leaves the browser.">
-<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<meta name="description" content="Ring is a pocket ringtone studio: drop in your own song, trim the best 30 seconds on the waveform, preview the loop, and export a ringtone for iPhone or Android. Single HTML file, local-first, zero dependencies — your song never leaves the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -54,7 +53,6 @@ input,textarea,select{ font-family:inherit; }
   border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:999px;
   height:34px; padding:0 13px; font-size:13px; font-weight:700; white-space:nowrap; flex:0 0 auto;
 }
-.pillbtn.on{ background:var(--ink); color:var(--panel); border-color:var(--ink); }
 .coffee{ text-decoration:none; font-size:20px; line-height:1; color:#8a867e; padding:6px; }
 
 /* ---------- stage ---------- */
@@ -95,11 +93,6 @@ input,textarea,select{ font-family:inherit; }
   padding:7px 12px; font-size:13px;
 }
 .chip.on{ background:var(--ink); color:var(--panel); border-color:var(--ink); }
-.chip.locked{ opacity:.55; }
-.tag{
-  display:inline-block; font-size:9px; font-weight:700; letter-spacing:.08em; color:#fff; background:var(--accent);
-  border-radius:4px; padding:1px 4px; margin-left:4px; vertical-align:2px;
-}
 .transport{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; }
 .btn{
   border:1px solid var(--ink); background:var(--ink); color:var(--panel); border-radius:999px;
@@ -145,28 +138,7 @@ input[type="range"]{ width:100%; accent-color:var(--accent); }
 .guide ol li{ margin:3px 0; }
 .foot{ font-size:12px; color:var(--muted); line-height:1.6; border-top:1px solid var(--line); padding-top:12px; }
 
-/* ---------- modal / toast ---------- */
-.modal{
-  position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.45); display:none;
-  align-items:center; justify-content:center; padding:18px;
-}
-.modal.show{ display:flex; }
-.sheet{
-  background:var(--panel); color:var(--ink); border-radius:18px; padding:22px; width:min(430px, 100%);
-  border:1px solid var(--line); max-height:88dvh; overflow-y:auto;
-}
-.sheet h2{ margin:0 0 6px; font-size:22px; }
-.sheet p{ font-size:14px; line-height:1.6; color:var(--muted); }
-.passrow{ display:flex; gap:8px; margin-top:12px; }
-.passrow input{ flex:1; min-width:0; border:1px solid var(--line); border-radius:10px; background:var(--panel2); color:var(--ink); padding:10px 12px; font-size:14px; }
-.msg{ font-size:13px; margin-top:10px; min-height:18px; }
-.msg.ok{ color:var(--good); } .msg.err{ color:var(--bad); }
-.plans{ display:flex; flex-direction:column; gap:8px; margin-top:14px; }
-.plan{
-  display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:12px; padding:10px 12px;
-}
-.plan b{ font-size:14px; } .plan span{ flex:1; font-size:13px; color:var(--muted); }
-.rowbtns{ display:flex; justify-content:flex-end; margin-top:14px; }
+/* ---------- toast ---------- */
 #toast{
   position:fixed; left:50%; bottom:26px; transform:translate(-50%, 20px); z-index:90;
   background:var(--ink); color:var(--panel); border-radius:999px; padding:10px 18px; font-size:13px;
@@ -192,7 +164,6 @@ input[type="range"]{ width:100%; accent-color:var(--accent); }
   <div class="spacer"></div>
   <button class="pillbtn" id="langBtn">繁中</button>
   <button class="iconbtn" id="themeBtn" aria-label="Change theme">◐</button>
-  <button class="pillbtn" id="proBtn">Pro</button>
   <a class="coffee" href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener" aria-label="Buy me a coffee">☕</a>
 </header>
 
@@ -219,7 +190,7 @@ input[type="range"]{ width:100%; accent-color:var(--accent); }
         </div>
         <div class="chips" id="modeChips">
           <button class="chip on" id="chipIphone" data-mode="iphone">iPhone · 30s</button>
-          <button class="chip" id="chipAndroid" data-mode="android">Android · 60s<span class="tag">PRO</span></button>
+          <button class="chip" id="chipAndroid" data-mode="android">Android · 60s</button>
         </div>
       </div>
     </div>
@@ -230,7 +201,7 @@ input[type="range"]{ width:100%; accent-color:var(--accent); }
     </div>
     <div class="exportrow">
       <button class="btn" id="wavBtn">Export WAV</button>
-      <button class="btn ghost" id="m4rBtn">Export .m4r for iPhone<span class="tag">PRO</span></button>
+      <button class="btn ghost" id="m4rBtn">Export .m4r for iPhone</button>
     </div>
     <div class="progline" id="progLine"></div>
   </div>
@@ -263,50 +234,29 @@ input[type="range"]{ width:100%; accent-color:var(--accent); }
       <div class="btnrow">
         <button class="btn ghost" id="normBtn">Normalize volume</button>
       </div>
-      <div class="limitline" id="tuneLine">Free: trim, loop preview, WAV export · Pro: fades, normalize, .m4r, Android 60s, fine nudge</div>
+      <div class="limitline" id="tuneLine">All free: trim, loop preview, WAV + .m4r export, fades, normalize, Android 60s, fine nudge</div>
       <p class="note" id="tuneNote">Fades and normalize apply to the exported file and to the preview, so what you hear is what rings.</p>
     </section>
 
     <section class="sect guide" id="guideSect">
       <h3 id="sectGuide">Install your ringtone</h3>
       <div id="guideBody"></div>
-      <p class="note" id="guideNote">iPhone ringtones must be 30 seconds or shorter. Android accepts longer files; Ring Mo caps Android selections at 60 seconds.</p>
+      <p class="note" id="guideNote">iPhone ringtones must be 30 seconds or shorter. Android accepts longer files; Ring caps Android selections at 60 seconds.</p>
     </section>
 
     <section class="sect">
       <button class="btn ghost block" id="resetBtn">Reset everything</button>
     </section>
 
-    <div class="foot" id="drawerFoot">Ring Mo works on your own audio files — a song you bought, recorded, or made. Streaming-service downloads are copy-protected and cannot be trimmed here. Everything runs locally; no account, no upload.</div>
+    <div class="foot" id="drawerFoot">Ring works on your own audio files — a song you bought, recorded, or made. Streaming-service downloads are copy-protected and cannot be trimmed here. Everything runs locally; no account, no upload.</div>
   </div>
 </aside>
 
-<div class="modal" id="proModal"><div class="sheet">
-  <h2 class="dela">MGL Pro</h2>
-  <p id="proBlurb">Pro unlocks fade in/out, volume normalize, direct .m4r export for iPhone, Android mode up to 60 seconds, and ±0.1s fine nudge.</p>
-  <div class="passrow"><input type="text" id="proKeyIn" placeholder="Paste your license key" autocomplete="off"><button class="btn small" id="validateKeyBtn">Validate</button></div>
-  <div class="msg" id="proMsg"></div>
-  <div class="plans">
-    <div class="plan"><b>Monthly</b><span>US$9.99 / mo</span><button class="btn small" data-plan="monthly">Buy</button></div>
-    <div class="plan"><b>Yearly</b><span>US$88 / yr</span><button class="btn small" data-plan="yearly">Buy</button></div>
-    <div class="plan"><b>Lifetime</b><span>US$166 once</span><button class="btn small" data-plan="lifetime">Buy</button></div>
-  </div>
-  <div class="rowbtns"><button class="btn ghost" id="proClose">Close</button></div>
-</div></div>
 
 <div id="toast"></div>
 
 <script>
-/* ================= config ================= */
 const $ = id => document.getElementById(id);
-const CONFIG = {
-  validateUrl: "https://openx-mo.vercel.app/api/pro/validate",
-  paddleToken: "PADDLE_CLIENT_TOKEN_HERE", /* live_… — Paddle Dashboard → Developer Tools → Authentication → Client-side token */
-  prices: { monthly: "pri_01m7kvp83vcm8er25hqqzey728", yearly: "pri_01m7kvmzv61za2am9qq5qnfp1e", lifetime: "pri_01m7kvkyw12hxegjqpkbawgcbf" }
-};
-if (window.Paddle && CONFIG.paddleToken.indexOf("TOKEN_HERE") === -1) {
-  try { Paddle.Environment.set("production"); Paddle.Initialize({ token: CONFIG.paddleToken }); } catch (e) {}
-}
 
 /* ================= i18n ================= */
 const I18N = {
@@ -325,10 +275,9 @@ en: {
   sectTune: "Fine tune", sectGuide: "Install your ringtone",
   nudgeStart: "Start", nudgeEnd: "End",
   fadeIn: "Fade in", fadeOut: "Fade out", normalize: "Normalize volume",
-  tuneLineFree: "Free: trim, loop preview, WAV export · Pro: fades, normalize, .m4r, Android 60s, fine nudge",
-  tuneLinePro: "Pro · fades, normalize, .m4r, Android 60s, fine nudge",
+  tuneLine: "All free: trim, loop preview, WAV + .m4r export, fades, normalize, Android 60s, fine nudge",
   tuneNote: "Fades and normalize apply to the exported file and to the preview, so what you hear is what rings.",
-  guideNote: "iPhone ringtones must be 30 seconds or shorter. Android accepts longer files; Ring Mo caps Android selections at 60 seconds.",
+  guideNote: "iPhone ringtones must be 30 seconds or shorter. Android accepts longer files; Ring caps Android selections at 60 seconds.",
   guide: [
     ["iPhone — via GarageBand (free)", [
       "Export the WAV here and save it to the Files app.",
@@ -337,12 +286,12 @@ en: {
       "Tap “Use sound as…” → Standard Ringtone. Done."
     ]],
     ["iPhone — via the Files app (.m4a)", [
-      "Export the .m4r here (Pro), rename the file extension from .m4r to .m4a, and save it to the Files app on your phone.",
+      "Export the .m4r here, rename the file extension from .m4r to .m4a, and save it to the Files app on your phone.",
       "Open the .m4a in the Files app and tap the share icon.",
       "Tap “View More”, then find and tap “Use as Ringtone”. Done."
     ]],
     ["iPhone — via Finder on a Mac (.m4r)", [
-      "Export the .m4r here (Pro) and keep it on your Mac.",
+      "Export the .m4r here and keep it on your Mac.",
       "Connect your iPhone, open Finder, and select your iPhone in the sidebar.",
       "Drag the .m4r file onto the Finder window — it syncs across as a ringtone.",
       "On the iPhone: Settings → Sounds & Haptics → Ringtone, and pick it."
@@ -354,13 +303,8 @@ en: {
     ]]
   ],
   resetBtn: "Reset everything",
-  foot: "Ring Mo works on your own audio files — a song you bought, recorded, or made. Streaming-service downloads are copy-protected and cannot be trimmed here. Everything runs locally; no account, no upload.",
+  foot: "Ring works on your own audio files — a song you bought, recorded, or made. Streaming-service downloads are copy-protected and cannot be trimmed here. Everything runs locally; no account, no upload.",
   footLine: "Your song never leaves this browser — decoding, trimming and exporting all happen on your device. Nothing is uploaded.",
-  proBlurb: "Pro unlocks fade in/out, volume normalize, direct .m4r export for iPhone, Android mode up to 60 seconds, and ±0.1s fine nudge.",
-  key_ok: "Pro unlocked — welcome aboard.", key_bad: "That key did not validate. Check it and try again.",
-  key_net: "Could not reach the license server. Check your connection and try again.",
-  key_saved: "Checking your key…", checkoutSoon: "Checkout opens soon — Pro keys are coming to Ring Mo.",
-  proActive: "Pro is active on this device.", needPro: "That is a Pro feature — unlock MGL Pro to use it.",
   loaded: n => `Loaded ${n}`,
   decodeFail: "Could not decode that file — try an MP3, M4A, WAV or OGG.",
   loadFirst: "Load a song first — or try the demo melody.",
@@ -387,10 +331,9 @@ zh: {
   sectTune: "微調", sectGuide: "安裝鈴聲",
   nudgeStart: "開始", nudgeEnd: "結束",
   fadeIn: "淡入", fadeOut: "淡出", normalize: "音量正規化",
-  tuneLineFree: "免費：修剪、循環試聽、WAV 匯出 · Pro：淡入淡出、正規化、.m4r、Android 60 秒、微調",
-  tuneLinePro: "Pro · 淡入淡出、正規化、.m4r、Android 60 秒、微調",
+  tuneLine: "全部免費：修剪、循環試聽、WAV＋.m4r 匯出、淡入淡出、正規化、Android 60 秒、微調",
   tuneNote: "淡入淡出同正規化會套用到匯出檔案同試聽，聽到咩樣，響起就係咩樣。",
-  guideNote: "iPhone 鈴聲最長 30 秒。Android 接受長啲嘅檔案；Ring Mo 將 Android 選段上限設為 60 秒。",
+  guideNote: "iPhone 鈴聲最長 30 秒。Android 接受長啲嘅檔案；Ring 將 Android 選段上限設為 60 秒。",
   guide: [
     ["iPhone —— 經 GarageBand（免費）", [
       "喺呢度匯出 WAV，儲存去「檔案」App。",
@@ -399,12 +342,12 @@ zh: {
       "撳「將聲音用作…」→「標準鈴聲」，搞掂。"
     ]],
     ["iPhone —— 經「檔案」App（.m4a）", [
-      "喺呢度匯出 .m4r（Pro），將副檔名由 .m4r 改做 .m4a，儲存去電話嘅「檔案」App。",
+      "喺呢度匯出 .m4r，將副檔名由 .m4r 改做 .m4a，儲存去電話嘅「檔案」App。",
       "喺「檔案」App 打開個 .m4a，撳分享圖示。",
       "揀「檢視更多內容」，搵到並撳「用作鈴聲」，搞掂。"
     ]],
     ["iPhone —— 經 Mac Finder（.m4r）", [
-      "喺呢度匯出 .m4r（Pro），留喺部 Mac 度。",
+      "喺呢度匯出 .m4r，留喺部 Mac 度。",
       "駁住 iPhone，開 Finder，喺側邊欄揀你部 iPhone。",
       "將 .m4r 檔案拖入 Finder 視窗，佢會同步過去做鈴聲。",
       "喺 iPhone：設定 → 聲音與觸感 → 鈴聲，揀返佢。"
@@ -416,13 +359,8 @@ zh: {
     ]]
   ],
   resetBtn: "全部重設",
-  foot: "Ring Mo 用嘅係你自己嘅音訊檔案——你買嘅、錄嘅或者整嘅歌。串流服務下載嘅歌有版權保護，喺呢度剪唔到。全部喺本地運行；唔使帳號，唔會上載。",
+  foot: "Ring 用嘅係你自己嘅音訊檔案——你買嘅、錄嘅或者整嘅歌。串流服務下載嘅歌有版權保護，喺呢度剪唔到。全部喺本地運行；唔使帳號，唔會上載。",
   footLine: "你首歌唔會離開呢個瀏覽器——解碼、修剪、匯出全部喺你部裝置完成，唔會上載任何嘢。",
-  proBlurb: "Pro 解鎖淡入淡出、音量正規化、直接匯出 iPhone .m4r、Android 模式去到 60 秒，同 ±0.1 秒微調。",
-  key_ok: "Pro 已解鎖，歡迎加入。", key_bad: "呢條 key 驗證唔到，再檢查一次。",
-  key_net: "連唔到授權伺服器，檢查網絡再試一次。",
-  key_saved: "驗證緊你嘅 key…", checkoutSoon: "結帳功能即將開通 —— Pro key 好快嚟到 Ring Mo。",
-  proActive: "呢部裝置已啟用 Pro。", needPro: "呢個係 Pro 功能 —— 解鎖 MGL Pro 先用得。",
   loaded: n => `已載入 ${n}`,
   decodeFail: "解碼唔到呢個檔案 —— 試下 MP3、M4A、WAV 或者 OGG。",
   loadFirst: "先載入一首歌 —— 或者試下示範旋律。",
@@ -451,7 +389,6 @@ const state = {
   fadeIn: typeof saved.fadeIn === "number" ? Math.max(0, Math.min(3, saved.fadeIn)) : 0,
   fadeOut: typeof saved.fadeOut === "number" ? Math.max(0, Math.min(3, saved.fadeOut)) : 0,
   normalize: !!saved.normalize,
-  PRO: false,
   buffer: null, fileName: "", duration: 0,
   selStart: 0, selEnd: 0,
   playing: false, pausePos: null
@@ -467,56 +404,6 @@ let toastTimer = null;
 function toast(msg) {
   const el = $("toast"); el.textContent = msg; el.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
-}
-
-/* ================= Pro ================= */
-function storedPro() { const s = store.get("ringmo_pro", null); return s && s.key ? s : null; }
-function savePro(k) { store.set("ringmo_pro", { key: k, at: Date.now() }); }
-function clearPro() { try { localStorage.removeItem("ringmo_pro"); } catch (e) {} }
-function refreshPro() {
-  $("proBtn").textContent = state.PRO ? "Pro ✓" : "Pro";
-  $("proBtn").classList.toggle("on", state.PRO);
-  const pm = $("proMsg"); if (state.PRO) pm.textContent = T("proActive");
-  $("tuneLine").textContent = state.PRO ? T("tuneLinePro") : T("tuneLineFree");
-  $("chipAndroid").classList.toggle("locked", !state.PRO);
-  if (!state.PRO) {
-    /* Pro-only settings fall back to free values until a key revalidates. */
-    if (state.mode === "android") { state.mode = "iphone"; clampSelection(); }
-    state.fadeIn = 0; state.fadeOut = 0; state.normalize = false;
-  }
-  syncModeUI(); syncTuneUI(); updateReadouts(); drawWave();
-}
-async function validateKey() {
-  const inp = $("proKeyIn"), msg = $("proMsg"), key = inp.value.trim();
-  if (!key) { msg.textContent = T("key_bad"); msg.className = "msg err"; return; }
-  msg.textContent = T("key_saved"); msg.className = "msg";
-  try {
-    const res = await fetch(CONFIG.validateUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) });
-    let data = null; try { data = await res.json(); } catch (e) {}
-    if (data && data.valid === true) {
-      savePro(key); state.PRO = true; refreshPro();
-      msg.textContent = T("key_ok"); msg.className = "msg ok";
-      setTimeout(() => $("proModal").classList.remove("show"), 900);
-    } else { msg.textContent = T("key_bad"); msg.className = "msg err"; }
-  } catch (err) { msg.textContent = T("key_net"); msg.className = "msg err"; }
-}
-async function revalidatePro() {
-  const s = storedPro(); if (!s || !s.key) { refreshPro(); return; }
-  try {
-    const res = await fetch(CONFIG.validateUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: s.key }) });
-    let data = null; try { data = await res.json(); } catch (e) {}
-    if (!(data && data.valid === true)) { clearPro(); state.PRO = false; }
-    else state.PRO = true;
-  } catch (err) { state.PRO = true; /* offline grace: keep Pro until a check succeeds */ }
-  refreshPro();
-}
-function needPro() { $("proMsg").textContent = ""; $("proMsg").className = "msg"; $("proModal").classList.add("show"); }
-function openCheckout(plan) {
-  const priceId = CONFIG.prices[plan]; if (!priceId) return;
-  if (!window.Paddle || CONFIG.paddleToken.indexOf("TOKEN_HERE") !== -1) {
-    const m = $("proMsg"); if (m) { m.textContent = T("checkoutSoon"); m.className = "msg err"; } return;
-  }
-  Paddle.Checkout.open({ items: [{ priceId, quantity: 1 }] });
 }
 
 /* ================= audio ================= */
@@ -747,13 +634,11 @@ function normalizeGain() {
   return peak > 0 ? Math.min(0.98 / peak, 4) : 1;
 }
 function previewGainAt(pos) {
-  let g = (state.PRO && state.normalize) ? normalizeGain() : 1;
-  if (state.PRO) {
-    const dur = selDur(), rel = pos - state.selStart;
-    const fi = Math.min(state.fadeIn, dur / 2), fo = Math.min(state.fadeOut, dur / 2);
-    if (fi > 0 && rel < fi) g *= Math.max(0, rel / fi);
-    if (fo > 0 && rel > dur - fo) g *= Math.max(0, (dur - rel) / fo);
-  }
+  let g = state.normalize ? normalizeGain() : 1;
+  const dur = selDur(), rel = pos - state.selStart;
+  const fi = Math.min(state.fadeIn, dur / 2), fo = Math.min(state.fadeOut, dur / 2);
+  if (fi > 0 && rel < fi) g *= Math.max(0, rel / fi);
+  if (fo > 0 && rel > dur - fo) g *= Math.max(0, (dur - rel) / fo);
   return g;
 }
 function currentPos() {
@@ -898,9 +783,9 @@ async function renderSelection() {
   const off = new OfflineAudioContext(ch, Math.max(1, Math.ceil(dur * sr)), sr);
   const src = off.createBufferSource(); src.buffer = state.buffer;
   const g = off.createGain();
-  const base = (state.PRO && state.normalize) ? normalizeGain() : 1;
-  const fi = state.PRO ? Math.min(state.fadeIn, dur / 2) : 0;
-  const fo = state.PRO ? Math.min(state.fadeOut, dur / 2) : 0;
+  const base = state.normalize ? normalizeGain() : 1;
+  const fi = Math.min(state.fadeIn, dur / 2);
+  const fo = Math.min(state.fadeOut, dur / 2);
   g.gain.setValueAtTime(fi > 0 ? 0 : base, 0);
   if (fi > 0) g.gain.linearRampToValueAtTime(base, fi);
   if (fo > 0) {
@@ -952,7 +837,6 @@ function m4rMime() {
 }
 let recording = false;
 async function exportM4R() {
-  if (!state.PRO) { needPro(); return; }
   if (!state.buffer) { toast(T("loadFirst")); return; }
   if (recording) return;
   const mime = m4rMime();
@@ -1030,7 +914,7 @@ function applyLang() {
   $("roLenLab").textContent = T("roLen");
   $("loopBtn").textContent = T("loop");
   $("wavBtn").textContent = T("exportWav");
-  $("m4rBtn").innerHTML = T("exportM4r") + '<span class="tag">PRO</span>';
+  $("m4rBtn").textContent = T("exportM4r");
   $("sectTune").textContent = T("sectTune");
   $("sectGuide").textContent = T("sectGuide");
   $("nudgeStartLab").textContent = T("nudgeStart");
@@ -1038,16 +922,16 @@ function applyLang() {
   $("fadeInLab").textContent = T("fadeIn");
   $("fadeOutLab").textContent = T("fadeOut");
   $("normBtn").textContent = T("normalize");
+  $("tuneLine").textContent = T("tuneLine");
   $("tuneNote").textContent = T("tuneNote");
   $("guideNote").textContent = T("guideNote");
   $("resetBtn").textContent = T("resetBtn");
   $("drawerFoot").textContent = T("foot");
   $("footLine").textContent = T("footLine");
-  $("proBlurb").textContent = T("proBlurb");
   $("langBtn").textContent = T("langBtn");
   renderGuide();
   syncPlayUI();
-  refreshPro();
+  syncModeUI(); syncTuneUI(); updateReadouts(); drawWave();
 }
 function applyTheme() {
   document.documentElement.setAttribute("data-theme", state.theme);
@@ -1067,11 +951,6 @@ $("themeBtn").onclick = () => {
   state.theme = state.theme === "white" ? "silver" : state.theme === "silver" ? "black" : "white";
   applyTheme();
 };
-$("proBtn").onclick = () => { $("proMsg").textContent = ""; $("proMsg").className = "msg"; $("proModal").classList.add("show"); };
-$("proClose").onclick = () => $("proModal").classList.remove("show");
-$("validateKeyBtn").onclick = validateKey;
-$("proKeyIn").addEventListener("keydown", ev => { if (ev.key === "Enter") validateKey(); });
-document.querySelectorAll(".plan button").forEach(b => b.onclick = () => openCheckout(b.dataset.plan));
 
 $("chooseBtn").onclick = () => $("fileInput").click();
 $("fileInput").addEventListener("change", e => { loadFile(e.target.files[0]); e.target.value = ""; });
@@ -1105,10 +984,7 @@ document.addEventListener("keydown", e => {
 });
 
 $("chipIphone").onclick = () => setMode("iphone");
-$("chipAndroid").onclick = () => {
-  if (!state.PRO) { needPro(); return; }
-  setMode("android");
-};
+$("chipAndroid").onclick = () => setMode("android");
 function setMode(m) {
   state.mode = m;
   persist();
@@ -1117,7 +993,6 @@ function setMode(m) {
 }
 
 function nudge(which, delta) {
-  if (!state.PRO) { needPro(); return; }
   if (!state.buffer) { toast(T("loadFirst")); return; }
   if (which === "start") state.selStart += delta; else state.selEnd += delta;
   clampSelection(); updateReadouts(); drawWave();
@@ -1130,16 +1005,13 @@ $("nudgeEndPlus").onclick = () => nudge("end", 0.1);
 
 $("fadeInSlider").addEventListener("input", e => {
   const v = parseFloat(e.target.value);
-  if (v > 0 && !state.PRO) { state.fadeIn = 0; syncTuneUI(); needPro(); return; }
   state.fadeIn = v; persist(); syncTuneUI();
 });
 $("fadeOutSlider").addEventListener("input", e => {
   const v = parseFloat(e.target.value);
-  if (v > 0 && !state.PRO) { state.fadeOut = 0; syncTuneUI(); needPro(); return; }
   state.fadeOut = v; persist(); syncTuneUI();
 });
 $("normBtn").onclick = () => {
-  if (!state.PRO) { needPro(); return; }
   state.normalize = !state.normalize;
   persist(); syncTuneUI();
 };
@@ -1173,23 +1045,7 @@ sizeWaveCanvas();
 applyLang();
 updateReadouts();
 drawWave();
-revalidatePro();
 
-/* Test hooks (e2e only). */
-window.__ringmo = {
-  state, maxSel, selDur, setSelection, setMode, loadDemo, togglePlay,
-  currentPos, m4rMime, normalizeGain,
-  selection: () => ({ start: state.selStart, end: state.selEnd, len: selDur() }),
-  peaksReady: () => !!peaks,
-  isPlaying: () => state.playing,
-  audioState: () => (actx ? actx.state : "none"),
-  wavInfo: async () => {
-    const rendered = await renderSelection();
-    const blob = encodeWAV(rendered);
-    const head = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
-    return { size: blob.size, riff: String.fromCharCode(...head.slice(0, 4)), wave: String.fromCharCode(...head.slice(8, 12)), dur: rendered.duration, sr: rendered.sampleRate, ch: rendered.numberOfChannels };
-  }
-};
 </script>
 </body>
 </html>

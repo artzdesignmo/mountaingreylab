@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Morse — Pocket Telegraph Station</title>
-<meta name="description" content="Morse Mo is a pocket telegraph station: type a message and watch it flash and beep in International Morse code, send your own with the brass key, and learn it by ear with Koch lessons. Single HTML file, local-first, zero dependencies.">
-<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<meta name="description" content="Morse is a pocket telegraph station: type a message and watch it flash and beep in International Morse code, send your own with the brass key, and learn it by ear with Koch lessons. Single HTML file, local-first, zero dependencies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -171,28 +170,6 @@ input[type="range"]{ width:100%; accent-color:var(--accent); }
 .hist .hrow .t{ font-size:11px; color:var(--muted); }
 .foot{ font-size:12px; color:var(--muted); line-height:1.6; border-top:1px solid var(--line); padding-top:12px; }
 
-/* ---------- modal / toast ---------- */
-.modal{
-  position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.45); display:none;
-  align-items:center; justify-content:center; padding:18px;
-}
-.modal.show{ display:flex; }
-.sheet{
-  background:var(--panel); color:var(--ink); border-radius:18px; padding:22px; width:min(430px, 100%);
-  border:1px solid var(--line); max-height:88dvh; overflow-y:auto;
-}
-.sheet h2{ margin:0 0 6px; font-size:22px; }
-.sheet p{ font-size:14px; line-height:1.6; color:var(--muted); }
-.passrow{ display:flex; gap:8px; margin-top:12px; }
-.passrow input{ flex:1; min-width:0; }
-.msg{ font-size:13px; margin-top:10px; min-height:18px; }
-.msg.ok{ color:var(--good); } .msg.err{ color:var(--bad); }
-.plans{ display:flex; flex-direction:column; gap:8px; margin-top:14px; }
-.plan{
-  display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:12px; padding:10px 12px;
-}
-.plan b{ font-size:14px; } .plan span{ flex:1; font-size:13px; color:var(--muted); }
-.rowbtns{ display:flex; justify-content:flex-end; margin-top:14px; }
 #toast{
   position:fixed; left:50%; bottom:26px; transform:translate(-50%, 20px); z-index:90;
   background:var(--ink); color:var(--panel); border-radius:999px; padding:10px 18px; font-size:13px;
@@ -295,7 +272,7 @@ input[type="range"]{ width:100%; accent-color:var(--accent); }
         <div style="margin-top:8px"><input class="field mono" id="quizAnswer" placeholder="Type what you heard…" autocomplete="off"></div>
         <div class="score"><span id="quizScore">Score 0</span><span id="quizStreak">Streak 0</span><span id="quizBest">Best 0</span></div>
       </div>
-      <div class="limitline" id="practiceLine">Free: letters mode · Pro: groups, words and custom lists</div>
+      <div class="limitline" id="practiceLine">Free: letters mode · Pro: groups and words practice</div>
     </section>
 
     <section class="sect">
@@ -315,9 +292,9 @@ input[type="range"]{ width:100%; accent-color:var(--accent); }
       <button class="btn block" id="pngBtn">Export Morse poster PNG</button>
       <div class="btnrow">
         <button class="btn ghost" id="wavBtn">Export WAV audio<span class="tag">PRO</span></button>
-        <button class="btn ghost" id="shareBtn">Copy share link</button>
+        <button class="btn ghost" id="shareBtn">Copy share link<span class="tag">PRO</span></button>
       </div>
-      <div class="limitline" id="exportLine">Free poster: 1024px · Pro: 2048px + WAV audio</div>
+      <div class="limitline" id="exportLine">Free poster: 1024px · Pro: 2048px poster, WAV audio and share link</div>
       <div style="margin-top:16px"><button class="btn ghost block" id="resetBtn">Reset everything</button></div>
     </section>
 
@@ -325,32 +302,10 @@ input[type="range"]{ width:100%; accent-color:var(--accent); }
   </div>
 </aside>
 
-<div class="modal" id="proModal"><div class="sheet">
-  <h2 class="dela">MGL Pro</h2>
-  <p id="proBlurb">Pro unlocks 40 WPM, all 20 Koch lessons, groups &amp; words practice, 2048px posters, WAV audio export and unlimited history.</p>
-  <div class="passrow"><input type="text" id="proKeyIn" placeholder="Paste your license key" autocomplete="off"><button class="btn small" id="validateKeyBtn">Validate</button></div>
-  <div class="msg" id="proMsg"></div>
-  <div class="plans">
-    <div class="plan"><b>Monthly</b><span>US$9.99 / mo</span><button class="btn small" data-plan="monthly">Buy</button></div>
-    <div class="plan"><b>Yearly</b><span>US$88 / yr</span><button class="btn small" data-plan="yearly">Buy</button></div>
-    <div class="plan"><b>Lifetime</b><span>US$166 once</span><button class="btn small" data-plan="lifetime">Buy</button></div>
-  </div>
-  <div class="rowbtns"><button class="btn ghost" id="proClose">Close</button></div>
-</div></div>
-
 <div id="toast"></div>
 
 <script>
-/* ================= config ================= */
 const $ = id => document.getElementById(id);
-const CONFIG = {
-  validateUrl: "https://openx-mo.vercel.app/api/pro/validate",
-  paddleToken: "PASTE_PADDLE_CLIENT_TOKEN_HERE", /* live_… — Paddle Dashboard → Developer Tools → Authentication → Client-side token */
-  prices: { monthly: "pri_01m7kvp83vcm8er25hqqzey728", yearly: "pri_01m7kvmzv61za2am9qq5qnfp1e", lifetime: "pri_01m7kvkyw12hxegjqpkbawgcbf" }
-};
-if (window.Paddle && CONFIG.paddleToken.indexOf("PASTE_") !== 0) {
-  try { Paddle.Environment.set("production"); Paddle.Initialize({ token: CONFIG.paddleToken }); } catch (e) {}
-}
 
 /* ================= i18n ================= */
 const I18N = {
@@ -367,25 +322,20 @@ en: {
   kochNote: "Koch starts with just two letters at full speed and adds more as you master them. Listen, type what you hear, aim for 80% to unlock the next lesson.",
   kochPlay: "▶ Hear 5 letters", kochCheck: "Check",
   kochLineFree: "Free: lessons 1–2 · Pro: all 20 lessons", kochLinePro: "Pro · all 20 lessons",
-  practiceLineFree: "Free: letters mode · Pro: groups, words and custom lists", practiceLinePro: "Pro · all practice modes",
+  practiceLineFree: "Free: letters mode · Pro: groups and words practice", practiceLinePro: "Pro · all practice modes",
   chartNote: "Tap any character to hear it.",
   histLineFree: "Free: last 12 entries · Pro: unlimited", histLinePro: "Pro · unlimited history",
-  exportLineFree: "Free poster: 1024px · Pro: 2048px + WAV audio", exportLinePro: "Pro poster: 2048px + WAV audio",
+  exportLineFree: "Free poster: 1024px · Pro: 2048px poster, WAV audio and share link", exportLinePro: "Pro poster: 2048px + WAV audio + share link",
   pngBtn: "Export Morse poster PNG", wavBtn: "Export WAV audio", shareBtn: "Copy share link", resetBtn: "Reset everything",
   foot: "Morse code is real — the International (ITU) code, used by telegraph operators since the 1840s. This app sends no radio signals: the lamp and the tone are a simulation for learning and play. Nothing you type leaves this browser.",
   keyBtn: "HOLD TO SEND",
   keyHint: "Press and hold — short tap = dit · , long hold = dah — · release to finish a letter. Space bar works too.",
   idle: "Idle", sending: "Sending…", receiving: "Receiving…", playing: "Playing…",
-  proBlurb: "Pro unlocks 40 WPM, all 20 Koch lessons, groups & words practice, 2048px posters, WAV audio export and unlimited history.",
-  key_ok: "Pro unlocked — welcome aboard.", key_bad: "That key did not validate. Check it and try again.",
-  key_net: "Could not reach the license server. Check your connection and try again.",
-  key_saved: "Checking your key…", checkoutSoon: "Checkout opens soon — Pro keys are coming to Morse Mo.",
-  proActive: "Pro is active on this device.", needPro: "That is a Pro feature — unlock MGL Pro to use it.",
   copied: "Morse copied", linkCopied: "Share link copied", linkFail: "Could not copy the link — copy the address bar URL instead.",
   exported: "Poster saved", exportFail: "Export failed — try again.",
   wavSaved: "WAV audio saved", wavFail: "WAV export failed — try again.",
   resetDone: "Reset to a fresh station",
-  kochCorrect: n => `You got ${n} of 5 — ${n >= 4 ? "lesson mastered, next one unlocked!" : "keep listening, try again."}`,
+  kochCorrect: n => `You got ${n} of 5 — ${n >= 4 ? "lesson mastered!" : "keep listening, try again."}`,
   kochLocked: "That lesson is Pro — unlock MGL Pro to learn the full alphabet.",
   kochEmpty: "Press ▶ Hear 5 letters first.",
   quizCorrect: "Correct — nice ears!", quizWrong: a => `Not quite — it was ${a}.`,
@@ -414,25 +364,20 @@ zh: {
   kochNote: "Koch 由頭兩個字母全速開始，識咗先加新字母。聽住打返出嚟，80% 準確率就開下一課。",
   kochPlay: "▶ 聽 5 個字母", kochCheck: "檢查",
   kochLineFree: "免費：第 1–2 課 · Pro：全部 20 課", kochLinePro: "Pro · 全部 20 課",
-  practiceLineFree: "免費：字母模式 · Pro：字母組、單詞同自訂清單", practiceLinePro: "Pro · 全部練習模式",
+  practiceLineFree: "免費：字母模式 · Pro：字母組同單詞練習", practiceLinePro: "Pro · 全部練習模式",
   chartNote: "撳任何一個字元即刻聽佢嘅摩斯碼。",
   histLineFree: "免費：最近 12 條 · Pro：無上限", histLinePro: "Pro · 紀錄無上限",
-  exportLineFree: "免費海報：1024px · Pro：2048px ＋ WAV 音訊", exportLinePro: "Pro 海報：2048px ＋ WAV 音訊",
+  exportLineFree: "免費海報：1024px · Pro：2048px 海報、WAV 音訊同分享連結", exportLinePro: "Pro 海報：2048px ＋ WAV 音訊 ＋ 分享連結",
   pngBtn: "匯出摩斯海報 PNG", wavBtn: "匯出 WAV 音訊", shareBtn: "複製分享連結", resetBtn: "全部重設",
   foot: "摩斯碼係真嘅——國際（ITU）碼，1840 年代起電報員就係用佢。呢個 app 唔會發射任何無線電訊號：燈同聲只係模擬，等你學同玩。你打嘅嘢唔會離開呢個瀏覽器。",
   keyBtn: "㩒住發送",
   keyHint: "㩒住唔放——短撳係 dit ·，長㩒係 dah —，放開就完成一個字母。空格鍵都得。",
   idle: "待命", sending: "發送緊…", receiving: "接收緊…", playing: "播放緊…",
-  proBlurb: "Pro 解鎖 40 WPM、全部 20 課 Koch、字母組同單詞練習、2048px 海報、WAV 音訊匯出同無上限紀錄。",
-  key_ok: "Pro 已解鎖，歡迎加入。", key_bad: "呢條 key 驗證唔到，再檢查一次。",
-  key_net: "連唔到授權伺服器，檢查網絡再試一次。",
-  key_saved: "驗證緊你嘅 key…", checkoutSoon: "結帳功能即將開通 —— Pro key 好快嚟到 Morse Mo。",
-  proActive: "呢部裝置已啟用 Pro。", needPro: "呢個係 Pro 功能 —— 解鎖 MGL Pro 先用得。",
   copied: "摩斯碼已複製", linkCopied: "分享連結已複製", linkFail: "複製唔到連結 —— 直接複製網址列嘅 URL。",
   exported: "海報已儲存", exportFail: "匯出失敗 —— 再試一次。",
   wavSaved: "WAV 音訊已儲存", wavFail: "WAV 匯出失敗 —— 再試一次。",
   resetDone: "已重設返新電報站",
-  kochCorrect: n => `你啱咗 ${n} 個，共 5 個 —— ${n >= 4 ? "呢課掌握咗，下一課已解鎖！" : "繼續聽，再試一次。"}`,
+  kochCorrect: n => `你啱咗 ${n} 個，共 5 個 —— ${n >= 4 ? "呢課掌握咗！" : "繼續聽，再試一次。"}`,
   kochLocked: "呢課係 Pro —— 解鎖 MGL Pro 先學得晒成個字母表。",
   kochEmpty: "先撳 ▶ 聽 5 個字母。",
   quizCorrect: "啱晒 —— 耳仔好靈！", quizWrong: a => `差少少 —— 答案係 ${a}。`,
@@ -467,7 +412,7 @@ const REVERSE = {}; Object.keys(MORSE).forEach(c => REVERSE[MORSE[c]] = c);
 const KOCH_ORDER = ["K","M","R","S","U","A","P","T","L","O","W","I",".","N","J","E","F","0","Y",",","V","G","5","/","Q","9","Z","H","3","8","B","?","4","2","7","C","1","D","6","X"];
 const KOCH_LESSONS = [];
 for (let i = 0; i < KOCH_ORDER.length; i += 2) KOCH_LESSONS.push(KOCH_ORDER.slice(0, i + 2));
-const PRACTICE_WORDS = ["SOS","CQ","HELLO","MORSE","RADIO","CODE","LIGHT","SOUND","KEY","SIGNAL","STATION","TELEGRAPH","OPENX","HELLO WORLD","GOOD LUCK","73","88","CQ CQ","WAVE","TONE","BRASS","WIRE","NIGHT","STORM"];
+const PRACTICE_WORDS = ["SOS","CQ","HELLO","MORSE","RADIO","CODE","LIGHT","SOUND","KEY","SIGNAL","STATION","TELEGRAPH","MOUNTAIN","HELLO WORLD","GOOD LUCK","73","88","CQ CQ","WAVE","TONE","BRASS","WIRE","NIGHT","STORM"];
 const FREE_WPM = 15, MAX_WPM = 40, FREE_LESSONS = 2, FREE_EXPORT = 1024, PRO_EXPORT = 2048, FREE_HIST = 12;
 
 const store = {
@@ -481,7 +426,6 @@ const state = {
   wpm: Number.isInteger(saved.wpm) ? Math.max(5, Math.min(40, saved.wpm)) : 12,
   tone: Number.isInteger(saved.tone) ? Math.max(400, Math.min(900, saved.tone)) : 600,
   vol: Number.isInteger(saved.vol) ? Math.max(0, Math.min(100, saved.vol)) : 70,
-  PRO: false,
   playing: false,
   practiceMode: "letters",
   quiz: { current: "", score: 0, streak: 0, best: store.get("morsemo_quiz_best", 0) },
@@ -499,52 +443,35 @@ function persist() {
   store.set("morsemo-v1", { wpm: state.wpm, tone: state.tone, vol: state.vol });
 }
 
-/* ================= Pro ================= */
-function storedPro() { const s = store.get("morsemo_pro", null); return s && s.key ? s : null; }
-function savePro(k) { store.set("morsemo_pro", { key: k, at: Date.now() }); }
-function clearPro() { try { localStorage.removeItem("morsemo_pro"); } catch (e) {} }
+/* ================= Pro (standard MGL Pro module) ================= */
+function isPro() { return !!(window.MGLPro && MGLPro.isPro()); }
 function refreshPro() {
-  $("proBtn").textContent = state.PRO ? "Pro ✓" : "Pro";
-  $("proBtn").classList.toggle("on", state.PRO);
-  const pm = $("proMsg"); if (state.PRO) pm.textContent = T("proActive");
-  $("wpmLine").textContent = state.PRO ? T("wpmLinePro") : T("wpmLineFree");
-  $("kochLine").textContent = state.PRO ? T("kochLinePro") : T("kochLineFree");
-  $("practiceLine").textContent = state.PRO ? T("practiceLinePro") : T("practiceLineFree");
-  $("histLine").textContent = state.PRO ? T("histLinePro") : T("histLineFree");
-  $("exportLine").textContent = state.PRO ? T("exportLinePro") : T("exportLineFree");
+  const pro = isPro();
+  $("proBtn").textContent = pro ? "Pro ✓" : "Pro";
+  $("proBtn").classList.toggle("on", pro);
+  $("wpmLine").textContent = pro ? T("wpmLinePro") : T("wpmLineFree");
+  $("kochLine").textContent = pro ? T("kochLinePro") : T("kochLineFree");
+  $("practiceLine").textContent = pro ? T("practiceLinePro") : T("practiceLineFree");
+  $("histLine").textContent = pro ? T("histLinePro") : T("histLineFree");
+  $("exportLine").textContent = pro ? T("exportLinePro") : T("exportLineFree");
   buildLessonOptions();
   renderHistory();
 }
-async function validateKey() {
-  const inp = $("proKeyIn"), msg = $("proMsg"), key = inp.value.trim();
-  if (!key) { msg.textContent = T("key_bad"); msg.className = "msg err"; return; }
-  msg.textContent = T("key_saved"); msg.className = "msg";
-  try {
-    const res = await fetch(CONFIG.validateUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) });
-    let data = null; try { data = await res.json(); } catch (e) {}
-    if (data && data.valid === true) {
-      savePro(key); state.PRO = true; refreshPro();
-      msg.textContent = T("key_ok"); msg.className = "msg ok";
-      setTimeout(() => $("proModal").classList.remove("show"), 900);
-    } else { msg.textContent = T("key_bad"); msg.className = "msg err"; }
-  } catch (err) { msg.textContent = T("key_net"); msg.className = "msg err"; }
-}
-async function revalidatePro() {
-  const s = storedPro(); if (!s || !s.key) return;
-  try {
-    const res = await fetch(CONFIG.validateUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: s.key }) });
-    let data = null; try { data = await res.json(); } catch (e) {}
-    if (!(data && data.valid === true)) { clearPro(); state.PRO = false; refreshPro(); }
-    else { state.PRO = true; refreshPro(); }
-  } catch (err) { state.PRO = true; refreshPro(); /* offline grace: keep Pro until a check succeeds */ }
-}
-function needPro() { $("proMsg").textContent = ""; $("proMsg").className = "msg"; $("proModal").classList.add("show"); }
-function openCheckout(plan) {
-  const priceId = CONFIG.prices[plan]; if (!priceId) return;
-  if (!window.Paddle || CONFIG.paddleToken.indexOf("PASTE_") === 0) {
-    const m = $("proMsg"); if (m) { m.textContent = T("checkoutSoon"); m.className = "msg err"; } return;
-  }
-  Paddle.Checkout.open({ items: [{ priceId, quantity: 1 }] });
+function needPro() { if (window.MGLPro) MGLPro.open(); }
+function initMGLPro() {
+  MGLPro.setFeatures(
+    ["40 WPM speed", "All 20 Koch lessons", "Groups & words practice", "Unlimited history",
+     "2048px poster", "WAV audio export", "Share link"],
+    ["40 WPM 速度", "全部 20 課 Koch", "字母組同單詞練習", "紀錄無上限",
+     "2048px 海報", "WAV 音訊匯出", "分享連結"]);
+  MGLPro.onChange(refreshPro);
+  try { /* migrate a key saved by the old per-tool gate */
+    if (!localStorage.getItem("mgl-pro-key")) {
+      const old = store.get("morsemo_pro", null);
+      if (old && old.key) localStorage.setItem("mgl-pro-key", old.key);
+    }
+  } catch (e) {}
+  MGLPro.init();
 }
 
 /* ================= Morse engine ================= */
@@ -772,7 +699,7 @@ function addHistory(kind, text, morse) {
 function renderHistory() {
   const box = $("histList"); box.innerHTML = "";
   const h = getHistory();
-  const shown = state.PRO ? h : h.slice(0, FREE_HIST);
+  const shown = isPro() ? h : h.slice(0, FREE_HIST);
   if (!shown.length) { box.innerHTML = `<div class="hrow">${T("histEmpty")}</div>`; return; }
   shown.forEach(e => {
     const d = document.createElement("div"); d.className = "hrow";
@@ -786,10 +713,8 @@ function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp
 /* ================= Koch lessons ================= */
 function kochSet(lessonIdx) { return KOCH_LESSONS[Math.max(0, Math.min(KOCH_LESSONS.length - 1, lessonIdx))]; }
 function kochUnlocked(lessonIdx) {
-  if (lessonIdx < FREE_LESSONS) return true;
-  if (state.PRO) return true;
-  const best = state.koch.best || {};
-  return (best[lessonIdx - 1] || 0) >= 80;
+  /* Lessons beyond the free two are Pro — mastery alone must not unlock them. */
+  return lessonIdx < FREE_LESSONS || isPro();
 }
 function buildLessonOptions() {
   const sel = $("lessonSel"); sel.innerHTML = "";
@@ -914,7 +839,7 @@ function posterDataURL(size) {
   wrapText(x, morse, size / 2, size * 0.34, size * 0.86, size * 0.062);
   x.fillStyle = dark ? "#9a978f" : "#6d6a63";
   x.font = `400 ${Math.round(size * 0.028)}px "IBM Plex Mono", monospace`;
-  x.fillText(`MORSE MO · ${state.wpm} WPM · INTERNATIONAL MORSE CODE`, size / 2, size * 0.88);
+  x.fillText(`MORSE · ${state.wpm} WPM · INTERNATIONAL MORSE CODE`, size / 2, size * 0.88);
   x.fillText("POCKET TELEGRAPH STATION", size / 2, size * 0.92);
   return c.toDataURL("image/png");
 }
@@ -931,7 +856,7 @@ function wrapText(x, text, cx, y, maxW, lh) {
 }
 function exportPNG() {
   try {
-    const size = state.PRO ? PRO_EXPORT : FREE_EXPORT;
+    const size = isPro() ? PRO_EXPORT : FREE_EXPORT;
     download("morse-mo-poster.png", posterDataURL(size));
     toast(T("exported"));
   } catch (e) { toast(T("exportFail")); }
@@ -967,7 +892,7 @@ function wavDataURL(text) {
   return "data:audio/wav;base64," + btoa(bin);
 }
 function exportWAV() {
-  if (!state.PRO) { needPro(); return; }
+  if (!isPro()) { needPro(); return; }
   try {
     const text = cleanText($("msgIn").value);
     if (!text) { toast(T("noText")); return; }
@@ -976,6 +901,7 @@ function exportWAV() {
   } catch (e) { toast(T("wavFail")); }
 }
 function shareLink() {
+  if (!isPro()) { needPro(); return; }
   const payload = { t: cleanText($("msgIn").value) || "HELLO", w: state.wpm };
   const hash = "#morse=" + btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const url = location.origin + location.pathname + hash;
@@ -989,7 +915,7 @@ function loadHash() {
   try {
     const p = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
     if (p.t) $("msgIn").value = cleanText(p.t);
-    if (Number.isInteger(p.w)) { state.wpm = Math.max(5, Math.min(state.PRO ? 40 : 15, p.w)); syncSpeedUI(); }
+    if (Number.isInteger(p.w)) { state.wpm = Math.max(5, Math.min(isPro() ? 40 : 15, p.w)); syncSpeedUI(); }
   } catch (e) {}
 }
 
@@ -1020,12 +946,11 @@ function applyLang() {
   $("chartNote").textContent = T("chartNote");
   $("pngBtn").textContent = T("pngBtn");
   $("wavBtn").innerHTML = T("wavBtn") + '<span class="tag">PRO</span>';
-  $("shareBtn").textContent = T("shareBtn");
+  $("shareBtn").innerHTML = T("shareBtn") + '<span class="tag">PRO</span>';
   $("resetBtn").textContent = T("resetBtn");
   $("drawerFoot").textContent = T("foot");
   $("keyBtn").textContent = T("keyBtn");
   $("keyHint").textContent = T("keyHint");
-  $("proBlurb").textContent = T("proBlurb");
   $("langBtn").textContent = T("langBtn");
   if (!state.playing) setLampState(T("idle"), false);
   refreshPro();
@@ -1059,11 +984,7 @@ $("themeBtn").onclick = () => {
   state.theme = state.theme === "white" ? "silver" : state.theme === "silver" ? "black" : "white";
   applyTheme();
 };
-$("proBtn").onclick = () => { $("proMsg").textContent = ""; $("proMsg").className = "msg"; $("proModal").classList.add("show"); };
-$("proClose").onclick = () => $("proModal").classList.remove("show");
-$("validateKeyBtn").onclick = validateKey;
-$("proKeyIn").addEventListener("keydown", ev => { if (ev.key === "Enter") validateKey(); });
-document.querySelectorAll(".plan button").forEach(b => b.onclick = () => openCheckout(b.dataset.plan));
+$("proBtn").onclick = () => needPro();
 
 $("playBtn").onclick = () => playText($("msgIn").value);
 $("playBtn2").onclick = () => playText($("msgIn").value);
@@ -1076,7 +997,7 @@ $("copyMorseBtn").onclick = () => {
 };
 $("wpmSlider").addEventListener("input", e => {
   const v = parseInt(e.target.value, 10);
-  if (v > FREE_WPM && !state.PRO) {
+  if (v > FREE_WPM && !isPro()) {
     state.wpm = FREE_WPM; syncSpeedUI();
     toast(T("proWpm")); needPro();
     return;
@@ -1107,7 +1028,7 @@ $("kochAnswer").addEventListener("keydown", e => { if (e.key === "Enter") checkK
 document.querySelectorAll("#practiceModes .chip").forEach(ch => {
   ch.onclick = () => {
     const m = ch.dataset.mode;
-    if (m !== "letters" && !state.PRO) { needPro(); return; }
+    if (m !== "letters" && !isPro()) { needPro(); return; }
     state.practiceMode = m;
     document.querySelectorAll("#practiceModes .chip").forEach(c => c.classList.toggle("on", c === ch));
   };
@@ -1139,19 +1060,126 @@ window.addEventListener("hashchange", loadHash); /* shared links opened while th
 buildLessonOptions();
 renderHistory();
 requestAnimationFrame(drawTape);
-revalidatePro();
+if (window.MGLPro) initMGLPro(); else document.addEventListener("DOMContentLoaded", initMGLPro);
 
-/* Test hooks (e2e only). */
-window.__morsemo = {
-  state, MORSE, KOCH_LESSONS, encodeEvents, morseOf, decodeSeq, unitMs, cleanText,
-  playText, stopPlayback, keyDown, keyUp, keyClassify, wavDataURL, posterDataURL,
-  lampOn: () => $("lamp").classList.contains("on"),
-  decoded: () => decoded,
-  morseLine: () => morseShown,
-  audioState: () => (actx ? actx.state : "none"),
-  history: () => getHistory(),
-  kochSet, kochUnlocked, pickPractice
-};
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
 </script>
 </body>
 </html>

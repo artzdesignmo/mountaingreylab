@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Budget — Pocket Finance Tracker</title>
-<meta name="description" content="Budget Mo — a pocket finance tracker. See where your money goes: add expenses and income, watch the donut and daily bars update live. Local-first, no account, no cloud.">
+<meta name="description" content="Budget — a pocket finance tracker. See where your money goes: add expenses and income, watch the donut and daily bars update live. Local-first, no account, no cloud.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -94,17 +94,6 @@ canvas.chart{width:100%;display:block}
 .ghostbtn:disabled{opacity:.45;cursor:not-allowed}
 .protag{display:inline-block;font-size:11px;font-weight:700;background:var(--gold);color:#fff;border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:middle}
 .closeX{position:absolute;top:12px;right:12px}
-/* modal */
-.modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
-.modal.open{display:flex}
-.mbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:420px;width:100%;padding:22px;position:relative}
-.mbox h2{font-size:18px;margin-bottom:6px}
-.mbox p{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px}
-.mbox .plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.mbox .plan{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--bg)}
-.mbox .plan b{font-size:16px}
-.mbox .plan div{font-size:12px;color:var(--muted);margin-top:3px}
-.mbox .plan button{margin-top:10px;width:100%;padding:9px;border:none;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700}
 .msg{font-size:13px;min-height:18px;margin-top:8px}
 .msg.err{color:var(--red)} .msg.ok{color:var(--green)}
 footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:var(--muted);line-height:1.7;text-align:center}
@@ -220,26 +209,9 @@ footer a{color:var(--muted)}
   </section>
 </main>
 
-<div class="modal" id="proModal" role="dialog" aria-modal="true">
-  <div class="mbox">
-    <button class="iconbtn closeX" id="closePro" aria-label="Close">✕</button>
-    <h2>Budget Mo Pro</h2>
-    <p data-i18n="proPitch">Unlock all months of history, month-to-month comparison, per-category budgets, recurring transactions, search, CSV / JSON import &amp; export, and HD PNG (2048px).</p>
-    <div class="plans">
-      <div class="plan"><b>$5.99<span style="font-size:12px">/mo</span></b><div data-i18n="monthly">Monthly</div><button data-buy="monthly" data-i18n="buyMonthly">Get Monthly</button></div>
-      <div class="plan"><b>$59.99</b><div data-i18n="lifetime">Lifetime</div><button data-buy="lifetime" data-i18n="buyLifetime">Get Lifetime</button></div>
-    </div>
-    <label for="proKeyIn" data-i18n="keyLabel">Already have a Pro key? Paste it here:</label>
-    <input id="proKeyIn" type="text" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX">
-    <button class="bigbtn" id="validateBtn" data-i18n="validate">Validate key</button>
-    <p class="msg" id="proMsg"></p>
-    <p style="font-size:12px">One key works across all MGL Pro tools. <a href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener">Buy Me a Coffee</a></p>
-  </div>
-</div>
-
 <footer>
-  <p><b>Budget Mo</b> — a pocket finance tracker. <span data-i18n="footNote">Local-first: your data never leaves this browser. Demo figures are fictional. This tool tracks spending; it does not give financial advice.</span></p>
-  <p>© 2026 Budget Mo contributors. All rights reserved. · <a href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener">Buy Me a Coffee</a></p>
+  <p><b>Budget</b> — a pocket finance tracker. <span data-i18n="footNote">Local-first: your data never leaves this browser. Demo figures are fictional. This tool tracks spending; it does not give financial advice.</span></p>
+  <p>© 2026 Mountain Grey Lab. All rights reserved.</p>
 </footer>
 <script>
 "use strict";
@@ -249,22 +221,12 @@ function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function uid(){return "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 
-/* ============ Pro (Lemon Squeezy test wiring — same hardened pattern as Orbit/Robo/Signal/Cipher/AI Persona) ============ */
-const CONFIG={storeId:508220,licenseValidateUrl:"https://api.lemonsqueezy.com/v1/licenses/validate",instanceName:"budget-mo",
-buyMonthly:"https://openx.lemonsqueezy.com/checkout/buy/934fa5b0-fe63-4707-b9cb-d303de1e127f",
-buyLifetime:"https://openx.lemonsqueezy.com/checkout/buy/d107e805-e8e9-42b0-9c1a-eb89078421be"};
+/* ============ Pro (MGL Pro standard module, pasted before </body>) ============ */
 let PRO=false;
-function storedPro(){try{const s=localStorage.getItem("budgetmo_pro");return s?JSON.parse(s):null;}catch(e){return null;}}
-function savePro(k){try{localStorage.setItem("budgetmo_pro",JSON.stringify({key:k}));}catch(e){}}
-function clearPro(){try{localStorage.removeItem("budgetmo_pro");}catch(e){}}
-function getProInstance(){try{let id=localStorage.getItem("budgetmo_instance");if(!id){id="budgetmo-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("budgetmo_instance",id);}return id;}catch(e){return CONFIG.instanceName;}}
-function lsValid(d){return !!(d&&d.valid&&d.license_key&&d.license_key.status==="active");}
 function refreshPro(){$("proBtn").textContent=PRO?"Pro ✓":"Pro";}
 function needPro(){if(PRO)return true;openProModal();return false;}
-function openProModal(){$("proModal").classList.add("open");}
-function closeProModal(){$("proModal").classList.remove("open");}
-async function validateKey(){const key=$("proKeyIn").value.trim();const msg=$("proMsg");if(!key){msg.textContent=T("key_bad");msg.className="msg err";return;}msg.textContent=T("key_saved");msg.className="msg";try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(lsValid(data)){savePro(key);PRO=true;refreshPro();msg.textContent=T("key_ok");msg.className="msg ok";setTimeout(closeProModal,900);render();}else{msg.textContent=T("key_bad");msg.className="msg err";}}catch(err){msg.textContent=T("key_net");msg.className="msg err";}}
-async function revalidatePro(){const s=storedPro();if(!s||!s.key)return;try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:s.key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(!lsValid(data)){clearPro();PRO=false;refreshPro();}}catch(err){/* offline grace: keep Pro until a check succeeds */}}
+function openProModal(){if(window.MGLPro)MGLPro.open();}
+function closeProModal(){var o=document.getElementById("mglProOverlay");if(o)o.classList.remove("open");}
 
 /* ============ i18n ============ */
 const I18N={
@@ -274,10 +236,10 @@ byDay:"Spending by day",byDayHint:"Daily totals — tap a bar to see that day's 
 transactions:"Transactions",budgets:"Budgets",budgetsHint:"Set a monthly cap per category and watch the bars fill up.",
 recurring:"Recurring",recurringHint:"Rent, salary, subscriptions — one tap adds them to this month.",
 data:"Data",currency:"Currency",localNote:"Local-first: everything is stored in this browser only. No account, no cloud, no tracking.",
-proPitch:"Unlock all months of history, month-to-month comparison, per-category budgets, recurring transactions, search, CSV / JSON import & export, and HD PNG (2048px).",
-monthly:"Monthly",lifetime:"Lifetime",buyMonthly:"Get Monthly",buyLifetime:"Get Lifetime",
-keyLabel:"Already have a Pro key? Paste it here:",validate:"Validate key",
-key_ok:"Pro unlocked — welcome!",key_bad:"That key did not validate. Check it and try again.",key_saved:"Checking your key…",key_net:"Could not reach the license server. Check your connection and try again.",
+
+
+
+
 footNote:"Local-first: your data never leaves this browser. Demo figures are fictional. This tool tracks spending; it does not give financial advice.",
 freeLimit:"Free plan allows 50 transactions. Upgrade to Pro for unlimited tracking.",
 needAmount:"Enter an amount greater than 0.",
@@ -296,10 +258,10 @@ byDay:"每日支出",byDayHint:"每日總數——撳條柱睇嗰日嘅交易。
 transactions:"交易記錄",budgets:"預算",budgetsHint:"每個分類設每月上限，睇住條棒慢慢填滿。",
 recurring:"固定收支",recurringHint:"租、人工、訂閱——撳一下就加落呢個月。",
 data:"資料",currency:"貨幣",localNote:"本地優先：所有資料只存喺呢個瀏覽器，冇帳號、冇雲端、冇追蹤。",
-proPitch:"解鎖全部月份歷史、逐月對比、分類預算、固定收支、搜尋、CSV／JSON 匯入匯出，同 HD PNG（2048px）。",
-monthly:"月費",lifetime:"終身",buyMonthly:"買月費",buyLifetime:"買終身",
-keyLabel:"已有 Pro key？貼喺呢度：",validate:"驗證 Key",
-key_ok:"Pro 已解鎖，歡迎！",key_bad:"呢個 key 驗證唔到，檢查吓再試過。",key_saved:"驗證緊你嘅 key…",key_net:"連唔到授權伺服器，檢查網絡再試過。",
+
+
+
+
 footNote:"本地優先：你嘅資料唔會離開呢個瀏覽器。示範數字全部虛構。呢個工具只係記帳，唔提供理財建議。",
 freeLimit:"免費版最多 50 條交易，升級 Pro 無上限。",
 needAmount:"請輸入大過 0 嘅金額。",
@@ -319,7 +281,8 @@ function applyI18n(){
   document.querySelectorAll("[data-i18n]").forEach(n=>{const v=T(n.dataset.i18n);if(typeof v==="string")n.textContent=v;});
   $("langBtn").textContent=lang==="en"?"EN":"繁";
   $("searchBox").placeholder=T("searchPh");
-  try{localStorage.setItem("budgetmo_lang",lang);}catch(e){}
+  document.documentElement.lang=lang==="zh"?"zh-Hant":"en";
+  try{localStorage.setItem("budgetmo_lang",lang);localStorage.setItem("openx-lang",lang);}catch(e){}
 }
 
 /* ============ theme ============ */
@@ -532,7 +495,7 @@ function exportPNG(){
   ctx.fillStyle=bg;ctx.fillRect(0,0,cv.width,cv.height);
   ctx.fillStyle=panel;const m=S*0.04;roundRect(ctx,m,m,cv.width-2*m,cv.height-2*m,S*0.03);ctx.fill();
   ctx.fillStyle=ink;ctx.font=S*0.055+"px 'Dela Gothic One', sans-serif";ctx.textAlign="left";
-  ctx.fillText("Budget Mo",m*1.8,m*2.6);
+  ctx.fillText("Budget",m*1.8,m*2.6);
   ctx.font="700 "+S*0.032+"px sans-serif";ctx.fillStyle=muted;
   ctx.fillText(monthLabel(viewMonth)+"  ·  "+DB.currency,m*1.8,m*3.4);
   const cols=[[lang==="zh"?"結餘":"BALANCE",fmt(t.bal)], [lang==="zh"?"收入":"INCOME","+"+fmt(t.inc)], [lang==="zh"?"支出":"SPENDING","−"+fmt(t.exp)]];
@@ -549,7 +512,7 @@ function exportPNG(){
     ctx.fillStyle=ink;ctx.textAlign="right";ctx.fillText(fmt(amt),cv.width-m*1.8,y);ctx.textAlign="left";y+=S*0.11;
   }
   ctx.fillStyle=muted;ctx.font=S*0.022+"px sans-serif";
-  ctx.fillText("Budget Mo · local-first finance tracker",m*1.8,cv.height-m*1.6);
+  ctx.fillText("Budget · local-first finance tracker",m*1.8,cv.height-m*1.6);
   const a=document.createElement("a");a.download="budget-mo-"+viewMonth+".png";a.href=cv.toDataURL("image/png");a.click();
 }
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -567,7 +530,7 @@ function exportJSON(){if(!needPro())return;download("budget-mo-backup.json",JSON
 function importJSON(file){
   if(!needPro())return;
   const rd=new FileReader();
-  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(Array.isArray(d.txns)){DB.txns=d.txns;if(d.budgets)DB.budgets=d.budgets;if(d.recur)DB.recur=d.recur;if(d.currency)DB.currency=d.currency;saveDB();render();$("formMsg").textContent=T("added");}}catch(e){$("formMsg").textContent=T("key_bad");$("formMsg").className="msg err";}};
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(Array.isArray(d.txns)){DB.txns=d.txns;if(d.budgets)DB.budgets=d.budgets;if(d.recur)DB.recur=d.recur;if(d.currency)DB.currency=d.currency;saveDB();render();$("formMsg").textContent=T("added");}}catch(e){$("formMsg").textContent="✕";$("formMsg").className="msg err";}};
   rd.readAsText(file);
 }
 
@@ -579,11 +542,7 @@ $("closeDrawer").addEventListener("click",closeDrawer);
 $("scrim").addEventListener("click",closeDrawer);
 $("themeBtn").addEventListener("click",()=>{themeIdx=(themeIdx+1)%THEMES.length;applyTheme();render();});
 $("langBtn").addEventListener("click",()=>{lang=lang==="en"?"zh":"en";applyI18n();render();});
-$("proBtn").addEventListener("click",()=>{if(PRO){if(confirm("Pro is active. Sign out of Pro on this device?")){clearPro();PRO=false;refreshPro();render();}}else openProModal();});
-$("closePro").addEventListener("click",closeProModal);
-$("proModal").addEventListener("click",e=>{if(e.target===$("proModal"))closeProModal();});
-$("validateBtn").addEventListener("click",validateKey);
-document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{window.open(b.dataset.buy==="monthly"?CONFIG.buyMonthly:CONFIG.buyLifetime,"_blank");}));
+$("proBtn").addEventListener("click",openProModal);
 $("typeExp").addEventListener("click",()=>setFormType("expense"));
 $("typeInc").addEventListener("click",()=>setFormType("income"));
 $("cancelEdit").addEventListener("click",resetForm);
@@ -628,9 +587,134 @@ $("currencySel").addEventListener("change",e=>{DB.currency=e.target.value;saveDB
 loadDB();
 $("currencySel").value=DB.currency;
 applyTheme();applyI18n();setFormType("expense");resetForm();
-PRO=!!storedPro();refreshPro();revalidatePro();
+refreshPro();
 (function animate(){donutAnim=Math.min(1,donutAnim+0.04);drawDonut(txnsForMonth(viewMonth).filter(x=>x.type==="expense"));if(donutAnim<1)requestAnimationFrame(animate);})();
 render();
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
+</script>
+<script>
+MGLPro.setFeatures(
+  ["All months of history — browse and add transactions beyond the current month", "Unlimited transactions (free plan: 50)", "Per-category monthly budgets", "Recurring templates — one tap adds rent, salary or subscriptions to a month", "Transaction search", "CSV export and JSON backup import / export", "HD PNG export (2048px)"],
+  ["全部月份歷史——瀏覽同新增今個月以外嘅交易", "交易無上限（免費版 50 筆）", "每個分類嘅每月預算", "固定收支範本——撳一下將租、人工或訂閱加落嗰個月", "搜尋交易", "CSV 匯出同 JSON 備份匯入／匯出", "HD PNG 匯出（2048px）"]);
+MGLPro.onChange(function(v){PRO=v;refreshPro();render();});
+MGLPro.init();
 </script>
 </body>
 </html>

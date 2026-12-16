@@ -105,16 +105,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .navbtn:hover{background:var(--panel2)}
 .navbtn.active{background:var(--panel2);border-color:var(--line)}
 .navbtn .lock{margin-left:auto;font-size:13px;color:var(--icon)}
-.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:18px}
-.modal.open{display:grid}
-.modal .scrim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
-.modal .box{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:460px;width:100%;max-height:88dvh;overflow:auto}
-.modal .box h2{margin:0 0 6px;font-size:20px}
-.modal .box p{color:var(--muted);font-size:14px;line-height:1.65;margin:0 0 14px}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-.plan{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
-.plan b{font-size:14px}
-.plan div{font-size:13px;color:var(--muted);margin:4px 0 10px}
 .avgrid{overflow-x:auto}
 .avgrid table{border-collapse:collapse;min-width:640px;width:100%}
 .avgrid th,.avgrid td{border:1px solid var(--line);padding:5px 6px;text-align:center;font-size:12px}
@@ -131,7 +121,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
   .logo p{display:none}
   .logo h1{display:none}
   .topbar{gap:8px;padding-left:12px;padding-right:12px}
-  .plans{grid-template-columns:1fr}
 }
 .mgl-home{display:inline-flex;align-items:center;align-self:center;color:inherit;flex:none;line-height:0}.mgl-home svg{height:24px;width:auto;display:block}
 </style>
@@ -160,7 +149,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
     <h3 data-i18n="navManage">Manage</h3>
     <button class="navbtn" data-view="teachers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span><b data-i18n="vTeachers">Teachers</b><span data-i18n="vTeachersSub">Availability grid</span></span></button>
     <button class="navbtn" data-view="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span><b data-i18n="vExport">Export &amp; share</b><span data-i18n="vExportSub">PNG, CSV, JSON, links</span></span></button>
-    <h3>Book Mo</h3>
+    <h3>Book</h3>
     <p class="hint" data-i18n="drawerHint">Local-first: bookings live in this browser only. No account, no cloud, no tracking. Demo teachers and bookings are fictional.</p>
     <p class="hint" style="margin-top:10px"><span data-i18n="freeNote">Free: trial bookings only · 2 teachers · 10 bookings / month.</span> <a href="#" id="drawerPro" style="color:var(--ink)" data-i18n="goPro">Go Pro →</a></p>
   </div>
@@ -261,25 +250,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
     <div id="tplWrap" style="display:none;margin-top:16px"></div>
   </section>
 
-  <p class="foot"><span data-i18n="foot1">Book Mo — booking for Macau education centres.</span><br><span data-i18n="foot2">Demo data is fictional. Prices in MOP. Free plan: trial bookings only, 2 teachers, 10 bookings / month.</span></p>
+  <p class="foot"><span data-i18n="foot1">Book — booking for Macau education centres.</span><br><span data-i18n="foot2">Demo data is fictional. Prices in MOP. Free plan: trial bookings only, 2 teachers, 10 bookings / month.</span></p>
 </main>
-
-<!-- PRO MODAL -->
-<div class="modal" id="proModal">
-  <div class="scrim" data-close="proModal"></div>
-  <div class="box">
-    <h2>Book Mo Pro</h2>
-    <p data-i18n="proPitch">Unlock all 4 booking types, unlimited teachers and bookings, reminder templates, CSV / JSON export, HD PNG (2048px) and shareable booking links.</p>
-    <div class="plans">
-      <div class="plan"><b data-i18n="monthly">Monthly</b><div>US$5.99 / mo</div><button class="btn small" data-buy="monthly" data-i18n="buyMonthly">Get Monthly</button></div>
-      <div class="plan"><b data-i18n="lifetime">Lifetime</b><div>US$59.99 once</div><button class="btn small" data-buy="lifetime" data-i18n="buyLifetime">Get Lifetime</button></div>
-    </div>
-    <div class="field"><label data-i18n="keyLabel">Already have a Pro key? Paste it here:</label><input type="text" id="proKeyIn" autocomplete="off" placeholder="MGL Pro key"></div>
-    <div class="btnrow"><button class="btn" id="validateBtn" data-i18n="validate">Validate key</button><button class="btn ghost" data-close="proModal" data-i18n="close">Close</button></div>
-    <p class="msg" id="proMsg"></p>
-    <p class="hint" data-i18n="testNote">Test checkout — keys are validated against the Lemon Squeezy test store.</p>
-  </div>
-</div>
 
 <script>
 "use strict";
@@ -293,7 +265,7 @@ function parseKey(k){const p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 function todayKey(){return dkey(new Date());}
 function monthKey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1);}
 
-/* ============ Macau 2026 public holidays (same list as Office Mo) ============ */
+/* ============ Macau 2026 public holidays ============ */
 const MACAU_HOLIDAYS_2026={
 '2026-01-01':['元旦',"New Year's Day"],'2026-02-17':['農曆正月初一','Lunar New Year Day 1'],
 '2026-02-18':['農曆正月初二','Lunar New Year Day 2'],'2026-02-19':['農曆正月初三','Lunar New Year Day 3'],
@@ -308,22 +280,12 @@ const MACAU_HOLIDAYS_2026={
 '2026-12-21':['成立紀念日補假','SAR Day compensatory day'],'2026-12-22':['冬至','Winter Solstice'],
 '2026-12-24':['聖誕節前日','Christmas Eve'],'2026-12-25':['聖誕節','Christmas Day']};
 
-/* ============ Pro (Lemon Squeezy test wiring — same hardened pattern as Fish/Budget/Robo/Signal/Cipher/AI Persona) ============ */
-const CONFIG={storeId:508220,licenseValidateUrl:"https://api.lemonsqueezy.com/v1/licenses/validate",instanceName:"book-mo",
-buyMonthly:"https://openx.lemonsqueezy.com/checkout/buy/934fa5b0-fe63-4707-b9cb-d303de1e127f",
-buyLifetime:"https://openx.lemonsqueezy.com/checkout/buy/d107e805-e8e9-42b0-9c1a-eb89078421be"};
+/* ============ Pro (MGL Pro standard module, pasted before </body>) ============ */
 let PRO=false;
-function storedPro(){try{const s=localStorage.getItem("bookmo_pro");return s?JSON.parse(s):null;}catch(e){return null;}}
-function savePro(k){try{localStorage.setItem("bookmo_pro",JSON.stringify({key:k}));}catch(e){}}
-function clearPro(){try{localStorage.removeItem("bookmo_pro");}catch(e){}}
-function getProInstance(){try{let id=localStorage.getItem("bookmo_instance");if(!id){id="bookmo-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("bookmo_instance",id);}return id;}catch(e){return CONFIG.instanceName;}}
-function lsValid(d){return !!(d&&d.valid&&d.license_key&&d.license_key.status==="active");}
 function refreshPro(){$("proBtn").textContent=PRO?"Pro ✓":"Pro";$("pngBadge").textContent=PRO?"2048px":"1024px";}
 function needPro(){if(PRO)return true;openProModal();return false;}
-function openProModal(){$("proModal").classList.add("open");}
-function closeProModal(){$("proModal").classList.remove("open");}
-async function validateKey(){const key=$("proKeyIn").value.trim();const msg=$("proMsg");if(!key){msg.textContent=T("key_bad");msg.className="msg err";return;}msg.textContent=T("key_saved");msg.className="msg";try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(lsValid(data)){savePro(key);PRO=true;refreshPro();msg.textContent=T("key_ok");msg.className="msg ok";setTimeout(closeProModal,900);renderAll();}else{msg.textContent=T("key_bad");msg.className="msg err";}}catch(err){msg.textContent=T("key_net");msg.className="msg err";}}
-async function revalidatePro(){const s=storedPro();if(!s||!s.key)return;try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:s.key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(!lsValid(data)){clearPro();PRO=false;refreshPro();}}catch(err){/* offline grace: keep Pro until a check succeeds */}}
+function openProModal(){if(window.MGLPro)MGLPro.open();}
+function closeProModal(){var o=document.getElementById("mglProOverlay");if(o)o.classList.remove("open");}
 
 /* ============ i18n ============ */
 const I18N={
@@ -348,12 +310,12 @@ expPng:"Monthly summary PNG",expPngSub:"A tidy summary card of this month's book
 expCsv:"CSV / JSON export",expCsvSub:"All bookings as a spreadsheet or data file.",
 expShare:"Share booking link",expShareSub:"A link that opens one booking's summary.",copyLink:"Copy link",
 expRemind:"Reminder templates",expRemindSub:"Ready-to-send WhatsApp reminders.",showTpl:"Show templates",
-foot1:"Book Mo — booking for Macau education centres.",foot2:"Demo data is fictional. Prices in MOP. Free plan: trial bookings only, 2 teachers, 10 bookings / month.",
-proPitch:"Unlock all 4 booking types, unlimited teachers and bookings, reminder templates, CSV / JSON export, HD PNG (2048px) and shareable booking links.",
-monthly:"Monthly",lifetime:"Lifetime",buyMonthly:"Get Monthly",buyLifetime:"Get Lifetime",
-keyLabel:"Already have a Pro key? Paste it here:",validate:"Validate key",close:"Close",
-key_ok:"Pro unlocked — welcome!",key_bad:"That key did not validate. Check it and try again.",key_saved:"Checking your key…",key_net:"Could not reach the license server. Check your connection and try again.",
-testNote:"Test checkout — keys are validated against the Lemon Squeezy test store.",
+foot1:"Book — booking for Macau education centres.",foot2:"Demo data is fictional. Prices in MOP. Free plan: trial bookings only, 2 teachers, 10 bookings / month.",
+
+
+
+
+
 proOnly:"Pro feature — unlock with a Pro key.",
 freeLimit:"Free plan allows 10 bookings this month. Upgrade to Pro for unlimited bookings.",
 freeType:"Trial class is free. The other booking types are Pro.",
@@ -371,7 +333,7 @@ typeConsult:"Course consultation",typeConsultSub:"Find the right course · 30 mi
 remindDay:"Day-before reminder",remindHour:"Same-day reminder",remindThanks:"Thank-you note",
 tplDay:"Hi {parent}, reminder: {child}'s {type} with {teacher} is tomorrow {date} at {time} at our {area} centre. See you then!",
 tplHour:"Hi {parent}, {child}'s {type} with {teacher} starts in 1 hour ({time}). Our {area} centre — see you soon!",
-tplThanks:"Hi {parent}, thanks for {child}'s {type} today. Book the next lesson anytime in Book Mo!",
+tplThanks:"Hi {parent}, thanks for {child}'s {type} today. Book the next lesson anytime in Book!",
 addTeacherPro:"Adding a teacher is Pro.",savedTeacher:"Teacher saved.",
 dow:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],months:["January","February","March","April","May","June","July","August","September","October","November","December"]},
 zh:{subtitle:"澳門教育中心預約",navBook:"預約",navManage:"管理",
@@ -395,12 +357,12 @@ expPng:"每月摘要 PNG",expPngSub:"今個月預約嘅整齊摘要卡。",downl
 expCsv:"CSV / JSON 匯出",expCsvSub:"全部預約做試算表或資料檔。",
 expShare:"分享預約連結",expShareSub:"一條連結打開某個預約嘅摘要。",copyLink:"複製連結",
 expRemind:"提醒訊息範本",expRemindSub:"即用 WhatsApp 提醒。",showTpl:"顯示範本",
-foot1:"Book Mo——澳門教育中心預約。",foot2:"示範資料全部虛構。價錢以澳門幣計。免費版：只限試堂、2 位老師、每月 10 個預約。",
-proPitch:"解鎖全部 4 種預約類型、無限老師同預約、提醒範本、CSV / JSON 匯出、HD PNG（2048px）同可分享嘅預約連結。",
-monthly:"月費",lifetime:"終身",buyMonthly:"買月費",buyLifetime:"買終身",
-keyLabel:"已有 Pro 密鑰？喺呢度貼上：",validate:"驗證密鑰",close:"關閉",
-key_ok:"Pro 已解鎖，歡迎！",key_bad:"呢條密鑰驗證唔到，請再檢查一次。",key_saved:"驗證緊密鑰…",key_net:"連唔到授權伺服器，請檢查網絡再試。",
-testNote:"測試結帳——密鑰對住 Lemon Squeezy 測試商店驗證。",
+foot1:"Book——澳門教育中心預約。",foot2:"示範資料全部虛構。價錢以澳門幣計。免費版：只限試堂、2 位老師、每月 10 個預約。",
+
+
+
+
+
 proOnly:"Pro 功能——用 Pro 密鑰解鎖。",
 freeLimit:"免費版今個月最多 10 個預約。升級 Pro 可以無限預約。",
 freeType:"試堂免費。其他預約類型係 Pro。",
@@ -418,7 +380,7 @@ typeConsult:"課程諮詢",typeConsultSub:"搵啱嘅課程 · 30 分鐘",typeMak
 remindDay:"前一日提醒",remindHour:"當日提醒",remindThanks:"多謝訊息",
 tplDay:"{parent} 你好，提提你：{child} 聽日 {date} {time} 有{type}，{teacher}，{area}中心，聽日見！",
 tplHour:"{parent} 你好，{child} 嘅{type}（{teacher}）一個鐘後 {time} 開始，{area}中心，陣間見！",
-tplThanks:"{parent} 你好，多謝 {child} 今日嚟上{type}，下次上堂隨時喺 Book Mo 預約！",
+tplThanks:"{parent} 你好，多謝 {child} 今日嚟上{type}，下次上堂隨時喺 Book 預約！",
 addTeacherPro:"加老師係 Pro 功能。",savedTeacher:"老師已儲存。",
 dow:["日","一","二","三","四","五","六"],months:["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"]}};
 let LANG="en";
@@ -585,7 +547,7 @@ function drawSummary(b,size){
   x.fillStyle="#F6F8F9";x.fillRect(0,0,W,H);
   x.fillStyle="#EAEDEF";x.fillRect(0,0,W,Math.round(H*0.16));
   x.fillStyle="#3E4C59";x.font="bold "+Math.round(size*0.045)+"px 'Dela Gothic One', sans-serif";
-  x.fillText("Book Mo",Math.round(W*0.05),Math.round(H*0.10));
+  x.fillText("Book",Math.round(W*0.05),Math.round(H*0.10));
   x.fillStyle="#22262B";x.font="bold "+Math.round(size*0.032)+"px sans-serif";
   const t=teacherById(b.teacherId);
   const lines=[b.ref+"  ·  "+typeName(b.type),b.date+"  "+b.time+"  ·  "+(t?t.name:""),areaName(b.area)+"  ·  "+b.course,b.child+" ("+b.age+")  ·  "+b.parent,"+853 "+b.phone];
@@ -602,7 +564,7 @@ function downloadMonthPng(){
   x.fillStyle="#F6F8F9";x.fillRect(0,0,W,H);
   x.fillStyle="#EAEDEF";x.fillRect(0,0,W,Math.round(H*0.16));
   x.fillStyle="#3E4C59";x.font="bold "+Math.round(size*0.045)+"px 'Dela Gothic One', sans-serif";
-  x.fillText("Book Mo",Math.round(W*0.05),Math.round(H*0.10));
+  x.fillText("Book",Math.round(W*0.05),Math.round(H*0.10));
   x.fillStyle="#22262B";x.font="bold "+Math.round(size*0.03)+"px sans-serif";
   x.fillText(mk+"  ·  "+list.length+" bookings",Math.round(W*0.05),Math.round(H*0.26));
   x.font=Math.round(size*0.024)+"px sans-serif";x.fillStyle="#22262B";
@@ -644,6 +606,8 @@ function closeDrawer(){$("drawer").classList.remove("open");}
 function applyLang(){
   document.querySelectorAll("[data-i18n]").forEach(n=>{const k=n.getAttribute("data-i18n");if(I18N[LANG]&&I18N[LANG][k]!=null)n.textContent=I18N[LANG][k];});
   $("langBtn").textContent=LANG==="en"?"EN":"繁";
+  document.documentElement.lang=LANG==="zh"?"zh-Hant":"en";
+  try{localStorage.setItem("openx-lang",LANG);}catch(e){}
   renderAll();}
 function applyTheme(){document.body.dataset.theme=localStorage.getItem("bookmo_theme")||"";}
 function renderAll(){renderTypes();renderTeachers();renderCal();renderSlots();renderMy();renderToday();renderTeacherEdit();renderAvTable();updateFeeHint();}
@@ -653,9 +617,7 @@ $("drawerBtn").onclick=openDrawer;
 $("drawerScrim").onclick=closeDrawer;
 $("drawerPro").onclick=e=>{e.preventDefault();closeDrawer();openProModal();};
 document.querySelectorAll(".navbtn").forEach(n=>n.onclick=()=>showView(n.dataset.view));
-document.querySelectorAll("[data-close]").forEach(n=>n.onclick=()=>$(n.dataset.close).classList.remove("open"));
 $("proBtn").onclick=openProModal;
-$("validateBtn").onclick=validateKey;
 $("langBtn").onclick=()=>{LANG=LANG==="en"?"zh":"en";localStorage.setItem("bookmo_lang",LANG);applyLang();};
 $("themeBtn").onclick=()=>{const cur=localStorage.getItem("bookmo_theme")||"";const next=cur===""?"white":cur==="white"?"black":"";localStorage.setItem("bookmo_theme",next);applyTheme();};
 document.querySelectorAll("#areaRow .slot").forEach(b=>b.onclick=()=>{sel.area=b.dataset.area;document.querySelectorAll("#areaRow .slot").forEach(x=>x.classList.toggle("sel",x===b));});
@@ -695,14 +657,137 @@ $("expCsvBtn").onclick=()=>{if(!needPro())return;exportCSV();};
 $("expJsonBtn").onclick=()=>{if(!needPro())return;exportJSON();};
 $("expShareBtn").onclick=()=>{if(!needPro())return;shareLink();};
 $("expRemindBtn").onclick=()=>{if(!needPro())return;const w=$("tplWrap");const show=w.style.display!=="block";w.style.display=show?"block":"none";if(show)renderTpl();};
-document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>window.open(b.getAttribute("data-buy")==="monthly"?CONFIG.buyMonthly:CONFIG.buyLifetime,"_blank","noopener"));
 /* init */
 LANG=localStorage.getItem("bookmo_lang")||"en";
 applyTheme();
 applyLang();
 refreshPro();
-revalidatePro();
 applyShared();
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
+</script>
+<script>
+MGLPro.setFeatures(
+  ["All 4 booking types — trial, parent meeting, consultation and make-up class", "Unlimited teachers (free plan: 2)", "Unlimited bookings (free plan: 10 / month)", "WhatsApp reminder templates", "CSV / JSON export", "HD PNG export (2048px)", "Shareable booking links"],
+  ["全部 4 種預約類型——試堂、家長約見、課程諮詢同補課", "老師無上限（免費版 2 位）", "預約無上限（免費版每月 10 個）", "WhatsApp 提醒訊息範本", "CSV / JSON 匯出", "HD PNG 匯出（2048px）", "可分享嘅預約連結"]);
+MGLPro.onChange(function(v){PRO=v;refreshPro();renderAll();});
+MGLPro.init();
 </script>
 </body>
 </html>

@@ -111,6 +111,7 @@ body.grid-mode #dots{display:none}
 .gcard .g-art .cover-art,.gcard .g-art img{width:100%;height:100%;object-fit:cover;display:block}
 .gcard .g-t{display:block;font-family:"Dela Gothic One",sans-serif;font-size:15px;margin-top:10px}
 .gcard .g-s{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.free-tag{display:inline-block;vertical-align:2px;margin-left:7px;padding:1px 7px;border:1px solid var(--muted);border-radius:99px;font-family:inherit;font-size:9.5px;letter-spacing:.12em;color:var(--muted)}
 .gcard:hover .g-t{opacity:.65}
 /* category filter */
 #catBar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:1180px;margin:22px auto 0;padding:0 clamp(18px,4vw,44px)}
@@ -206,7 +207,7 @@ body.grid-mode #dots{display:none}
 <nav class="pager" id="pager" aria-label="Pages"></nav>
 
 <section class="below">
-  <h2 class="pname display"><a id="pNameLink" href="#" target="_blank" rel="noopener"><span id="pName"></span></a></h2>
+  <h2 class="pname display"><a id="pNameLink" href="#" target="_blank" rel="noopener"><span id="pName"></span></a><span class="free-tag" id="pFree" style="display:none">FREE</span></h2>
   <div class="psub" id="pSub"></div>
   <p class="pdesc" id="pDesc"></p>
   <div class="links">
@@ -776,6 +777,7 @@ function layout(snap){
   var ri=((Math.round(pos)%N)+N)%N;
   var p=VP()[ri];
   document.getElementById('pName').textContent=p.title[lang];
+  document.getElementById('pFree').style.display=p.cat==='hobby'?'':'none';
   document.getElementById('pSub').textContent=p.sub[lang];
   document.getElementById('pDesc').textContent=p.desc[lang];
   document.getElementById('pVisit').href=p.demo;
@@ -915,7 +917,7 @@ function buildGrid(){
     var cell=document.createElement('div');cell.className='gcell';
     var d=document.createElement('a');d.className='gcard';
     d.href=p.demo;d.target='_blank';d.rel='noopener';
-    d.innerHTML='<span class="g-art">'+p.art+'</span><span class="g-t">'+esc(p.title[lang])+'</span><span class="g-s">'+esc(p.sub[lang])+'</span>';
+    d.innerHTML='<span class="g-art">'+p.art+'</span><span class="g-t">'+esc(p.title[lang])+(p.cat==='hobby'?'<span class="free-tag">FREE</span>':'')+'</span><span class="g-s">'+esc(p.sub[lang])+'</span>';
     cell.appendChild(d);cell.appendChild(favBtn(p));
     g.appendChild(cell);
   });

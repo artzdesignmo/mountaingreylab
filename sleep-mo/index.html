@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Sleep — Pocket Sleep-Cycle Planner</title>
-<meta name="description" content="Sleep Mo plans your night around 90-minute sleep cycles. Pick a wake time, see the best bedtimes on a night dial, watch your hypnogram, log your sleep and plan naps — all on your device.">
+<meta name="description" content="Sleep plans your night around 90-minute sleep cycles. Pick a wake time, see the best bedtimes on a night dial, watch your hypnogram, log your sleep and plan naps — all on your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2312183a'/%3E%3Cpath d='M21 19a7 7 0 1 1-2-13.7A8.5 8.5 0 1 0 21 19z' fill='%23fde68a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -142,22 +142,6 @@ input,select{font-family:inherit}
 .foot{text-align:center; color:var(--muted); font-size:12px; line-height:1.7; padding:8px 16px 26px}
 .foot a{color:var(--muted)}
 
-/* ===== pro modal ===== */
-.modal{position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; padding:16px;
-  background:rgba(10,14,30,.55)}
-.modal.open{display:flex}
-.modal .box{background:var(--panel2); color:var(--ink); border-radius:18px; max-width:440px; width:100%;
-  padding:22px; max-height:88vh; overflow-y:auto}
-.modal .box h2{font-size:20px}
-.modal .box p{font-size:13.5px; line-height:1.6; color:var(--muted); margin:9px 0}
-.plans{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0}
-.plan{border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center}
-.plan b{font-size:14px}
-.plan div{font-size:13px; color:var(--muted); margin:5px 0 9px}
-.modal .field input[type="text"]{width:100%; height:40px; border:1px solid var(--line); border-radius:10px;
-  background:var(--panel); color:var(--ink); padding:0 10px; font-size:14px}
-.msg{font-size:13px; min-height:18px}
-.msg.ok{color:var(--ok)} .msg.err{color:#b91c1c}
 .hint{font-size:12px; color:var(--muted)}
 
 @media (max-width:560px){
@@ -187,7 +171,7 @@ input,select{font-family:inherit}
 <main class="stage">
   <div class="hero">
     <h1 data-i18n="heroTitle">Sleep by the cycle.</h1>
-    <p data-i18n="heroSub">Pick a wake time — Sleep Mo finds the bedtimes that land you between cycles, so you wake up light instead of groggy.</p>
+    <p data-i18n="heroSub">Pick a wake time — Sleep finds the bedtimes that land you between cycles, so you wake up light instead of groggy.</p>
   </div>
 
   <div class="mode-row">
@@ -250,6 +234,14 @@ input,select{font-family:inherit}
     <div class="field">
       <label data-i18n="shiftLabel">Shift work / custom night window</label>
       <div class="btnrow"><button class="btn ghost small" id="shiftBtn">🔒 <span data-i18n="shiftBtn">Pro: custom window</span></button></div>
+      <div id="shiftPanel" style="display:none;margin-top:10px">
+        <div class="btnrow" style="gap:10px">
+          <div class="field" style="flex:1;margin:0"><label data-i18n="shiftStart">Window start (earliest bed)</label><input type="time" id="shiftStart" value="08:00"></div>
+          <div class="field" style="flex:1;margin:0"><label data-i18n="shiftEnd">Window end (wake by)</label><input type="time" id="shiftEnd" value="16:00"></div>
+        </div>
+        <div class="btnrow" style="margin-top:10px"><button class="btn small" id="shiftApply" data-i18n="shiftApply">Fit cycles into window</button></div>
+        <p class="hint" id="shiftStatus" style="margin-top:8px"></p>
+      </div>
     </div>
   </section>
 
@@ -283,6 +275,12 @@ input,select{font-family:inherit}
       <button class="chip on" data-nap="20" data-i18n="nap20">20 min · power nap</button>
       <button class="chip" data-nap="90" data-i18n="nap90">90 min · full cycle</button>
       <button class="chip locked" data-nap="custom">🔒 <span data-i18n="napCustom">Custom · Pro</span></button>
+    </div>
+    <div id="napCustomRow" style="display:none;margin-top:10px">
+      <div class="btnrow" style="gap:10px;align-items:flex-end">
+        <div class="field" style="flex:1;margin:0"><label data-i18n="napCustomLabel">Custom nap length (minutes, 5–180)</label><input type="number" id="napCustomMin" min="5" max="180" step="5" value="45"></div>
+        <button class="btn small" id="napCustomApply" data-i18n="napApply">Use this length</button>
+      </div>
     </div>
     <div class="napring">
       <canvas id="napRing" width="192" height="192"></canvas>
@@ -329,28 +327,13 @@ input,select{font-family:inherit}
 
   <section class="dsec">
     <h3 data-i18n="aboutTitle">About</h3>
-    <p class="desc" data-i18n="aboutDesc">Sleep Mo is a planning toy built on the 90-minute sleep-cycle model. Times are estimates — real sleep varies night to night. General sleep information only, not medical advice. If you snore heavily, stop breathing at night, or feel exhausted despite enough sleep, talk to a doctor. Everything is stored in this browser only: no account, no cloud, no tracking.</p>
+    <p class="desc" data-i18n="aboutDesc">Sleep is a planning toy built on the 90-minute sleep-cycle model. Times are estimates — real sleep varies night to night. General sleep information only, not medical advice. If you snore heavily, stop breathing at night, or feel exhausted despite enough sleep, talk to a doctor. Everything is stored in this browser only: no account, no cloud, no tracking.</p>
   </section>
 </aside>
 
-<div class="modal" id="proModal" role="dialog" aria-label="Sleep Mo Pro">
-  <div class="box">
-    <h2>Sleep Mo Pro</h2>
-    <p data-i18n="proPitch">Unlock the full sleep history, CSV / JSON export, shareable plan links, HD sleep cards (2048px), custom nap lengths and shift-work night windows.</p>
-    <div class="plans">
-      <div class="plan"><b data-i18n="monthly">Monthly</b><div>US$5.99 / mo</div><button class="btn small" data-buy="monthly" data-i18n="buyMonthly">Get Monthly</button></div>
-      <div class="plan"><b data-i18n="lifetime">Lifetime</b><div>US$59.99 once</div><button class="btn small" data-buy="lifetime" data-i18n="buyLifetime">Get Lifetime</button></div>
-    </div>
-    <div class="field"><label data-i18n="keyLabel">Already have a Pro key? Paste it here:</label><input type="text" id="proKeyIn" autocomplete="off" placeholder="MGL Pro key"></div>
-    <div class="btnrow"><button class="btn" id="validateBtn" data-i18n="validate">Validate key</button><button class="btn ghost" data-close="proModal" data-i18n="close">Close</button></div>
-    <p class="msg" id="proMsg"></p>
-    <p class="hint" data-i18n="testNote">Test checkout — keys are validated against the Lemon Squeezy test store.</p>
-  </div>
-</div>
-
 <footer class="foot">
-  <span data-i18n="footLine">Sleep Mo · Mountain Grey Lab Lab · Local-first — your sleep log never leaves this device.</span><br>
-  <span data-i18n="footCopy">© 2026 Mountain Grey Lab Mo — All rights reserved. A planning toy, not a medical device.</span>
+  <span data-i18n="footLine">Sleep · Mountain Grey Lab · Local-first — your sleep log never leaves this device.</span><br>
+  <span data-i18n="footCopy">© 2026 Mountain Grey Lab — All rights reserved. A planning toy, not a medical device.</span>
 </footer>
 <script>
 "use strict";
@@ -370,19 +353,19 @@ function diffMin(a,b){return norm(b-a);} /* minutes from a forward to b */
 
 /* ============ i18n ============ */
 const I18N={
-en:{brandSub:"Pocket sleep-cycle planner",heroTitle:"Sleep by the cycle.",heroSub:"Pick a wake time — Sleep Mo finds the bedtimes that land you between cycles, so you wake up light instead of groggy.",
+en:{brandSub:"Pocket sleep-cycle planner",heroTitle:"Sleep by the cycle.",heroSub:"Pick a wake time — Sleep finds the bedtimes that land you between cycles, so you wake up light instead of groggy.",
 modeWake:"Wake at…",modeNow:"Sleep now",wakeUp:"wake up",sleepAt:"Sleep at",inBed:"in bed",
 nowHead:"If you fall asleep now",hypoTitle:"Your night, stage by stage",
 hypoSub:"A hypnogram for the selected night. Early cycles carry more deep sleep; later cycles carry more dreaming (REM). The 14 minutes to fall asleep are included.",
 lgAwake:"Awake",lgLight:"Light",lgRem:"Dreaming · REM",lgDeep:"Deep",
 drawerTitle:"Planner",planTitle:"Plan your night",planDesc:"Sleep runs in ~90-minute cycles. Waking at the end of a cycle — in light sleep — feels far easier than being pulled out of deep sleep.",
 wakeLabel:"Wake time",targetLabel:"Sleep need (target)",ageTeen:"Teen · 8–10h",ageAdult:"Adult · 7–9h",ageOlder:"65+ · 7–8h",
-shiftLabel:"Shift work / custom night window",shiftBtn:"Pro: custom window",
+shiftLabel:"Shift work / custom night window",shiftBtn:"Pro: custom window",shiftStart:"Window start (earliest bed)",shiftEnd:"Window end (wake by)",shiftApply:"Fit cycles into window",shiftFit:"Fits: sleep {bed} → wake {wake} ({n} cycles) inside your window.",shiftShort:"That window is too short for 3 full cycles — earliest fit is sleep {bed} → wake {wake}.",
 logTitle:"Sleep log",logDesc:"Log last night and watch your 7-day pattern. Free keeps your last 7 nights; Pro keeps the full history.",
 logDate:"Night of",logBed:"Fell asleep",logWake:"Woke up",logQuality:"How did you feel?",logAdd:"Log this night",
 stAvg:"avg / night",stDebt:"sleep debt · 7d",stBest:"best night",
 napTitle:"Nap planner",napDesc:"A 20-minute nap refreshes without grogginess; a full 90-minute cycle is the other safe length. Avoid starting a nap within 8 hours of bedtime.",
-nap20:"20 min · power nap",nap90:"90 min · full cycle",napCustom:"Custom · Pro",
+nap20:"20 min · power nap",nap90:"90 min · full cycle",napCustom:"Custom · Pro",napCustomLabel:"Custom nap length (minutes, 5–180)",napApply:"Use this length",
 napReady:"Ready when you are.",napStart:"Start nap",napStop:"Stop",chimeBtn:"♪ Preview chime",
 napLatest:"Latest nap start tonight",napNow:"If you nap now",napDone:"Nap done — rise gently.",
 napRunning:"napping…",napTooLate:"Too late for a nap — it would steal tonight's sleep.",
@@ -391,15 +374,9 @@ cafLabel:"Last coffee / tea",cafCutoff:"Last safe cup (bedtime − 6h)",cafLeft:
 cafOk:"Fine — mostly cleared by bedtime.",cafMid:"Borderline — a quarter or more remains.",cafLate:"Too late — most of it is still with you.",
 cafSet:"Set a time above.",expTitle:"Export & share",expDesc:"Take tonight's plan with you. The PNG is a sleep card with your dial, hypnogram and stats.",
 shareBtn:"Copy plan link",tipTitle:"Tonight's tip",aboutTitle:"About",
-aboutDesc:"Sleep Mo is a planning toy built on the 90-minute sleep-cycle model. Times are estimates — real sleep varies night to night. General sleep information only, not medical advice. If you snore heavily, stop breathing at night, or feel exhausted despite enough sleep, talk to a doctor. Everything is stored in this browser only: no account, no cloud, no tracking.",
-proPitch:"Unlock the full sleep history, CSV / JSON export, shareable plan links, HD sleep cards (2048px), custom nap lengths and shift-work night windows.",
-monthly:"Monthly",lifetime:"Lifetime",buyMonthly:"Get Monthly",buyLifetime:"Get Lifetime",
-keyLabel:"Already have a Pro key? Paste it here:",validate:"Validate key",close:"Close",
-testNote:"Test checkout — keys are validated against the Lemon Squeezy test store.",
-key_ok:"Pro unlocked — sweet dreams.",key_bad:"That key did not validate. Check it and try again.",
-key_net:"Could not reach the license server. Check your connection and try again.",key_saved:"Checking…",
-footLine:"Sleep Mo · Mountain Grey Lab Lab · Local-first — your sleep log never leaves this device.",
-footCopy:"© 2026 Mountain Grey Lab Mo — All rights reserved. A planning toy, not a medical device.",
+aboutDesc:"Sleep is a planning toy built on the 90-minute sleep-cycle model. Times are estimates — real sleep varies night to night. General sleep information only, not medical advice. If you snore heavily, stop breathing at night, or feel exhausted despite enough sleep, talk to a doctor. Everything is stored in this browser only: no account, no cloud, no tracking.",
+footLine:"Sleep · Mountain Grey Lab · Local-first — your sleep log never leaves this device.",
+footCopy:"© 2026 Mountain Grey Lab — All rights reserved. A planning toy, not a medical device.",
 cycles:"cycles",cycle:"cycle",qExcellent:"Excellent · full night",qGreat:"Great · core night",qOk:"Okay · short night",qMin:"Minimum · power night",
 deepLbl:"deep",remLbl:"REM",smartBest:"Best wake inside your 30-minute window:",smartDeep:"— your alarm lands in deep sleep; the window's lightest point is ",
 smartLight:" (light sleep).",smartAt:" at ",smartAllDeep:"Your whole 30-minute window is deep sleep — try shifting bedtime 20–30 minutes earlier or later.",asleepLbl:"asleep",
@@ -413,19 +390,19 @@ tipHead4:"Morning light",tipBody4:"Sunlight within an hour of waking anchors you
 tipHead5:"Don't chase the clock",tipBody5:"Watching the minutes tick by makes sleep harder. If you're still awake after ~20 minutes, get up, do something calm, and return when drowsy.",
 tipHead6:"Move in the day",tipBody6:"Daytime movement deepens night sleep — but finish hard workouts at least 3 hours before bed.",
 tipHead7:"A wind-down ritual",tipBody7:"The same 20 quiet minutes every night — book, stretch, warm shower — tells your brain sleep is coming."},
-zh:{brandSub:"口袋睡眠週期規劃器",heroTitle:"跟住週期瞓。",heroSub:"揀一個起身時間，Sleep Mo 會喺夜晚錶盤上面搵出啱你嘅瞓覺時間——喺週期之間醒，唔會瞓到懵。",
+zh:{brandSub:"口袋睡眠週期規劃器",heroTitle:"跟住週期瞓。",heroSub:"揀一個起身時間，Sleep 會喺夜晚錶盤上面搵出啱你嘅瞓覺時間——喺週期之間醒，唔會瞓到懵。",
 modeWake:"幾點起身…",modeNow:"而家瞓",wakeUp:"起身",sleepAt:"瞓覺時間",inBed:"在床時間",
 nowHead:"如果而家瞓着",hypoTitle:"成晚嘅睡眠階段",
 hypoSub:"所選夜晚嘅睡眠圖。頭幾個週期深睡較多，後面週期發夢（REM）較多。入睡所需嘅 14 分鐘已經計埋。",
 lgAwake:"清醒",lgLight:"淺睡",lgRem:"發夢 · REM",lgDeep:"深睡",
 drawerTitle:"規劃器",planTitle:"計劃今晚",planDesc:"睡眠以大約 90 分鐘一個週期運行。喺週期完結、淺睡嗰陣醒，會比喺深睡中被扯醒舒服得多。",
 wakeLabel:"起身時間",targetLabel:"睡眠需要（目標）",ageTeen:"青少年 · 8–10小時",ageAdult:"成年人 · 7–9小時",ageOlder:"65歲+ · 7–8小時",
-shiftLabel:"輪班工作／自訂夜晚時段",shiftBtn:"Pro：自訂時段",
+shiftLabel:"輪班工作／自訂夜晚時段",shiftBtn:"Pro：自訂時段",shiftStart:"時段開始（最早瞓）",shiftEnd:"時段完結（最遲起身）",shiftApply:"將週期放入時段",shiftFit:"啱晒：{bed} 瞓 → {wake} 起身（{n} 個週期），喺你嘅時段入面。",shiftShort:"呢個時段太短，放唔落 3 個完整週期——最早可行係 {bed} 瞓 → {wake} 起身。",
 logTitle:"睡眠紀錄",logDesc:"記低琴晚，睇吓你 7 日嘅規律。免費版保留最近 7 晚；Pro 保留全部紀錄。",
 logDate:"邊晚",logBed:"瞓着時間",logWake:"起身時間",logQuality:"瞓成點？",logAdd:"記低呢晚",
 stAvg:"每晚平均",stDebt:"睡眠債 · 7日",stBest:"最好一晚",
 napTitle:"小睡規劃",napDesc:"20 分鐘小睡提神又唔會懵；90 分鐘一個完整週期係另一個安全長度。瞓覺前 8 小時內唔好開始小睡。",
-nap20:"20 分鐘 · 提神小睡",nap90:"90 分鐘 · 完整週期",napCustom:"自訂 · Pro",
+nap20:"20 分鐘 · 提神小睡",nap90:"90 分鐘 · 完整週期",napCustom:"自訂 · Pro",napCustomLabel:"自訂小睡長度（分鐘，5–180）",napApply:"用呢個長度",
 napReady:"隨時可以開始。",napStart:"開始小睡",napStop:"停止",chimeBtn:"♪ 試聽提示音",
 napLatest:"今晚最遲開始小睡",napNow:"而家小睡",napDone:"小睡完畢，慢慢起身。",
 napRunning:"小睡中…",napTooLate:"太遲喇——小睡會偷走今晚嘅睡眠。",
@@ -434,15 +411,9 @@ cafLabel:"最後一杯咖啡／茶",cafCutoff:"最遲一杯（瞓覺前 6 小時
 cafOk:"可以——瞓覺前大致代謝晒。",cafMid:"邊緣——仲剩四分一或以上。",cafLate:"太晏——大部份仲喺身體入面。",
 cafSet:"上面設定一個時間。",expTitle:"匯出及分享",expDesc:"帶走今晚嘅計劃。PNG 係一張睡眠卡，有錶盤、睡眠圖同統計。",
 shareBtn:"複製計劃連結",tipTitle:"今晚小貼士",aboutTitle:"關於",
-aboutDesc:"Sleep Mo 係一個建基於 90 分鐘睡眠週期模型嘅規劃玩具。時間只係估算——真實睡眠每晚都唔同。只提供一般睡眠資訊，唔係醫療建議。如果你鼻鼾好大聲、瞓覺時停呼吸，或者瞓夠都係攰，請去睇醫生。所有資料只存喺呢個瀏覽器：唔使帳戶、唔上雲端、唔追蹤。",
-proPitch:"解鎖完整睡眠紀錄、CSV／JSON 匯出、可分享嘅計劃連結、高清睡眠卡（2048px）、自訂小睡長度同輪班夜晚時段。",
-monthly:"月費",lifetime:"終身",buyMonthly:"買月費",buyLifetime:"買終身",
-keyLabel:"已有 Pro key？貼喺呢度：",validate:"驗證 key",close:"關閉",
-testNote:"測試結帳——key 會對住 Lemon Squeezy 測試商店驗證。",
-key_ok:"Pro 已解鎖——祝好夢。",key_bad:"呢個 key 驗證唔到，檢查一下再試。",
-key_net:"連唔到授權伺服器，檢查網絡再試。",key_saved:"驗證中…",
-footLine:"Sleep Mo · Mountain Grey Lab Lab · 本地優先——你嘅睡眠紀錄唔會離開呢部裝置。",
-footCopy:"© 2026 Mountain Grey Lab Mo — 版權所有。規劃玩具，唔係醫療儀器。",
+aboutDesc:"Sleep 係一個建基於 90 分鐘睡眠週期模型嘅規劃玩具。時間只係估算——真實睡眠每晚都唔同。只提供一般睡眠資訊，唔係醫療建議。如果你鼻鼾好大聲、瞓覺時停呼吸，或者瞓夠都係攰，請去睇醫生。所有資料只存喺呢個瀏覽器：唔使帳戶、唔上雲端、唔追蹤。",
+footLine:"Sleep · Mountain Grey Lab · 本地優先——你嘅睡眠紀錄唔會離開呢部裝置。",
+footCopy:"© 2026 Mountain Grey Lab — 版權所有。規劃玩具，唔係醫療儀器。",
 cycles:"個週期",cycle:"個週期",qExcellent:"極好 · 完整一晚",qGreat:"好好 · 核心一晚",qOk:"尚可 · 短一晚",qMin:"最少 · 精力一晚",
 deepLbl:"深睡",remLbl:"REM",smartBest:"30 分鐘鬧鐘窗口內最好嘅起身時間：",smartDeep:"——鬧鐘原本落喺深睡；窗口內最淺嗰點係 ",
 smartLight:"（淺睡）。",smartAt:" 喺 ",smartAllDeep:"成個 30 分鐘窗口都係深睡——試吓將瞓覺時間提早或者推遲 20–30 分鐘。",asleepLbl:"睡眠",
@@ -476,29 +447,24 @@ function applyTheme(){
   renderDial(); renderHypo(); renderLogChart(); drawNapRing();
 }
 
-/* ============ Pro (Lemon Squeezy test wiring — same hardened pattern as Fit/Book/Fish/Budget/Robo/Signal/Cipher/AI Persona) ============ */
-/* NOTE: Lemon Squeezy shut down 2026-11-16/17. Paddle migration is pending series-wide;
-   this build keeps the established test wiring so the Pro gate behaves exactly like the other tools until the batch migration lands. */
-const CONFIG={storeId:508220,licenseValidateUrl:"https://api.lemonsqueezy.com/v1/licenses/validate",instanceName:"sleep-mo",
-buyMonthly:"https://openx.lemonsqueezy.com/checkout/buy/934fa5b0-fe63-4707-b9cb-d303de1e127f",
-buyLifetime:"https://openx.lemonsqueezy.com/checkout/buy/d107e805-e8e9-42b0-9c1a-eb89078421be"};
+/* ============ Pro (standard MGL Pro module, standard module at end of body) ============ */
 let PRO=false;
-function storedPro(){try{const s=localStorage.getItem("sleepmo_pro");return s?JSON.parse(s):null;}catch(e){return null;}}
-function savePro(k){try{localStorage.setItem("sleepmo_pro",JSON.stringify({key:k}));}catch(e){}}
-function clearPro(){try{localStorage.removeItem("sleepmo_pro");}catch(e){}}
-function getProInstance(){try{let id=localStorage.getItem("sleepmo_instance");if(!id){id="sleepmo-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sleepmo_instance",id);}return id;}catch(e){return CONFIG.instanceName;}}
-function lsValid(d){return !!(d&&d.valid&&d.license_key&&d.license_key.status==="active");}
-function refreshPro(){$("proBtn").textContent=PRO?"Pro ✓":"Pro";$("proBtn").classList.toggle("pro-on",PRO);$("pngBadge").textContent=PRO?"2048px":"1024px";}
-function needPro(){if(PRO)return true;openProModal();return false;}
-function openProModal(){$("proModal").classList.add("open");}
-function closeProModal(){$("proModal").classList.remove("open");}
-async function validateKey(){const key=$("proKeyIn").value.trim();const msg=$("proMsg");if(!key){msg.textContent=T("key_bad");msg.className="msg err";return;}msg.textContent=T("key_saved");msg.className="msg";try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(lsValid(data)){savePro(key);PRO=true;refreshPro();msg.textContent=T("key_ok");msg.className="msg ok";setTimeout(closeProModal,900);renderAll();}else{msg.textContent=T("key_bad");msg.className="msg err";}}catch(err){msg.textContent=T("key_net");msg.className="msg err";}}
-async function revalidatePro(){const s=storedPro();if(!s||!s.key)return;try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:s.key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(!lsValid(data)){clearPro();PRO=false;refreshPro();}}catch(err){/* offline grace: keep Pro until a check succeeds */}}
+function refreshPro(){PRO=window.MGLPro?MGLPro.isPro():PRO;$("proBtn").textContent=PRO?"Pro ✓":"Pro";$("proBtn").classList.toggle("pro-on",PRO);$("pngBadge").textContent=PRO?"2048px":"1024px";}
+function needPro(){if(PRO)return true;if(window.MGLPro)MGLPro.open();return false;}
+function openProModal(){if(window.MGLPro)MGLPro.open();}
+function initPro(){
+  if(!window.MGLPro)return;
+  MGLPro.setFeatures(
+    ["Full sleep history (free keeps your last 7 nights)","CSV / JSON export of your sleep log","Shareable plan links","HD sleep cards (2048px)","Custom nap lengths (5–180 minutes)","Shift-work / custom night windows"],
+    ["完整睡眠紀錄（免費版保留最近 7 晚）","睡眠紀錄 CSV／JSON 匯出","可分享嘅計劃連結","高清睡眠卡（2048px）","自訂小睡長度（5–180 分鐘）","輪班工作／自訂夜晚時段"]);
+  MGLPro.onChange(()=>{refreshPro();renderAll();});
+  MGLPro.init();refreshPro();
+}
 
 /* ============ state + cycle engine ============ */
 const CYCLE_MIN=90, LATENCY=14; /* 90-minute cycles, 14 min to fall asleep */
 let S={mode:"wake", wakeMin:7*60, cycles:5, targetH:8, age:"adult",
-  bedMin:null, log:[], napLen:20, coffeeMin:null, quality:3};
+  bedMin:null, log:[], napLen:20, coffeeMin:null, quality:3, shiftStart:null, shiftEnd:null};
 S.bedMin=norm(S.wakeMin - S.cycles*CYCLE_MIN - LATENCY);
 function loadState(){
   try{const raw=localStorage.getItem("sleepmo_state");if(raw){const o=JSON.parse(raw);
@@ -509,10 +475,13 @@ function loadState(){
     if(THEMES.includes(o.theme))THEME=o.theme;
     if(Array.isArray(o.log))S.log=o.log.filter(e=>e&&e.d&&typeof e.bed==="number"&&typeof e.wake==="number");
     if(typeof o.coffeeMin==="number")S.coffeeMin=o.coffeeMin;
+    if(typeof o.napLen==="number")S.napLen=clamp(o.napLen,5,180);
+    if(typeof o.shiftStart==="number")S.shiftStart=norm(o.shiftStart);
+    if(typeof o.shiftEnd==="number")S.shiftEnd=norm(o.shiftEnd);
   }}catch(e){}
   S.bedMin=norm(S.wakeMin - S.cycles*CYCLE_MIN - LATENCY);
 }
-function saveState(){try{localStorage.setItem("sleepmo_state",JSON.stringify({wakeMin:S.wakeMin,cycles:S.cycles,targetH:S.targetH,age:S.age,lang:LANG,theme:THEME,log:S.log,coffeeMin:S.coffeeMin}));}catch(e){}}
+function saveState(){try{localStorage.setItem("sleepmo_state",JSON.stringify({wakeMin:S.wakeMin,cycles:S.cycles,targetH:S.targetH,age:S.age,lang:LANG,theme:THEME,log:S.log,coffeeMin:S.coffeeMin,napLen:S.napLen,shiftStart:S.shiftStart,shiftEnd:S.shiftEnd}));}catch(e){}}
 /* bedtime options for a wake time: cycles n -> bed = wake - n*90 - 14 */
 function bedtimesFor(wake){const out=[];for(let n=6;n>=3;n--){out.push({n:n,bed:norm(wake-n*CYCLE_MIN-LATENCY),total:n*CYCLE_MIN});}return out;}
 /* wake windows if you fall asleep at bedMin */
@@ -895,7 +864,7 @@ function exportPNG(){
   ctx.fillStyle=THEME==="black"?"#14161a":"#eaedef";ctx.fillRect(0,0,cv.width,cv.height);
   ctx.fillStyle=THEME==="black"?"#e8eaed":"#1d2126";ctx.textAlign="left";
   ctx.font="400 "+Math.round(44*scale)+"px 'Dela Gothic One', sans-serif";
-  ctx.fillText("Sleep Mo",Math.round(40*scale),Math.round(64*scale));
+  ctx.fillText("Sleep",Math.round(40*scale),Math.round(64*scale));
   ctx.font="600 "+Math.round(20*scale)+"px Inter, sans-serif";ctx.fillStyle="#6b7280";
   ctx.fillText(fmt(S.bedMin)+"  →  "+fmt(S.wakeMin)+"  ·  "+S.cycles+" "+T("cycles")+"  ·  "+fmtDur(S.cycles*CYCLE_MIN+LATENCY),Math.round(40*scale),Math.round(100*scale));
   /* mini dial */
@@ -956,7 +925,7 @@ function renderAll(){
   renderDial();renderCycles();renderNow();renderHypo(false);
   renderLog();renderNapInfo();renderCaffeine();renderTip();
   document.querySelectorAll("#ageChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.age===S.age));
-  document.querySelectorAll("#napChips .chip").forEach(c=>c.classList.toggle("on",+c.dataset.nap===S.napLen));
+  document.querySelectorAll("#napChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.nap==="custom"?(S.napLen!==20&&S.napLen!==90):+c.dataset.nap===S.napLen));
 }
 function openDrawer(){$("drawer").classList.add("open");$("scrim").classList.add("open");}
 function closeDrawer(){$("drawer").classList.remove("open");$("scrim").classList.remove("open");}
@@ -969,7 +938,7 @@ function init(){
   if(S.coffeeMin!==null)$("cafInput").value=fmt(S.coffeeMin);
   $("napClock").textContent=pad(S.napLen)+":00";
   applyTheme();applyLang();
-  const sp=storedPro();if(sp&&sp.key){PRO=true;refreshPro();revalidatePro();}else refreshPro();
+  initPro();
   bindDial();
   /* top bar */
   $("drawerBtn").addEventListener("click",openDrawer);
@@ -978,11 +947,6 @@ function init(){
   $("langBtn").addEventListener("click",()=>{LANG=LANG==="en"?"zh":"en";saveState();applyLang();});
   $("themeBtn").addEventListener("click",()=>{THEME=THEMES[(THEMES.indexOf(THEME)+1)%THEMES.length];saveState();applyTheme();});
   $("proBtn").addEventListener("click",openProModal);
-  document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).classList.remove("open")));
-  $("proModal").addEventListener("click",e=>{if(e.target===$("proModal"))closeProModal();});
-  $("validateBtn").addEventListener("click",validateKey);
-  document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{
-    window.open(b.dataset.buy==="monthly"?CONFIG.buyMonthly:CONFIG.buyLifetime,"_blank");}));
   /* mode */
   $("modeWakeBtn").addEventListener("click",()=>{S.mode="wake";saveState();renderAll();});
   $("modeNowBtn").addEventListener("click",()=>{S.mode="now";saveState();renderAll();});
@@ -991,7 +955,25 @@ function init(){
     S.wakeMin=v;S.bedMin=norm(S.wakeMin-S.cycles*CYCLE_MIN-LATENCY);$("logWake").value=fmt(S.wakeMin);saveState();renderAll();});
   document.querySelectorAll("#ageChips .chip").forEach(c=>c.addEventListener("click",()=>{
     S.age=c.dataset.age;S.targetH=S.age==="teen"?9:S.age==="older"?7.5:8;saveState();renderAll();}));
-  $("shiftBtn").addEventListener("click",()=>{needPro();});
+  $("shiftBtn").addEventListener("click",()=>{
+    if(!needPro())return;
+    const p=$("shiftPanel");const show=p.style.display==="none";
+    p.style.display=show?"":"none";
+    if(show){$("shiftStart").value=fmt(S.shiftStart!==null?S.shiftStart:S.bedMin);
+      $("shiftEnd").value=fmt(S.shiftEnd!==null?S.shiftEnd:S.wakeMin);}});
+  $("shiftApply").addEventListener("click",()=>{
+    if(!needPro())return;
+    const start=parseTime($("shiftStart").value),end=parseTime($("shiftEnd").value);
+    if(start===null||end===null)return;
+    S.shiftStart=start;S.shiftEnd=end;
+    const windowMin=diffMin(start,end);
+    const fit=Math.floor((windowMin-LATENCY)/CYCLE_MIN);
+    S.cycles=clamp(fit,3,6);S.wakeMin=end;
+    S.bedMin=norm(S.wakeMin-S.cycles*CYCLE_MIN-LATENCY);
+    $("wakeInput").value=fmt(S.wakeMin);$("logWake").value=fmt(S.wakeMin);$("logBed").value=fmt(S.bedMin);
+    const tpl=T(fit>=3?"shiftFit":"shiftShort");
+    $("shiftStatus").textContent=tpl.replace("{bed}",fmt(S.bedMin)).replace("{wake}",fmt(S.wakeMin)).replace("{n}",S.cycles);
+    saveState();renderAll();});
   /* log */
   $("logAdd").addEventListener("click",addLog);
   document.querySelectorAll("#logStars button").forEach(b=>b.addEventListener("click",()=>{
@@ -999,8 +981,16 @@ function init(){
     document.querySelectorAll("#logStars button").forEach(x=>x.classList.toggle("on",+x.dataset.q<=logQuality));}));
   /* nap */
   document.querySelectorAll("#napChips .chip").forEach(c=>c.addEventListener("click",()=>{
-    if(c.dataset.nap==="custom"){needPro();return;}
-    S.napLen=+c.dataset.nap;napStop();renderAll();}));
+    if(c.dataset.nap==="custom"){
+      if(!needPro())return;
+      const r=$("napCustomRow");r.style.display=r.style.display==="none"?"":"none";
+      if(S.napLen!==20&&S.napLen!==90)$("napCustomMin").value=S.napLen;
+      return;}
+    S.napLen=+c.dataset.nap;saveState();napStop();renderAll();}));
+  $("napCustomApply").addEventListener("click",()=>{
+    if(!needPro())return;
+    const v=clamp(Math.round(+$("napCustomMin").value)||20,5,180);
+    $("napCustomMin").value=v;S.napLen=v;saveState();napStop();renderAll();});
   $("napStart").addEventListener("click",napStart);
   $("napStop").addEventListener("click",napStop);
   $("chimeBtn").addEventListener("click",()=>chime(1));
@@ -1020,6 +1010,124 @@ function init(){
   setTimeout(()=>renderHypo(true),150);
 }
 document.addEventListener("DOMContentLoaded",init);
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
 </script>
 </body>
 </html>

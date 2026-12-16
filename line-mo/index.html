@@ -75,6 +75,20 @@
         width:auto; padding:0 .7rem; font-weight:700; font-size:.85rem;
         color:var(--ink-soft); letter-spacing:.06em;
       }
+      .pro-btn{
+        width:auto; padding:0 .85rem; font-weight:700; font-size:.85rem;
+        color:var(--ink); background:var(--btn); border:1px solid var(--btn-line);
+        border-radius:99px; letter-spacing:.04em;
+      }
+      .pro-btn.on{ background:var(--ink); color:var(--accent-ink); border-color:var(--ink); }
+      .pro-tag{
+        font-size:.6rem; font-weight:700; letter-spacing:.09em; color:var(--silver-icon);
+        border:1px solid var(--btn-line); border-radius:99px; padding:.08rem .38rem;
+        margin-left:.35rem; vertical-align:middle; white-space:nowrap;
+      }
+      .drawer .item .pro-tag{ margin-left:auto; }
+      input[type="range"]:disabled{ opacity:.38; cursor:not-allowed; }
+      .color-pick input[type="color"]:disabled{ opacity:.38; cursor:not-allowed; }
 
       /* ---------- stage ---------- */
       main{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
@@ -269,6 +283,7 @@
         <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>
       </button>
       <button class="icon-btn lang-btn" id="langBtn" aria-label="Language">EN</button>
+      <button class="icon-btn pro-btn" id="proBtn">Pro</button>
     </header>
 
     <main>
@@ -358,17 +373,17 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <h2 data-i18n="menuTitle">Line Mo · 工具</h2>
+      <h2 data-i18n="menuTitle">Line · 工具</h2>
       <div class="settings">
         <div class="ctl">
           <label data-i18n="mode">轉換模式</label>
           <div class="seg" role="group" aria-label="轉換模式">
             <button id="modeContour" aria-pressed="true" data-i18n="modeContour">輪廓線</button>
-            <button id="modeStipple" aria-pressed="false" data-i18n="modeStipple">點陣</button>
+            <button id="modeStipple" aria-pressed="false"><span data-i18n="modeStipple">點陣</span><span class="pro-tag">PRO</span></button>
           </div>
         </div>
         <div class="ctl">
-          <label for="detail" data-i18n="detail">細緻度</label>
+          <label for="detail"><span data-i18n="detail">細緻度</span><span class="pro-tag">PRO &gt;1600</span></label>
           <input type="range" id="detail" min="400" max="4000" step="100" value="1600" />
           <output id="detailOut">1600</output>
         </div>
@@ -378,8 +393,8 @@
           <output id="thicknessOut">2.4</output>
         </div>
         <div class="ctl">
-          <label for="smooth" data-i18n="smooth">圓滑度</label>
-          <input type="range" id="smooth" min="0" max="100" step="5" value="75" />
+          <label for="smooth"><span data-i18n="smooth">圓滑度</span><span class="pro-tag">PRO</span></label>
+          <input type="range" id="smooth" min="0" max="100" step="5" value="75" disabled />
           <output id="smoothOut">75%</output>
         </div>
         <div class="ctl">
@@ -390,20 +405,24 @@
             <button class="swatch" data-color="#7a1f2b" style="background:#7a1f2b" aria-label="酒紅" aria-pressed="false"></button>
             <button class="swatch" data-color="#1e4d3b" style="background:#1e4d3b" aria-label="深綠" aria-pressed="false"></button>
             <button class="swatch" data-color="#6b4226" style="background:#6b4226" aria-label="棕" aria-pressed="false"></button>
-            <span class="color-pick">
-              <input type="color" id="colorInput" value="#191919" aria-label="自選顏色" />
-            </span>
+            <span class="color-pick" id="colorPickWrap">
+              <input type="color" id="colorInput" value="#191919" aria-label="自選顏色" disabled />
+            </span><span class="pro-tag">PRO</span>
           </div>
         </div>
       </div>
       <div class="sep"></div>
       <button class="item" id="dlSvg" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
-        <span data-i18n="dlSvg">下載 SVG</span>
+        <span data-i18n="dlSvg">下載 SVG</span><span class="pro-tag">PRO</span>
       </button>
       <button class="item" id="dlPng" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
-        <span data-i18n="dlPng">下載 PNG</span>
+        <span data-i18n="dlPng">下載 PNG 1024</span>
+      </button>
+      <button class="item" id="dlPngHd" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+        <span data-i18n="dlPngHd">下載 PNG HD</span><span class="pro-tag">PRO</span>
       </button>
       <button class="item" id="clearBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg>
@@ -424,7 +443,7 @@
     /* ================= i18n ================= */
     var I18N = {
       zh: {
-        title:"Line", menuTitle:"Line Mo · 工具",
+        title:"Line", menuTitle:"Line · 工具",
         upload:"上傳圖片", demo:"示範：人像畫", drawMode:"自己畫",
         play:"開始一筆動畫", pause:"暫停", resume:"繼續",
         replay:"重播", showAll:"顯示全圖", progress:"進度", speed:"速度",
@@ -433,7 +452,7 @@
         emptyBig:"一筆過，由頭畫到尾",
         emptySmall:"上傳一張相或者線稿，佢會沿筆畫中線描成一條連續嘅線；或者試下人像畫示範。",
         drawHint:"一筆過畫落去，唔好停筆 —— 鬆手就完成",
-        dlSvg:"下載 SVG", dlPng:"下載 PNG", clear:"清除畫布",
+        dlSvg:"下載 SVG", dlPng:"下載 PNG 1024", dlPngHd:"下載 PNG HD", clear:"清除畫布", needPro:"呢個係 Pro 功能 —— 解鎖 MGL Pro 先用得。",
         aboutTitle:"點樣運作",
         aboutBody:"輪廓線模式：先將圖片轉灰階，用深淺門檻分出墨水，再用 Zhang–Suen 收幼法將每條筆畫收幼成一條 1 像素嘅中線，沿中線追蹤成段，濾走短雜訊後按最近端點連成一條線，最後用高斯平均加 Chaikin 切角磨圓。點陣模式：按深淺布點（深色位密啲），再用旅行推銷員問題（TSP）嘅解法——貪心最近鄰加 2-opt 優化——將所有點串成一條唔斷嘅線。細緻度喺輪廓模式控制墨水門檻深淺，喺點陣模式控制布點數量。成個過程喺你部機嘅瀏覽器入面完成，圖片唔會上傳去任何伺服器。",
         honestNote:"老實講：輪廓模式描嘅係筆畫中線，最啱本身係線稿嘅圖；相片會以深色區嘅中線呈現，比較寫意，唔會同手繪原作一模一樣。特徵之間要連線，筆尖移動嗰陣會留低淡淡嘅過渡線。",
@@ -450,7 +469,7 @@
         toastCleared:"畫布已清除"
       },
       en: {
-        title:"Line", menuTitle:"Line Mo · Tools",
+        title:"Line", menuTitle:"Line · Tools",
         upload:"Upload image", demo:"Demo: portrait", drawMode:"Draw it myself",
         play:"Start one-line animation", pause:"Pause", resume:"Resume",
         replay:"Replay", showAll:"Show full drawing", progress:"Progress", speed:"Speed",
@@ -459,7 +478,7 @@
         emptyBig:"One stroke, start to finish",
         emptySmall:"Upload a photo or a line drawing and it becomes a single continuous line traced along the centrelines of its strokes — or try the portrait demo.",
         drawHint:"Draw in one go, don't lift the pen — release to finish",
-        dlSvg:"Download SVG", dlPng:"Download PNG", clear:"Clear canvas",
+        dlSvg:"Download SVG", dlPng:"Download PNG 1024", dlPngHd:"Download PNG HD", clear:"Clear canvas", needPro:"That is a Pro feature — unlock MGL Pro to use it.",
         aboutTitle:"How it works",
         aboutBody:"Contour mode: the image is grayscaled, an ink threshold separates the dark strokes from the paper, and Zhang–Suen thinning reduces every stroke to a 1-pixel centreline, which is traced into segments, cleaned of short noise, and joined end-to-end by nearest endpoint into one line, then rounded with a Gaussian average plus Chaikin corner-cutting. Stipple mode: points are placed by darkness (denser where darker), then joined into one unbroken line with a Travelling Salesman solver — greedy nearest neighbour plus 2-opt refinement. Detail controls the ink threshold in Contour mode and how many points are placed in Stipple mode. Everything runs locally in your browser; the image never leaves your device.",
         honestNote:"Honestly: Contour mode traces the centrelines of the strokes, so it works best with line art — a photo comes out as a looser sketch of its dark areas, not a copy of a hand-drawn original. Uploading line art gives the closest result. The pen has to travel between features, so faint transit lines remain between them.",
@@ -507,6 +526,9 @@
       theme = THEMES[(THEMES.indexOf(theme)+1) % THEMES.length];
       applyTheme();
     });
+    document.getElementById("proBtn").addEventListener("click", function(){
+      if (window.MGLPro) MGLPro.open();
+    });
     document.getElementById("langBtn").addEventListener("click", function(){
       lang = lang === "zh" ? "en" : "zh";
       try { localStorage.setItem("oneline-lang", lang); } catch(e) {}
@@ -527,6 +549,7 @@
     var ICON_PLAY = '<path d="M8 5.5v13l11-6.5-11-6.5Z"/>';
     var ICON_PAUSE = '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>';
     var state = {
+      PRO:false,
       hasPath:false, viewW:600, viewH:760,
       color:"#191919", playing:false, progress:1,
       pathLen:0, raf:0, lastTs:0, endGlowTimer:0,
@@ -538,6 +561,16 @@
       var v = smoothEl ? parseFloat(smoothEl.value) : 75;
       if (isNaN(v)) v = 75;
       return Math.min(1, Math.max(0, v / 100));
+    }
+    /* ================= Pro (standard MGL Pro module, below) ================= */
+    function needPro(){ toast(t("needPro")); if (window.MGLPro) MGLPro.open(); }
+    function refreshPro(){
+      var b = $("proBtn");
+      if (b){ b.textContent = state.PRO ? "Pro ✓" : "Pro"; b.classList.toggle("on", !!state.PRO); }
+      smoothEl.disabled = !state.PRO;
+      colorInput.disabled = !state.PRO;
+      if (!state.PRO && convMode === "stipple"){ convMode = "contour"; applyMode(); }
+      if (!state.PRO && parseInt(detailEl.value, 10) > 1600){ detailEl.value = 1600; detailOut.textContent = "1600"; }
     }
     var toastTimer = 0;
     function toast(msg){
@@ -682,7 +715,7 @@
       emptyHint.style.display = "none";
       playBtn.disabled = false; replayBtn.disabled = false;
       showAllBtn.disabled = false; scrub.disabled = false;
-      $("dlSvg").disabled = false; $("dlPng").disabled = false;
+      $("dlSvg").disabled = false; $("dlPng").disabled = false; $("dlPngHd").disabled = false;
       renderProgress(); updatePlayLabel();
       if (saveIt){
         try {
@@ -707,12 +740,20 @@
       var b = e.target.closest(".swatch");
       if (b) pickColor(b.getAttribute("data-color"));
     });
-    colorInput.addEventListener("input", function(){ pickColor(colorInput.value); });
-    detailEl.addEventListener("input", function(){ detailOut.textContent = detailEl.value; });
-    smoothEl.addEventListener("input", function(){ smoothOut.textContent = smoothEl.value + "%"; });
+    colorInput.addEventListener("input", function(){ if (!state.PRO) return; pickColor(colorInput.value); });
+    $("colorPickWrap").addEventListener("click", function(e){
+      if (!state.PRO){ e.preventDefault(); needPro(); }
+    });
+    detailEl.addEventListener("input", function(){
+      if (!state.PRO && parseInt(detailEl.value, 10) > 1600){
+        detailEl.value = 1600; detailOut.textContent = "1600"; needPro(); return;
+      }
+      detailOut.textContent = detailEl.value;
+    });
+    smoothEl.addEventListener("input", function(){ if (!state.PRO) return; smoothOut.textContent = smoothEl.value + "%"; });
     /* on release, re-run just the smoothing steps on the stored tour —
        no need to re-stipple or re-solve the TSP */
-    smoothEl.addEventListener("change", function(){ resmoothFromTour(); });
+    smoothEl.addEventListener("change", function(){ if (!state.PRO) return; resmoothFromTour(); });
 
     /* ================= conversion mode: contour (default) / stipple ================= */
     var MODES = ["contour", "stipple"];
@@ -725,6 +766,7 @@
       try { localStorage.setItem("oneline-mode", convMode); } catch(e) {}
     }
     function setMode(m){
+      if (m === "stipple" && !state.PRO){ needPro(); return; }
       if (convMode === m) return;
       convMode = m; applyMode();
       /* re-run the conversion from the last image so the mode switch
@@ -1458,6 +1500,7 @@
         cx.fillStyle = "#ffffff"; cx.fillRect(0, 0, W, H);
         cx.drawImage(img, box.x, box.y, box.w, box.h, 0, 0, W, H);
         var want = parseInt(detailEl.value, 10) || 1600;
+      if (!state.PRO) want = Math.min(want, 1600);
         state.lastImg = img; state.lastIsDemo = isDemo;
         if (convMode === "contour"){
           setProgress("stEdges", 0.12); await nextFrame();
@@ -1552,7 +1595,7 @@
       pathEl.setAttribute("d", ""); state.hasPath = false;
       playBtn.disabled = true; replayBtn.disabled = true;
       showAllBtn.disabled = true; scrub.disabled = true;
-      $("dlSvg").disabled = true; $("dlPng").disabled = true;
+      $("dlSvg").disabled = true; $("dlPng").disabled = true; $("dlPngHd").disabled = true;
       tipEl.setAttribute("opacity","0");
       emptyHint.style.display = "none";
       setViewBox(600, 760);
@@ -1567,8 +1610,9 @@
       state.drawMode ? (exitDrawMode(), restoreOrEmpty()) : enterDrawMode();
     });
     function restoreOrEmpty(){
+      if (state.hasPath) return; /* keep the stroke just drawn */
       var saved = null;
-      try { saved = JSON.parse(localStorage.getItem("oneline-last") || "null"); } catch(e) {}
+      if (state.PRO){ try { saved = JSON.parse(localStorage.getItem("oneline-last") || "null"); } catch(e) {} }
       if (saved && saved.d){ setPath(saved.d, saved.w, saved.h, false); }
       else {
         pathEl.setAttribute("d",""); state.hasPath = false;
@@ -1627,7 +1671,7 @@
       tipEl.setAttribute("opacity","0");
       playBtn.disabled = true; replayBtn.disabled = true;
       showAllBtn.disabled = true; scrub.disabled = true; scrub.value = 0;
-      $("dlSvg").disabled = true; $("dlPng").disabled = true;
+      $("dlSvg").disabled = true; $("dlPng").disabled = true; $("dlPngHd").disabled = true;
       emptyHint.style.display = "";
       setViewBox(600, 760);
       try { localStorage.removeItem("oneline-last"); } catch(e) {}
@@ -1644,15 +1688,15 @@
     function currentD(){ return pathEl.getAttribute("d") || ""; }
     $("dlSvg").addEventListener("click", function(){
       if (!state.hasPath) return;
+      if (!state.PRO){ needPro(); return; }
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + state.viewW + " " + state.viewH + '">'
         + '<rect width="100%" height="100%" fill="#ffffff"/>'
         + '<path d="' + currentD() + '" fill="none" stroke="' + state.color
         + '" stroke-width="' + thickEl.value + '" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       download("one-line.svg", new Blob([svg], { type:"image/svg+xml" }));
     });
-    $("dlPng").addEventListener("click", function(){
-      if (!state.hasPath) return;
-      var scale = Math.min(3, 1600 / state.viewW);
+    function exportPng(width, name){
+      var scale = width / state.viewW;
       var c = document.createElement("canvas");
       c.width = Math.round(state.viewW * scale); c.height = Math.round(state.viewH * scale);
       var cx = c.getContext("2d");
@@ -1662,15 +1706,22 @@
       cx.lineWidth = parseFloat(thickEl.value);
       cx.lineCap = "round"; cx.lineJoin = "round";
       cx.stroke(new Path2D(currentD()));
-      c.toBlob(function(b){ if (b) download("one-line.png", b); }, "image/png");
+      c.toBlob(function(b){ if (b) download(name, b); }, "image/png");
+    }
+    $("dlPng").addEventListener("click", function(){
+      if (!state.hasPath) return;
+      exportPng(1024, "one-line.png");
+    });
+    $("dlPngHd").addEventListener("click", function(){
+      if (!state.hasPath) return;
+      if (!state.PRO){ needPro(); return; }
+      exportPng(2048, "one-line-hd.png");
     });
 
-    /* ================= init ================= */
-    (function init(){
-      var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-      if (coarse || window.innerWidth < 640){ detailEl.value = 1000; detailOut.textContent = "1000"; }
-      applyTheme(); applyLang(); applyMode();
-      setViewBox(600, 760);
+    /* restore-last (Pro): called from the post-module wiring once Pro
+       state is known, and again if the user unlocks during the session */
+    function restoreLast(){
+      if (!state.PRO || state.hasPath) return;
       var saved = null;
       try { saved = JSON.parse(localStorage.getItem("oneline-last") || "null"); } catch(e) {}
       if (saved && saved.d){
@@ -1683,8 +1734,143 @@
         setPath(saved.d, saved.w, saved.h, false);
         toast(t("toastRestored"));
       }
+    }
+
+    /* ================= init ================= */
+    (function init(){
+      var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      if (coarse || window.innerWidth < 640){ detailEl.value = 1000; detailOut.textContent = "1000"; }
+      applyTheme(); applyLang(); applyMode();
+      setViewBox(600, 760);
       fitPaper();
     })();
     </script>
+  <!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
+</script>
+<script>
+MGLPro.setFeatures(
+  ["Stipple (dot) conversion mode", "Detail above 1600", "Smoothness control", "Custom colour picker", "SVG download", "HD PNG download (2048px)", "Restore your last drawing on load"],
+  ["點陣轉換模式", "細緻度 1600 以上", "圓滑度調校", "自選顏色", "下載 SVG", "高清 PNG 下載（2048px）", "載入時還原上次作品"]);
+MGLPro.onChange(function (p) { state.PRO = p; refreshPro(); if (p) restoreLast(); });
+MGLPro.init();
+refreshPro();
+restoreLast();
+</script>
   </body>
 </html>

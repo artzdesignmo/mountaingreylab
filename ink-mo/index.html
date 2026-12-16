@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Ink — Generative Ink Wash Painting Studio</title>
-<meta name="description" content="Ink Mo is a generative ink wash painting studio. Watch a mountains-and-water landscape, bamboo grove, plum blossom or moonlit pine paint itself stroke by stroke — then paint your own. Single HTML file, zero dependencies, local-first.">
+<meta name="description" content="Ink is a generative ink wash painting studio. Watch a mountains-and-water landscape, bamboo grove, plum blossom or moonlit pine paint itself stroke by stroke — then paint your own. Single HTML file, zero dependencies, local-first.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -61,18 +61,6 @@ label.lb b{color:var(--ink);font-weight:700}
 #caption b{color:var(--ink)}
 #paintHint{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:12px;display:none}
 #paintHint.show{display:block}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
-.modal.open{display:flex}
-.modalCard{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:420px;width:100%;padding:22px;position:relative;color:var(--ink)}
-.modalCard h2{font-size:20px}
-.modalCard p{font-size:14px;line-height:1.6;margin:10px 0;color:var(--ink)}
-.modalCard .closeX{position:absolute;top:10px;right:10px}
-.modalCard input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:10px;font-size:14px;margin-top:6px}
-.modalCard .buyrow{display:flex;gap:8px;margin-top:12px}
-.modalCard .buyrow a{flex:1;text-align:center;background:var(--ink);color:var(--bg);border-radius:10px;padding:11px;text-decoration:none;font-weight:700;font-size:14px}
-.modalCard .msg{font-size:13px;margin-top:8px;min-height:18px}
-.modalCard .msg.err{color:#B03A2E}.modalCard .msg.ok{color:#2e7d32}
-.modalCard small{color:var(--mut);font-size:12px;line-height:1.5;display:block;margin-top:10px}
 .foot{font-size:11px;color:var(--mut);line-height:1.6;margin-top:22px}
 /* ---------- vector mode (v2) ---------- */
 #vec{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;pointer-events:none}
@@ -219,7 +207,7 @@ body[data-mode="vector"] #vecSection{display:block}
   <button class="widebtn primary" id="pngBtn">⬇️ <span data-i18n="png">Save PNG</span> <span id="pngSize">1024px</span></button>
   <button class="widebtn" id="shareBtn">🔗 <span data-i18n="share">Share painting link</span><span class="protag">PRO</span></button>
   <p class="hint" data-i18n="honest">A generative art toy: the ink, bleed and brushwork are simulated with code. It does not teach real brushwork — enjoy the mood.</p>
-  <p class="foot">Ink Mo · Mountain Grey Lab Lab · <span data-i18n="foot">Single HTML file, zero dependencies, local-first. Your painting never leaves this browser.</span><br>© 2026 Ink Mo contributors. All rights reserved.</p>
+  <p class="foot">Ink · Mountain Grey Lab · <span data-i18n="foot">Single HTML file, zero dependencies, local-first. Your painting never leaves this browser.</span><br>© 2026 Mountain Grey Lab. All rights reserved.</p>
 </aside>
 <div id="caption"><b id="capTitle">Mountains &amp; Water</b> · <span id="capMeta"></span></div>
 <div id="paintHint" data-i18n="paintHintOn">Painting mode — drag on the paper to paint</div>
@@ -235,53 +223,26 @@ body[data-mode="vector"] #vecSection{display:block}
   <button class="toolbtn" id="vecBarInk" title="Back to ink painting" data-i18n="modeInk">Ink painting</button>
 </div>
 <input type="file" id="vecFile" accept=".svg,image/svg+xml" hidden>
-<div class="modal" id="proModal">
-  <div class="modalCard">
-    <button class="iconbtn closeX" id="proClose" aria-label="Close">✕</button>
-    <h2>Ink Mo <span class="protag">PRO</span></h2>
-    <p data-i18n="proPitch">Unlock the Plum Blossom and Moonlit Pine compositions, aged rice paper, all six seal characters, HD PNG (2048px) and shareable painting links.</p>
-    <div class="buyrow">
-      <a id="buyMonthly" href="#" target="_blank" rel="noopener">US$5.99 / mo</a>
-      <a id="buyLifetime" href="#" target="_blank" rel="noopener">US$59.99 lifetime</a>
-    </div>
-    <p style="margin-top:14px"><label for="proKeyIn" data-i18n="keyLabel">Already have a Pro key? Paste it here:</label>
-    <input id="proKeyIn" type="text" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"></p>
-    <button class="widebtn primary" id="proValidateBtn" data-i18n="validate">Validate key</button>
-    <div class="msg" id="proMsg"></div>
-    <small data-i18n="proNote">One key unlocks Pro across all Mountain Grey Lab tools. Keys are validated against the Lemon Squeezy license API and stored only in your browser.</small>
-  </div>
-</div>
 <script>
 "use strict";
-/* Ink Mo — generative ink wash painting studio. Single file, zero dependencies. */
+/* Ink — generative ink wash painting studio. Single file, zero dependencies. */
 const $=id=>document.getElementById(id);
 const cv=$("cv"),ctx=cv.getContext("2d");
-/* ---------- Pro (hardened, same pattern as Robo/Fish Mo: per-device instance + load-time revalidate + store check + offline grace; test checkout links) ---------- */
-const CONFIG={storeId:508220,licenseValidateUrl:"https://api.lemonsqueezy.com/v1/licenses/validate",instanceName:"ink-mo",
-buyMonthly:"https://openx.lemonsqueezy.com/checkout/buy/934fa5b0-fe63-4707-b9cb-d303de1e127f",
-buyLifetime:"https://openx.lemonsqueezy.com/checkout/buy/d107e805-e8e9-42b0-9c1a-eb89078421be"};
-$("buyMonthly").href=CONFIG.buyMonthly;$("buyLifetime").href=CONFIG.buyLifetime;
+/* ---------- Pro (MGL Pro standard module, pasted before </body>) ---------- */
 let PRO=false;
-function getProInstance(){try{let v=localStorage.getItem("inkmo_instance");if(!v){v="inkmo-"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("inkmo_instance",v);}return v;}catch(e){return "inkmo-web";}}
-function storedPro(){try{const s=localStorage.getItem("inkmo_pro");return s?JSON.parse(s):null;}catch(e){return null;}}
-function savePro(k){try{localStorage.setItem("inkmo_pro",JSON.stringify({key:k}));}catch(e){}}
-function clearPro(){try{localStorage.removeItem("inkmo_pro");}catch(e){}}
-function lsValid(d){return !!(d&&d.valid&&d.license_key&&d.license_key.status==="active");}
 function refreshPro(){$("proBtn").textContent=PRO?"Pro ✓":"Pro";$("pngSize").textContent=PRO?"2048px":"1024px";renderPanels();}
 function needPro(){if(PRO)return true;openProModal();return false;}
-function openProModal(){$("proModal").classList.add("open");}
-function closeProModal(){$("proModal").classList.remove("open");}
-async function validateKey(){const key=$("proKeyIn").value.trim();const msg=$("proMsg");if(!key){msg.textContent=T("key_bad");msg.className="msg err";return;}msg.textContent=T("key_saved");msg.className="msg";try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(lsValid(data)){savePro(key);PRO=true;refreshPro();msg.textContent=T("key_ok");msg.className="msg ok";setTimeout(closeProModal,900);}else{msg.textContent=T("key_bad");msg.className="msg err";}}catch(err){msg.textContent=T("key_net");msg.className="msg err";}}
-async function revalidatePro(){const s=storedPro();if(!s||!s.key)return;try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:s.key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(!lsValid(data)){clearPro();PRO=false;refreshPro();}}catch(err){/* offline grace: keep Pro until a check succeeds */}}
+function openProModal(){if(window.MGLPro)MGLPro.open();}
+function closeProModal(){var o=document.getElementById("mglProOverlay");if(o)o.classList.remove("open");}
 /* ---------- i18n ---------- */
 const I18N={
-en:{tagline:"Ink wash painting studio",secScene:"Composition",secPaper:"Rice paper",secInk:"Ink & brush",secSeal:"Seal stamp",secExport:"Export & share",replay:"Replay painting",regen:"New variation",brushSize:"Brush size",wetness:"Wetness (bleed)",dryness:"Dry brush",paintMode:"Paint freely",paintOff:"Stop painting",clearPaint:"Clear my strokes",png:"Save PNG",share:"Share painting link",honest:"A generative art toy: the ink, bleed and brushwork are simulated with code. It does not teach real brushwork — enjoy the mood.",foot:"Single HTML file, zero dependencies, local-first. Your painting never leaves this browser.",proPitch:"Unlock the Plum Blossom and Moonlit Pine compositions, aged rice paper, all six seal characters, HD PNG (2048px) and shareable painting links.",keyLabel:"Already have a Pro key? Paste it here:",validate:"Validate key",key_ok:"Pro unlocked — welcome!",key_bad:"That key did not validate. Check it and try again.",key_saved:"Checking your key…",key_net:"Could not reach the license server. Check your connection and try again.",proNote:"One key unlocks Pro across all Mountain Grey Lab tools. Keys are validated against the Lemon Squeezy license API and stored only in your browser.",paintHintOn:"Painting mode — drag on the paper to paint",sealHint:"Tap a character, then tap the painting to stamp it. Drag the seal to move it.",paper_white:"Bright white",paper_warm:"Warm",paper_aged:"Aged",proOnly:"Pro feature — unlock with a Pro key.",copied:"Link copied to clipboard.",painted:"painted",strokes:"strokes",seed:"seed",
+en:{tagline:"Ink wash painting studio",secScene:"Composition",secPaper:"Rice paper",secInk:"Ink & brush",secSeal:"Seal stamp",secExport:"Export & share",replay:"Replay painting",regen:"New variation",brushSize:"Brush size",wetness:"Wetness (bleed)",dryness:"Dry brush",paintMode:"Paint freely",paintOff:"Stop painting",clearPaint:"Clear my strokes",png:"Save PNG",share:"Share painting link",honest:"A generative art toy: the ink, bleed and brushwork are simulated with code. It does not teach real brushwork — enjoy the mood.",foot:"Single HTML file, zero dependencies, local-first. Your painting never leaves this browser.",paintHintOn:"Painting mode — drag on the paper to paint",sealHint:"Tap a character, then tap the painting to stamp it. Drag the seal to move it.",paper_white:"Bright white",paper_warm:"Warm",paper_aged:"Aged",proOnly:"Pro feature — unlock with a Pro key.",copied:"Link copied to clipboard.",painted:"painted",strokes:"strokes",seed:"seed",
 secMode:"Mode",modeInk:"Ink painting",modeVec:"Vector",secVec:"Vector tools",toolSelect:"Select",toolRect:"Rectangle",toolEllipse:"Ellipse",toolLine:"Line",toolPen:"Pen",toolText:"Text",toolNode:"Nodes",toolPan:"Pan",
 vecHint:"Vector mode — drag to draw, click a shape to select it.",vecHintPen:"Pen: click to add points, drag to curve, double-click to finish.",vecHintNode:"Nodes: click a path to edit its points. Double-click a path to add a node.",vecHintText:"Text: click the paper to place your text.",
 vecFill:"Fill",vecNoFill:"No fill",vecStroke:"Stroke",vecStrokeW:"Stroke width",vecOpacity:"Opacity",vecGrad:"Linear gradient",vecGradH:"Horizontal",vecGradV:"Vertical",vecGradD:"Diagonal",vecTextPh:"Text to place…",
 vecDup:"Duplicate",vecDel:"Delete",vecFwd:"Bring forward",vecBack:"Send backward",vecUndo:"Undo",vecRedo:"Redo",vecDelNode:"Delete node",
 vecFit:"Fit",vecSnap:"Snap to grid",vecLayers:"Layers",vecExportSVG:"Export SVG",vecImportSVG:"Import SVG",vecEmpty:"No vector objects yet",vecObjects:"vector objects"},
-zh:{tagline:"水墨畫工作室",secScene:"構圖",secPaper:"宣紙",secInk:"墨與筆",secSeal:"印章",secExport:"匯出與分享",replay:"重播作畫",regen:"換個變化",brushSize:"筆粗",wetness:"濕潤（暈染）",dryness:"乾筆",paintMode:"自由作畫",paintOff:"停止作畫",clearPaint:"清除我的筆觸",png:"儲存 PNG",share:"分享畫作連結",honest:"生成藝術玩具：墨色、暈染同筆觸都係程式模擬，唔係真筆法——享受嗰份意境就好。",foot:"單一 HTML 檔，零依賴，本地優先。你的畫作唔會離開呢個瀏覽器。",proPitch:"解鎖梅花同月夜松兩個構圖、舊宣紙、全部六個印章字、HD PNG（2048px）同可分享嘅畫作連結。",keyLabel:"已有 Pro 密鑰？貼喺呢度：",validate:"驗證密鑰",key_ok:"Pro 已解鎖——歡迎！",key_bad:"呢個密鑰驗證唔到，請檢查再試。",key_saved:"驗證緊密鑰…",key_net:"連唔到授權伺服器，請檢查網絡再試。",proNote:"一個密鑰解鎖全部 Mountain Grey Lab 工具嘅 Pro。密鑰經 Lemon Squeezy 授權 API 驗證，只儲存喺你的瀏覽器。",paintHintOn:"作畫模式——喺紙上拖曳作畫",sealHint:"揀一個字，再撳畫面蓋印。拖曳印章可以搬位。",paper_white:"亮白",paper_warm:"暖白",paper_aged:"舊紙",proOnly:"Pro 功能——用 Pro 密鑰解鎖。",copied:"連結已複製。",painted:"已畫",strokes:"筆觸",seed:"種子",
+zh:{tagline:"水墨畫工作室",secScene:"構圖",secPaper:"宣紙",secInk:"墨與筆",secSeal:"印章",secExport:"匯出與分享",replay:"重播作畫",regen:"換個變化",brushSize:"筆粗",wetness:"濕潤（暈染）",dryness:"乾筆",paintMode:"自由作畫",paintOff:"停止作畫",clearPaint:"清除我的筆觸",png:"儲存 PNG",share:"分享畫作連結",honest:"生成藝術玩具：墨色、暈染同筆觸都係程式模擬，唔係真筆法——享受嗰份意境就好。",foot:"單一 HTML 檔，零依賴，本地優先。你的畫作唔會離開呢個瀏覽器。",paintHintOn:"作畫模式——喺紙上拖曳作畫",sealHint:"揀一個字，再撳畫面蓋印。拖曳印章可以搬位。",paper_white:"亮白",paper_warm:"暖白",paper_aged:"舊紙",proOnly:"Pro 功能——用 Pro 密鑰解鎖。",copied:"連結已複製。",painted:"已畫",strokes:"筆觸",seed:"種子",
 secMode:"模式",modeInk:"墨畫",modeVec:"矢量",secVec:"矢量工具",toolSelect:"選取",toolRect:"矩形",toolEllipse:"橢圓",toolLine:"直線",toolPen:"鋼筆",toolText:"文字",toolNode:"節點",toolPan:"平移",
 vecHint:"矢量模式——拖曳畫形，撳圖形選取。",vecHintPen:"鋼筆：撳加點，拖曳拉曲線，雙擊完成。",vecHintNode:"節點：撳路徑編輯節點，雙擊路徑加節點。",vecHintText:"文字：撳紙面放文字。",
 vecFill:"填色",vecNoFill:"無填色",vecStroke:"描邊",vecStrokeW:"描邊粗幼",vecOpacity:"不透明度",vecGrad:"線性漸變",vecGradH:"橫向",vecGradV:"直向",vecGradD:"斜向",vecTextPh:"要放嘅文字…",
@@ -575,6 +536,8 @@ function renderPanels(){
     sr.appendChild(b);});
   document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(I18N[LANG][k]||I18N.en[k])el.textContent=T(k);});
   $("langBtn").textContent=LANG==="zh"?"EN":"繁中";
+  document.documentElement.lang=LANG==="zh"?"zh-Hant":"en";
+  try{localStorage.setItem("openx-lang",LANG);}catch(e){}
   $("brushVal").textContent=state.brush;$("wetVal").textContent=Math.round(state.wet*100)+"%";$("dryVal").textContent=Math.round(state.dry*100)+"%";
   $("paintBtn").querySelector("span").textContent=T(state.paintMode?"paintOff":"paintMode");
   updateCaption();
@@ -610,9 +573,6 @@ $("menuBtn").onclick=()=>$("drawer").classList.toggle("open");
 $("langBtn").onclick=()=>{LANG=LANG==="zh"?"en":"zh";saveState();renderPanels();};
 $("themeBtn").onclick=()=>{state.theme=state.theme==="silver"?"black":state.theme==="black"?"white":"silver";applyTheme();saveState();};
 $("proBtn").onclick=openProModal;
-$("proClose").onclick=closeProModal;
-$("proModal").addEventListener("click",e=>{if(e.target===$("proModal"))closeProModal();});
-$("proValidateBtn").onclick=validateKey;
 $("replayBtn").onclick=()=>{startPaint();};
 $("regenBtn").onclick=()=>{state.seed=(Math.random()*1e9)|0;state.myStrokes=[];saveState();compose();renderPanels();startPaint();};
 $("brushRange").oninput=e=>{state.brush=+e.target.value;$("brushVal").textContent=state.brush;saveState();};
@@ -1099,13 +1059,137 @@ function loadHash(){try{const m=location.hash.match(/#s=([A-Za-z0-9\-_]+)/);if(!
 loadState();loadHash();
 $("brushRange").value=state.brush;$("wetRange").value=Math.round(state.wet*100);$("dryRange").value=Math.round(state.dry*100);
 applyTheme();
-const _sp=storedPro();if(_sp&&_sp.key){PRO=true;revalidatePro();}
 refreshPro();
 sizeCanvas();
 initVec();
 compose();
 renderPanels();
 startPaint();
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
+</script>
+<script>
+MGLPro.setFeatures(
+  ["Plum Blossom and Moonlit Pine compositions", "Aged rice paper and all six seal characters", "Vector pen, text and node tools", "Linear gradient fill", "SVG export and import", "HD PNG export (2048px)", "Shareable painting links"],
+  ["梅花同月夜松構圖", "舊宣紙同全部六個印章字", "矢量鋼筆、文字同節點工具", "線性漸變填色", "SVG 匯出同匯入", "HD PNG 匯出（2048px）", "可分享嘅畫作連結"]);
+MGLPro.onChange(function(v){PRO=v;refreshPro();});
+MGLPro.init();
 </script>
 </body>
 </html>

@@ -92,12 +92,8 @@ a{color:inherit}
 .tl .dot.cur{background:var(--accent)}
 .tl .dot span{position:absolute;top:22px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap}
 .tl .lbl{font-size:12px;color:var(--muted);margin-top:34px;text-align:center}
-.keyrow{display:flex;gap:8px}
-.keyrow input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-size:14px}
 .msg{font-size:13px;margin:8px 0 0;min-height:18px}
 .msg.ok{color:#2e7d32}.msg.err{color:#c62828}
-.buylinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.buylinks a{display:inline-block;border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;text-decoration:none}
 /* modals */
 .modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}
 .modal.open{display:flex}
@@ -198,7 +194,7 @@ a{color:inherit}
     <div class="card">
       <h3><span data-i18n="secPalette">Palette — extracted live from the pixels</span><span id="proTagPalette"></span></h3>
       <div class="palette" id="palette"></div>
-      <div class="palnote" data-i18n="paletteNote">Tap a swatch to copy its hex code. The palette is read from the real painting with a median-cut pass over a small sample — no preset colours.</div>
+      <div class="palnote" data-i18n="paletteNote">Viewing the palette is free — tap a swatch to copy its hex code with Pro. The palette is read from the real painting with a median-cut pass over a small sample — no preset colours.</div>
       <div class="palwarn" id="palWarn"></div>
     </div>
     <div class="card">
@@ -255,7 +251,7 @@ a{color:inherit}
       <div class="chips" id="onlineChips"></div>
     </section>
     <section>
-      <h3><span data-i18n="secOnline">Online museum</span> <span id="onlineCount" style="color:var(--muted);font-size:12px"></span></h3>
+      <h3><span data-i18n="secOnline">Online museum</span><span id="proTagOnline"></span> <span id="onlineCount" style="color:var(--muted);font-size:12px"></span></h3>
       <div class="ostat" id="onlineStatus" style="display:none"></div>
       <div class="ogrid" id="onlineGrid"></div>
       <div class="pager" id="onlinePager" style="display:none">
@@ -274,14 +270,12 @@ a{color:inherit}
   </section>
   <section>
     <h3 data-i18n="secPro">MGL Pro</h3>
-    <p style="font-size:13.5px;color:var(--muted);margin:0 0 10px" data-i18n="proNote">Pro unlocks the last four paintings, the detail inspector, HD 2048px posters and unlimited favourites.</p>
-    <div class="keyrow"><input id="proKeyIn" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off"><button class="btn" id="proKeyBtn" data-i18n="unlock">Unlock</button></div>
-    <p class="msg" id="proMsg"></p>
-    <div class="buylinks"><a href="#" id="buyLink1">Monthly US$9.99</a><a href="#" id="buyLink2">Lifetime US$166</a></div>
+    <p style="font-size:13.5px;color:var(--muted);margin:0 0 10px" data-i18n="proNote">Pro unlocks four more paintings, the detail inspector, HD 2048px posters, unlimited favourites, full Online Museum search &amp; paging, and palette hex copying.</p>
+    <button class="btn" id="getProBtn" data-i18n="getPro">Get MGL Pro</button>
   </section>
   <section>
     <h3 data-i18n="secHow">How the palette works</h3>
-    <p style="font-size:13.5px;color:var(--muted);margin:0" data-i18n="howText">When a painting loads, Gallery Mo samples it down to a small grid and runs a median-cut pass — splitting the colour space until five dominant colours remain. The five swatches are the painting's own colours, not a preset. If the image cannot load, the palette saved in advance is shown instead.</p>
+    <p style="font-size:13.5px;color:var(--muted);margin:0" data-i18n="howText">When a painting loads, Gallery samples it down to a small grid and runs a median-cut pass — splitting the colour space until five dominant colours remain. The five swatches are the painting's own colours, not a preset. If the image cannot load, the palette saved in advance is shown instead.</p>
   </section>
 </aside>
 
@@ -307,19 +301,8 @@ a{color:inherit}
   <div class="zoomwrap" id="zoomWrap"><img id="zoomImg" alt=""></div>
 </div></div>
 
-<div class="modal" id="proModal"><div class="mcard">
-  <button class="mclose" data-close="proModal">✕</button>
-  <h2 data-i18n="proTitle">This one is Pro</h2>
-  <p class="sub" data-i18n="proBody">MGL Pro unlocks the last four paintings, the detail inspector, HD 2048px posters and unlimited favourites. One key unlocks every Mountain Grey Lab tool.</p>
-  <p style="font-size:14px;margin:0 0 4px">• <span data-i18n="proLi1">Monthly US$9.99 · Yearly US$88 · Lifetime US$166</span></p>
-  <p style="font-size:14px;margin:0 0 14px">• <span data-i18n="proLi2">Keys are validated per device; offline checks are honoured for a while.</span></p>
-  <div class="keyrow"><input id="proKeyIn2" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off"><button class="btn" id="proKeyBtn2" data-i18n="unlock">Unlock</button></div>
-  <p class="msg" id="proMsg2"></p>
-  <div class="buylinks"><a href="#" id="buyLink3">Monthly US$9.99</a><a href="#" id="buyLink4">Lifetime US$166</a></div>
-</div></div>
-
 <footer class="foot">
-  <span data-i18n="footCopy">© 2026 Mountain Grey Lab Mo — a pocket gallery. All ten paintings are public domain; images via Wikimedia Commons. Nothing here is a reproduction for sale — look, learn, enjoy.</span><br>
+  <span data-i18n="footCopy">© 2026 Mountain Grey Lab — a pocket gallery. All ten paintings are public domain; images via Wikimedia Commons. Nothing here is a reproduction for sale — look, learn, enjoy.</span><br>
   <span data-i18n="footCredit">Paintings: Botticelli · Leonardo · Vermeer · Hokusai · Seurat · Van Gogh · Munch · Klimt · Monet — via Wikimedia Commons (public domain).</span>
 </footer>
 <div class="toast" id="toast"></div>
@@ -328,11 +311,11 @@ a{color:inherit}
 const $=id=>document.getElementById(id);
 /* ---------- i18n ---------- */
 const I18N={
-en:{tagline:"POCKET ART GALLERY",prev:"Previous",next:"Next",secAbout:"About this painting",secStory:"The story",secLook:"Look closely",secPalette:"Palette — extracted live from the pixels",paletteNote:"Tap a swatch to copy its hex code. The palette is read from the real painting with a median-cut pass over a small sample — no preset colours.",secDo:"Do more with it",fav:"Favourite",faved:"Favourited",zoom:"Inspect detail",poster:"Poster PNG",share:"Copy share link",quiz:"Quiz — guess the painter",drawerTitle:"Gallery desk",drawerSub:"Ten masterpieces, five centuries — all public domain, all in your pocket.",secMove:"Movement",secGallery:"The collection",favOnly:"Favourites only",secTime:"Five centuries — tap a dot",secQuiz:"Quiz",quizNote:"Ten rounds, one painting each — guess the painter. Your best score stays on this device.",quizStart:"Start the quiz",secPro:"MGL Pro",proNote:"Pro unlocks the last four paintings, the detail inspector, HD 2048px posters and unlimited favourites.",unlock:"Unlock",secHow:"How the palette works",howText:"When a painting loads, Gallery Mo samples it down to a small grid and runs a median-cut pass — splitting the colour space until five dominant colours remain. The five swatches are the painting's own colours, not a preset. If the image cannot load, the palette saved in advance is shown instead.",quizTitle:"Guess the painter",quizAgain:"Play again",close:"Close",zoomHint:"Drag to pan · scroll or pinch to zoom · double-click to reset",proTitle:"This one is Pro",proBody:"MGL Pro unlocks the last four paintings, the detail inspector, HD 2048px posters and unlimited favourites. One key unlocks every Mountain Grey Lab tool.",proLi1:"Monthly US$9.99 · Yearly US$88 · Lifetime US$166",proLi2:"Keys are validated per device; offline checks are honoured for a while.",footCopy:"© 2026 Mountain Grey Lab Mo — a pocket gallery. All ten paintings are public domain; images via Wikimedia Commons. Nothing here is a reproduction for sale — look, learn, enjoy.",footCredit:"Paintings: Botticelli · Leonardo · Vermeer · Hokusai · Seurat · Van Gogh · Munch · Klimt · Monet — via Wikimedia Commons (public domain).",
-year:"Year",medium:"Medium",size:"Size",museum:"Museum",movement:"Movement",copied:"Copied ",linkCopied:"Share link copied",favCap:"Free favourites are capped at 3 — Pro is unlimited.",imgFail:"This painting could not be loaded — check your connection. The palette below was extracted in advance.",posterSaved:"Poster PNG saved",posterFail:"Poster export failed — the image could not be read.",key_ok:"Pro unlocked — welcome aboard.",key_bad:"That key did not check out. Try again.",key_net:"Could not reach the license server. Check your connection and try again.",key_saved:"Checking…",best:"Best",round:"Round",of:"of",score:"Score",streak:"streak",correct:"Correct — ",wrong:"Not quite — it is ",quizDone:"You scored",quizGrade:"",free:"Free",pro:"Pro",
+en:{tagline:"POCKET ART GALLERY",prev:"Previous",next:"Next",secAbout:"About this painting",secStory:"The story",secLook:"Look closely",secPalette:"Palette — extracted live from the pixels",paletteNote:"Viewing the palette is free — tap a swatch to copy its hex code with Pro. The palette is read from the real painting with a median-cut pass over a small sample — no preset colours.",secDo:"Do more with it",fav:"Favourite",faved:"Favourited",zoom:"Inspect detail",poster:"Poster PNG",share:"Copy share link",quiz:"Quiz — guess the painter",drawerTitle:"Gallery desk",drawerSub:"Ten masterpieces, five centuries — all public domain, all in your pocket.",secMove:"Movement",secGallery:"The collection",favOnly:"Favourites only",secTime:"Five centuries — tap a dot",secQuiz:"Quiz",quizNote:"Ten rounds, one painting each — guess the painter. Your best score stays on this device.",quizStart:"Start the quiz",secPro:"MGL Pro",proNote:"Pro unlocks four more paintings, the detail inspector, HD 2048px posters, unlimited favourites, full Online Museum search & paging, and palette hex copying.",getPro:"Get MGL Pro",secHow:"How the palette works",howText:"When a painting loads, Gallery samples it down to a small grid and runs a median-cut pass — splitting the colour space until five dominant colours remain. The five swatches are the painting's own colours, not a preset. If the image cannot load, the palette saved in advance is shown instead.",quizTitle:"Guess the painter",quizAgain:"Play again",close:"Close",zoomHint:"Drag to pan · scroll or pinch to zoom · double-click to reset",footCopy:"© 2026 Mountain Grey Lab — a pocket gallery. All ten paintings are public domain; images via Wikimedia Commons. Nothing here is a reproduction for sale — look, learn, enjoy.",footCredit:"Paintings: Botticelli · Leonardo · Vermeer · Hokusai · Seurat · Van Gogh · Munch · Klimt · Monet — via Wikimedia Commons (public domain).",
+year:"Year",medium:"Medium",size:"Size",museum:"Museum",movement:"Movement",copied:"Copied ",linkCopied:"Share link copied",favCap:"Free favourites are capped at 3 — Pro is unlimited.",imgFail:"This painting could not be loaded — check your connection. The palette below was extracted in advance.",posterSaved:"Poster PNG saved",posterFail:"Poster export failed — the image could not be read.",best:"Best",round:"Round",of:"of",score:"Score",streak:"streak",correct:"Correct — ",wrong:"Not quite — it is ",quizDone:"You scored",quizGrade:"",free:"Free",pro:"Pro",
 tabCurated:"Curated",tabOnline:"Online Museum",drawerSubOnline:"Live from the world's open museums — The Met, Wikimedia Commons, Cleveland and the Art Institute of Chicago. All public domain.",secSrc:"Source",secTry:"Try",secOnline:"Online museum",onlinePh:"Search artist or title…",loading:"Loading…",onlineErr:"Could not load — check your connection and try again.",retry:"Retry",onlineEmpty:"No results — try another artist or title.",onlineOff:"You are offline — the online museum needs a connection.",results:"results",page:"Page",palUnavail:"Palette unavailable for this image — this museum does not allow pixel reads.",unknown:"Unknown artist"},
-zh:{tagline:"口袋名畫館",prev:"上一幅",next:"下一幅",secAbout:"關於呢幅畫",secStory:"背後嘅故事",secLook:"睇真啲",secPalette:"配色——即時由畫面像素抽出",paletteNote:"撳色塊複製 hex 碼。配色係由真畫用 median-cut 喺細樣本上面抽出嚟，唔係預設色。",secDo:"再玩多啲",fav:"收藏",faved:"已收藏",zoom:"放大細睇",poster:"海報 PNG",share:"複製分享連結",quiz:"測驗——估下邊個畫家",drawerTitle:"畫廊工作台",drawerSub:"十幅名畫，五百年——全部公有領域，全部喺你袋入面。",secMove:"流派",secGallery:"館藏",favOnly:"只睇收藏",secTime:"五百年——撳個點跳去",secQuiz:"測驗",quizNote:"十回合，每回合一幅畫——估下係邊個畫家。最高分會留喺呢部機。",quizStart:"開始測驗",secPro:"MGL Pro",proNote:"Pro 解鎖最後四幅畫、細節放大鏡、2048px 高清海報同無上限收藏。",unlock:"解鎖",secHow:"配色點抽出嚟",howText:"每幅畫載入嗰陣，Gallery Mo 會將佢縮做細格，再做一次 median-cut——不斷將色彩空間劈開，直至剩低五隻主色。五隻色係幅畫本身嘅色，唔係預設。如果幅畫載入唔到，就會顯示預先抽好嘅配色。",quizTitle:"估下邊個畫家",quizAgain:"再玩一次",close:"關閉",zoomHint:"拖曳平移 · 捲動或雙指縮放 · 撳兩下還原",proTitle:"呢個係 Pro 功能",proBody:"MGL Pro 解鎖最後四幅畫、細節放大鏡、2048px 高清海報同無上限收藏。一條 key 解鎖全部 Mountain Grey Lab 工具。",proLi1:"月費 US$9.99 · 年費 US$88 · 終身 US$166",proLi2:"每部裝置驗證一次 key；離線嗰陣會寬限一段時間。",footCopy:"© 2026 Mountain Grey Lab Mo — 口袋畫廊。十幅畫全部係公有領域，圖片來自 Wikimedia Commons。呢度唔係賣複製品——睇、學、享受就得。",footCredit:"畫作：波提切利 · 達文西 · 維梅爾 · 葛飾北齋 · 修拉 · 梵高 · 孟克 · 克林姆 · 莫奈——來自 Wikimedia Commons（公有領域）。",
-year:"年份",medium:"媒介",size:"尺寸",museum:"收藏地",movement:"流派",copied:"已複製 ",linkCopied:"分享連結已複製",favCap:"免費收藏上限 3 幅——Pro 無上限。",imgFail:"呢幅畫載入唔到——檢查下網絡。下面嘅配色係預先抽好嘅。",posterSaved:"海報 PNG 已儲存",posterFail:"海報匯出失敗——讀唔到幅畫。",key_ok:"Pro 已解鎖——歡迎。",key_bad:"呢條 key 驗唔到。再試一次。",key_net:"連唔到授權伺服器。檢查網絡再試。",key_saved:"驗證緊…",best:"最高分",round:"第",of:"／",score:"分數",streak:"連勝",correct:"啱晒——",wrong:"唔係——係 ",quizDone:"你攞到",quizGrade:"",free:"免費",pro:"Pro",
+zh:{tagline:"口袋名畫館",prev:"上一幅",next:"下一幅",secAbout:"關於呢幅畫",secStory:"背後嘅故事",secLook:"睇真啲",secPalette:"配色——即時由畫面像素抽出",paletteNote:"睇配色免費——撳色塊複製 hex 碼係 Pro 功能。配色係由真畫用 median-cut 喺細樣本上面抽出嚟，唔係預設色。",secDo:"再玩多啲",fav:"收藏",faved:"已收藏",zoom:"放大細睇",poster:"海報 PNG",share:"複製分享連結",quiz:"測驗——估下邊個畫家",drawerTitle:"畫廊工作台",drawerSub:"十幅名畫，五百年——全部公有領域，全部喺你袋入面。",secMove:"流派",secGallery:"館藏",favOnly:"只睇收藏",secTime:"五百年——撳個點跳去",secQuiz:"測驗",quizNote:"十回合，每回合一幅畫——估下係邊個畫家。最高分會留喺呢部機。",quizStart:"開始測驗",secPro:"MGL Pro",proNote:"Pro 解鎖多四幅畫、細節放大鏡、2048px 高清海報、無上限收藏、線上藝術館完整搜尋同分頁、同配色 hex 複製。",getPro:"拎 MGL Pro",secHow:"配色點抽出嚟",howText:"每幅畫載入嗰陣，Gallery 會將佢縮做細格，再做一次 median-cut——不斷將色彩空間劈開，直至剩低五隻主色。五隻色係幅畫本身嘅色，唔係預設。如果幅畫載入唔到，就會顯示預先抽好嘅配色。",quizTitle:"估下邊個畫家",quizAgain:"再玩一次",close:"關閉",zoomHint:"拖曳平移 · 捲動或雙指縮放 · 撳兩下還原",footCopy:"© 2026 Mountain Grey Lab — 口袋畫廊。十幅畫全部係公有領域，圖片來自 Wikimedia Commons。呢度唔係賣複製品——睇、學、享受就得。",footCredit:"畫作：波提切利 · 達文西 · 維梅爾 · 葛飾北齋 · 修拉 · 梵高 · 孟克 · 克林姆 · 莫奈——來自 Wikimedia Commons（公有領域）。",
+year:"年份",medium:"媒介",size:"尺寸",museum:"收藏地",movement:"流派",copied:"已複製 ",linkCopied:"分享連結已複製",favCap:"免費收藏上限 3 幅——Pro 無上限。",imgFail:"呢幅畫載入唔到——檢查下網絡。下面嘅配色係預先抽好嘅。",posterSaved:"海報 PNG 已儲存",posterFail:"海報匯出失敗——讀唔到幅畫。",best:"最高分",round:"第",of:"／",score:"分數",streak:"連勝",correct:"啱晒——",wrong:"唔係——係 ",quizDone:"你攞到",quizGrade:"",free:"免費",pro:"Pro",
 tabCurated:"精選館",tabOnline:"線上藝術館",drawerSubOnline:"即時連接全球開放博物館——大都會、Wikimedia Commons、克利夫蘭、芝加哥藝術學院。全部公有領域。",secSrc:"來源",secTry:"試下",secOnline:"線上藝術館",onlinePh:"搜畫家或畫名…",loading:"載入緊…",onlineErr:"載入唔到——檢查網絡再試。",retry:"再試",onlineEmpty:"冇結果——試下另一個畫家或畫名。",onlineOff:"你而家離線——線上藝術館要上網先用到。",results:"個結果",page:"第",palUnavail:"呢幅畫抽唔到配色——呢間博物館唔畀讀像素。",unknown:"未知畫家"}
 };
 let LANG=localStorage.getItem("gallery-mo-lang")||"en";
@@ -428,42 +411,30 @@ const PAINTINGS=[
 ];
 const BY_ID={}; PAINTINGS.forEach(p=>BY_ID[p.id]=p);
 const MOVEMENTS=[...new Set(PAINTINGS.map(p=>p.movement.en))];
-/* ---------- Pro (same wiring as the rest of the Mountain Grey Lab series) ---------- */
-/* NOTE: Lemon Squeezy shut down 2026-11-16/17; Paddle migration is pending.
-   This build keeps the series' LS test wiring so the Pro dialog behaves exactly
-   like the other tools until the Paddle checkout is live. */
-const CONFIG={storeId:508220,licenseValidateUrl:"https://api.lemonsqueezy.com/v1/licenses/validate",instanceName:"gallery-mo",
-buyMonthly:"https://openx.lemonsqueezy.com/checkout/buy/934fa5b0-fe63-4707-b9cb-d303de1e127f",
-buyLifetime:"https://openx.lemonsqueezy.com/checkout/buy/d107e805-e8e9-42b0-9c1a-eb89078421be"};
+/* ---------- Pro (standard MGL Pro module, standard module at end of body) ---------- */
 let PRO=false;
-function proStore(){try{return JSON.parse(localStorage.getItem("gallery-mo-pro")||"null");}catch(e){return null;}}
-function savePro(key){try{localStorage.setItem("gallery-mo-pro",JSON.stringify({key,instance:getProInstance(),at:Date.now()}));}catch(e){}}
-function clearPro(){try{localStorage.removeItem("gallery-mo-pro");}catch(e){}}
-function getProInstance(){let v=localStorage.getItem("gallery-mo-instance");if(!v){v="g"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("gallery-mo-instance",v);}return v;}
-function lsValid(d){return !!(d&&d.valid&&d.license_key&&d.license_key.status==="active");}
-async function validateKey(fromModal){
-  const inp=fromModal?$("proKeyIn2"):$("proKeyIn"),msg=fromModal?$("proMsg2"):$("proMsg");
-  const key=inp.value.trim();if(!key){msg.textContent=T("key_bad");msg.className="msg err";return;}
-  msg.textContent=T("key_saved");msg.className="msg";
-  try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:key,instance_name:getProInstance()})});
-    let data=null;try{data=await res.json();}catch(e){}
-    if(lsValid(data)){savePro(key);PRO=true;refreshPro();msg.textContent=T("key_ok");msg.className="msg ok";setTimeout(()=>{closeModal("proModal");},900);renderAll();}
-    else{msg.textContent=T("key_bad");msg.className="msg err";}
-  }catch(err){msg.textContent=T("key_net");msg.className="msg err";}
-}
-async function revalidatePro(){
-  const s=proStore();if(!s||!s.key)return;
-  try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:s.key,instance_name:getProInstance()})});
-    let data=null;try{data=await res.json();}catch(e){}
-    if(!lsValid(data)){clearPro();PRO=false;refreshPro();}
-  }catch(err){/* offline grace: keep Pro until a check succeeds */}
-}
+function needPro(){if(PRO)return true;if(window.MGLPro)MGLPro.open();return false;}
 function refreshPro(){
+  PRO=window.MGLPro?MGLPro.isPro():PRO;
   $("proBtn").textContent=PRO?"Pro ✓":"Pro";
   $("proBtn").classList.toggle("on",PRO);
   $("zoomBtn").innerHTML="🔍 <span>"+T("zoom")+"</span>"+(PRO?"":" 🔒");
+  const tag=PRO?"":" 🔒 Pro";
+  const pp=$("proTagPalette");if(pp)pp.textContent=tag;
+  const po=$("proTagOnline");if(po)po.textContent=tag;
+  const gb=$("getProBtn");if(gb)gb.textContent=PRO?"MGL Pro ✓":T("getPro");
   renderGrid();
 }
+function initPro(){
+  if(!window.MGLPro)return;
+  MGLPro.setFeatures(
+    ["Four more paintings (Venus, La Grande Jatte, The Kiss, Water Lilies)","Detail inspector (zoom)","HD 2048px posters","Unlimited favourites (free keeps 3)","Full Online Museum search, sources & paging","Palette hex copying"],
+    ["多四幅畫（維納斯的誕生、大碗島的星期天下午、吻、睡蓮）","細節放大鏡","2048px 高清海報","無上限收藏（免費保留 3 幅）","線上藝術館完整搜尋、來源同分頁","配色 hex 複製"]);
+  MGLPro.onChange(()=>{refreshPro();});
+  MGLPro.init();PRO=MGLPro.isPro();refreshPro();
+}
+document.addEventListener("DOMContentLoaded",initPro);
+
 /* ---------- state ---------- */
 let CUR=BY_ID.starry;
 let FAVS=[];try{FAVS=JSON.parse(localStorage.getItem("gallery-mo-favs")||"[]");}catch(e){FAVS=[];}
@@ -514,7 +485,7 @@ function renderPalette(hexes){
   const el=$("palette");el.innerHTML="";
   hexes.forEach(h=>{const s=document.createElement("div");s.className="swatch";
     s.innerHTML="<i style='background:"+h+"'></i><span>"+h+"</span>";
-    s.title=h;s.onclick=()=>copyText(h);el.appendChild(s);});
+    s.title=h;s.onclick=()=>{if(!needPro())return;copyText(h);};el.appendChild(s);});
 }
 function renderPainting(p,skipImg){
   CUR=p;
@@ -559,7 +530,7 @@ function renderPainting(p,skipImg){
 }
 function openPainting(id){
   const p=BY_ID[id];if(!p)return;
-  if(p.pro&&!PRO){openModal("proModal");return;}
+  if(p.pro&&!PRO){needPro();return;}
   closeDrawer();renderPainting(p);
 }
 function renderChips(){
@@ -606,7 +577,7 @@ function renderTimeline(){
 }
 function renderAll(){applyI18n();applyOnlineI18n();renderChips();renderGrid();renderTimeline();renderPainting(CUR,true);refreshPro();
   $("bestLbl").textContent=T("best")+": "+(parseInt(localStorage.getItem("gallery-mo-best")||"0",10)||0)+"/10";
-  $("proTagPalette").innerHTML="";}
+}
 function openDrawer(){$("drawer").classList.add("open");$("scrim").classList.add("open");}
 function closeDrawer(){$("drawer").classList.remove("open");$("scrim").classList.remove("open");}
 function openModal(id){$(id).classList.add("open");}
@@ -702,7 +673,7 @@ function exportPoster(){
     hexes.forEach((h,i)=>{x.fillText(h,(W2-tot)/2+sw/2+i*(sw+gap),y);});
     y+=u(70);
     x.fillStyle="#8a6d3b";x.font="700 "+u(28)+"px 'Noto Sans TC', sans-serif";
-    x.fillText("GALLERY MO · "+(p.online?(LANG==="en"?"Public domain":"公有領域")+" · "+SOURCENAMES[p.source]:(LANG==="en"?"Public domain via Wikimedia Commons":"公有領域 · Wikimedia Commons")),W2/2,H2-u(46));
+    x.fillText("GALLERY · "+(p.online?(LANG==="en"?"Public domain":"公有領域")+" · "+SOURCENAMES[p.source]:(LANG==="en"?"Public domain via Wikimedia Commons":"公有領域 · Wikimedia Commons")),W2/2,H2-u(46));
     const a=document.createElement("a");a.download="gallery-mo-"+p.id+".png";a.href=c.toDataURL("image/png");a.click();
     toast(T("posterSaved")+" ("+W2+"px)");
   }catch(e){toast(T("posterFail"));}
@@ -712,7 +683,7 @@ let Z={s:1,x:0,y:0};
 function zoomReset(){Z={s:1,x:0,y:0};applyZoom();}
 function applyZoom(){$("zoomImg").style.transform="translate("+Z.x+"px,"+Z.y+"px) scale("+Z.s+")";}
 function openZoom(){
-  if(!PRO){openModal("proModal");return;}
+  if(!PRO){needPro();return;}
   const img=$("zoomImg");img.src=CUR.img;img.alt=$("artImg").alt;zoomReset();openModal("zoomModal");
 }
 (function(){
@@ -859,14 +830,14 @@ function renderSrcList(){
   Object.keys(ONLINE_SOURCES).forEach(k=>{
     const b=document.createElement("button");b.className="srcbtn"+(OSRC===k?" on":"");
     b.textContent=ONLINE_SOURCES[k].name;
-    b.onclick=()=>{if(OSRC!==k)loadOnline(k,OQ,0);};
+    b.onclick=()=>{if(OSRC!==k){if(!needPro())return;loadOnline(k,OQ,0);}};
     el.appendChild(b);});
 }
 function renderOnlineChips(){
   const el=$("onlineChips");el.innerHTML="";
   ONLINE_CHIPS.forEach(c=>{
     const b=document.createElement("button");b.className="chip"+(OQ===c?" on":"");
-    b.textContent=c;b.onclick=()=>{$("onlineSearch").value=c;loadOnline(OSRC,c,0);};
+    b.textContent=c;b.onclick=()=>{if(!needPro())return;$("onlineSearch").value=c;loadOnline(OSRC,c,0);};
     el.appendChild(b);});
 }
 function renderOnlineGrid(){
@@ -927,9 +898,9 @@ function applyOnlineI18n(){
   if(MODE==="online")renderOnlineGrid();
 }
 let oDeb=null;
-$("onlineSearch").addEventListener("input",e=>{clearTimeout(oDeb);oDeb=setTimeout(()=>{const v=e.target.value.trim();if(v)loadOnline(OSRC,v,0);},400);});
-$("onlinePrev").onclick=()=>{if(OPAGE>0)loadOnline(OSRC,OQ,OPAGE-1);};
-$("onlineNext").onclick=()=>{loadOnline(OSRC,OQ,OPAGE+1);};
+$("onlineSearch").addEventListener("input",e=>{if(!PRO){clearTimeout(oDeb);e.target.value=OQ;needPro();return;}clearTimeout(oDeb);oDeb=setTimeout(()=>{const v=e.target.value.trim();if(v)loadOnline(OSRC,v,0);},400);});
+$("onlinePrev").onclick=()=>{if(OPAGE>0){if(!needPro())return;loadOnline(OSRC,OQ,OPAGE-1);}};
+$("onlineNext").onclick=()=>{if(!needPro())return;loadOnline(OSRC,OQ,OPAGE+1);};
 $("tabCurated").onclick=()=>setMode("curated");
 $("tabOnline").onclick=()=>setMode("online");
 /* ---------- events ---------- */
@@ -946,7 +917,7 @@ $("nextBtn").onclick=()=>{const i=PAINTINGS.indexOf(CUR);const p=PAINTINGS[(i+1)
 $("favBtn").onclick=()=>{
   const i=FAVS.indexOf(CUR.id);
   if(i>=0){FAVS.splice(i,1);delete OFAVMETA[CUR.id];}
-  else{if(FAVS.length>=3&&!PRO){openModal("proModal");toast(T("favCap"));return;}FAVS.push(CUR.id);
+  else{if(FAVS.length>=3&&!PRO){needPro();toast(T("favCap"));return;}FAVS.push(CUR.id);
     if(CUR.online)OFAVMETA[CUR.id]={id:CUR.id,source:CUR.source,cors:CUR.cors,title:CUR.title.en,artist:CUR.artist.en,yearLbl:CUR.yearLbl,medium:CUR.medium.en,size:CUR.size,museum:CUR.museum.en,img:CUR.img};}
   saveFavs();saveFavMeta();renderPainting(CUR,true);renderGrid();};
 $("zoomBtn").onclick=openZoom;
@@ -957,15 +928,11 @@ $("quizBtn2").onclick=startQuiz;
 $("quizAgain").onclick=()=>{startQuiz();};
 $("search").addEventListener("input",e=>{searchQ=e.target.value.trim();renderGrid();});
 $("favOnly").addEventListener("change",e=>{favOnly=e.target.checked;renderGrid();});
-$("proBtn").onclick=()=>openModal("proModal");
-$("proKeyBtn").onclick=()=>validateKey(false);
-$("proKeyBtn2").onclick=()=>validateKey(true);
-[["buyLink1","buyMonthly"],["buyLink2","buyLifetime"],["buyLink3","buyMonthly"],["buyLink4","buyLifetime"]].forEach(([id,k])=>{
-  $(id).onclick=e=>{e.preventDefault();window.open(CONFIG[k],"_blank");};});
+$("proBtn").onclick=()=>{if(window.MGLPro)MGLPro.open();};
+$("getProBtn").onclick=()=>{if(window.MGLPro)MGLPro.open();};
 /* ---------- init ---------- */
 (function(){
   const th=localStorage.getItem("gallery-mo-theme");if(th)document.body.dataset.theme=th;
-  const s=proStore();if(s&&s.key){PRO=true;}
   let start=BY_ID.starry;
   const m=location.hash.match(/#painting=([a-z]+)/);
   if(m&&BY_ID[m[1]]&&(!BY_ID[m[1]].pro||PRO))start=BY_ID[m[1]];
@@ -973,7 +940,124 @@ $("proKeyBtn2").onclick=()=>validateKey(true);
   renderAll();renderPainting(start);
   if(MODE==="online")setMode("online");
   if(om0)openOnlineById(om0[1]);
-  if(PRO)revalidatePro();
+})();
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
 })();
 </script>
 </body>

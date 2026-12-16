@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* ============ Capsule Mo — single-file time capsule studio ============ */
+/* ============ Capsule — single-file time capsule studio ============ */
 :root{
   --bg:#EAEDEF; --panel:#f6f8f9; --panel2:#ffffff; --ink:#23272b; --muted:#6d7278;
   --line:#d5d9dc; --accent:#8a5a3b; --accent2:#b98a5e; --gold:#c9a24b;
@@ -125,7 +125,7 @@ header .sp{flex:1}
 .theme-pick{border:2px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;background:var(--panel2)}
 .theme-pick.sel{border-color:var(--ink)}
 .theme-pick .dot{width:26px;height:26px;border-radius:50%;margin:0 auto 5px}
-.theme-pick .pro-tag{font-size:10px;color:var(--gold);font-weight:700}
+.pro-tag{font-size:10px;color:var(--gold);font-weight:700}
 .note{font-size:12px;color:var(--muted);line-height:1.65;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0}
 .note b{color:var(--ink)}
 .drawer .foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:10px}
@@ -155,8 +155,6 @@ header .sp{flex:1}
 .msg.err{color:#b3261e}.msg.ok{color:#3f7d4e}
 .passrow{display:flex;gap:8px;margin-top:10px}
 .passrow input{flex:1;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px 12px}
-.pro-list{font-size:14px;line-height:2;color:var(--muted);margin:8px 0 14px}
-.pro-list b{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:24px;font-size:13.5px;z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 footer{max-width:1080px;margin:0 auto;padding:0 16px 34px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.8}
@@ -214,9 +212,9 @@ footer a{color:var(--muted)}
   </div>
   <div class="wallbar" id="wallBar" style="display:none">
     <span id="wallNote"></span><span class="sp"></span>
-    <button class="btn small" id="wallSubmitBtn">✉️ <span id="wallSubmitTxt">Submit</span></button>
+    <button class="btn small" id="wallSubmitBtn">✉️ <span id="wallSubmitTxt">Submit</span> <span class="pro-tag">PRO</span></button>
     <button class="btn small" id="wallReloadBtn" aria-label="Reload">↻</button>
-    <button class="btn small" id="wallSettingsBtn" aria-label="Settings">⚙️</button>
+    <button class="btn small" id="wallSettingsBtn" aria-label="Settings (Pro)">⚙️ <span class="pro-tag">PRO</span></button>
   </div>
   <div class="wallsettings" id="wallSettings" style="display:none">
     <label><span id="wallSheetLbl">Google Sheet ID</span><input id="wallSheetId" placeholder="1AbC…xyz" autocomplete="off"></label>
@@ -237,8 +235,8 @@ footer a{color:var(--muted)}
 </section>
 
 <footer>
-  <span id="footTxt">Capsule Mo — a pocket time capsule studio. Messages never leave your device unless you share a link. The date lock is a ritual, not a vault.</span><br>
-  <span id="foot2">MIT License · Mountain Grey Lab series · <a href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener">Buy Me a Coffee</a></span>
+  <span id="footTxt">Capsule — a pocket time capsule studio. Messages never leave your device unless you share a link. The date lock is a ritual, not a vault.</span><br>
+  <span id="foot2">MIT License · Mountain Grey Lab series</span>
 </footer>
 
 <!-- drawer: compose -->
@@ -264,8 +262,8 @@ footer a{color:var(--muted)}
     <div class="note" id="sealNote">Sealed capsules are stored in this browser (localStorage). Share one with the link — the recipient gets the same countdown, and the same passphrase gate if you set one.</div>
     <div class="msg" id="composeMsg"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-      <button class="btn small" id="exportJsonBtn">⇩ <span id="exportJsonTxt">Backup JSON</span></button>
-      <button class="btn small" id="importJsonBtn">⇧ <span id="importJsonTxt">Restore JSON</span></button>
+      <button class="btn small" id="exportJsonBtn">⇩ <span id="exportJsonTxt">Backup JSON</span> <span class="pro-tag">PRO</span></button>
+      <button class="btn small" id="importJsonBtn">⇧ <span id="importJsonTxt">Restore JSON</span> <span class="pro-tag">PRO</span></button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
   </div>
@@ -311,26 +309,12 @@ footer a{color:var(--muted)}
   </div>
 </div>
 
-<!-- pro modal -->
-<div class="modal" id="proModal">
-  <div class="box" style="max-width:460px">
-    <button class="x" id="proClose">✕</button>
-    <h2 style="font-size:20px">Capsule Mo Pro</h2>
-    <div class="pro-list" id="proList"></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn gold" id="buyMonthlyBtn">Monthly</button>
-      <button class="btn" id="buyLifetimeBtn">Lifetime</button>
-    </div>
-    <div class="passrow"><input type="text" id="proKeyIn" placeholder="Paste your license key" autocomplete="off"><button class="btn small" id="validateKeyBtn">Validate</button></div>
-    <div class="msg" id="proMsg"></div>
-  </div>
-</div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 "use strict";
-/* ================= Capsule Mo — core ================= */
+/* ================= Capsule — core ================= */
 const $=id=>document.getElementById(id);
 const LS_KEY="capsulemo_v1", LS_LANG="capsulemo_lang", LS_THEME="capsulemo_theme";
 const FREE_LIMIT=3, MAX_MSG=4000;
@@ -342,7 +326,7 @@ heroSub:"Seal a letter to your future self. Real AES-256 encryption if you add a
 sealCta:"Seal a capsule",openDemo:"Open the 2021 letter",sealed:"sealed",opened:"opened",nextOpen:"next opening",
 shelf:"Your shelf",shelfHint:"Capsules live only in this browser until you share them. The date lock is a promise you make to yourself — the passphrase, if you set one, is real AES-256 encryption.",dragHint:"Drag the envelopes — one after another, like a shelf you can pull.",
 wallTab:"Public wall",wallTitle:"Public wall",
-wallHint:"Anyone can submit a capsule — only ones you approve appear here. Wall letters are public, so never write anything private.",
+wallHint:"Browse approved capsules here — submitting to the wall is a Pro feature. Wall letters are public, so never write anything private.",
 wallDemoNote:"Demo entries — connect your Google Sheet to show real submissions.",
 wallLoading:"Loading the public wall…",
 wallError:"Couldn't load the public wall — check the Sheet ID and that the sheet is shared as “Anyone with the link can view”.",
@@ -367,7 +351,7 @@ lblTitle:"Title",lblTo:"To (who is it for?)",lblMsg:"Your letter",lblDate:"Opens
 passNote:"<b>With a passphrase</b>, your letter is encrypted with AES-256-GCM before it is stored or shared — only the passphrase opens it. <b>Without one</b>, the capsule is sealed by the date only: anyone with the link can read it early. The date itself is always a promise, never a vault.",
 sealNote:"Sealed capsules are stored in this browser (localStorage). Share one with the link — the recipient gets the same countdown, and the same passphrase gate if you set one.",
 sealBtn:"Seal it",cancel:"Cancel",exportJson:"Backup JSON",importJson:"Restore JSON",
-foot:"Capsule Mo — a pocket time capsule studio. Messages never leave your device unless you share a link. The date lock is a ritual, not a vault.",
+foot:"Capsule — a pocket time capsule studio. Messages never leave your device unless you share a link. The date lock is a ritual, not a vault.",
 needTitle:"Give your capsule a title.",needMsg:"Write at least a few words first.",needDate:"Pick an opening date in the future.",
 datePast:"The opening date must be in the future.",sealedToast:"Sealed! It opens on ",freeLimit:"Free plan holds 3 capsules — Pro is unlimited.",
 wrongPass:"Wrong passphrase — the seal holds.",decryptFail:"This capsule could not be decrypted.",
@@ -377,12 +361,9 @@ openEarly:"Open early anyway",shareLink:"Copy share link",linkCopied:"Share link
 pngBtn:"Export letter PNG",pngDone:"Letter PNG downloaded.",enterPass:"Enter the passphrase to open this capsule.",
 unlockBtn:"Unlock",noCrypto:"This browser cannot do WebCrypto here — sealed without encryption (soft seal).",
 themeClassic:"Classic",themeMidnight:"Midnight",themeSakura:"Sakura",themeNeon:"Neon",
-proList:"<b>Pro unlocks:</b><br>· Unlimited capsules (free: 3)<br>· All 4 envelope themes<br>· HD letter PNG 2048px (free: 1024px)<br>· JSON backup &amp; restore",
-key_ok:"Pro unlocked — welcome aboard.",key_bad:"That key did not validate. Check it and try again.",
-key_net:"Could not reach the license server — try again when online.",key_saved:"Checking your key…",
 needPro:"That is a Pro feature.",proActive:"Pro active on this device.",proOn:"Pro ✓",
 demo:"Demo",free:"Free",from:"From",to:"To",sealedOn:"Sealed",
-imported:"Backup restored.",importFail:"That file is not a Capsule Mo backup.",
+imported:"Backup restored.",importFail:"That file is not a Capsule backup.",
 month1:"1 month",month6:"6 months",year1:"1 year",year3:"3 years",year5:"5 years",
 letterFrom:"A letter from the past",soon:"soon"},
 zh:{brandSub:"口袋時間膠囊工作室",heroTitle:'寫畀<em>明日嘅你。</em>',
@@ -390,7 +371,7 @@ heroSub:"封一封信畀未來嘅自己。加咗口令就係真正 AES-256 加�
 sealCta:"封一個膠囊",openDemo:"打開 2021 年嗰封信",sealed:"已封存",opened:"已開封",nextOpen:"下次開封",
 shelf:"你嘅架",shelfHint:"膠囊只會留喺呢個瀏覽器，直至你分享連結為止。日期鎖係你同自己嘅約定——口令先係真正嘅 AES-256 加密。",dragHint:"拖曳拉動，信封一封封排住嚟。",
 wallTab:"公開牆",wallTitle:"公開牆",
-wallHint:"人人都可以投稿，得你批核過嘅先會出現。公開牆嘅信係公開嘅，唔好寫私人嘢。",
+wallHint:"呢度可以睇批核過嘅膠囊——投稿去公開牆係 Pro 功能。公開牆嘅信係公開嘅，唔好寫私人嘢。",
 wallDemoNote:"示範內容——接駁你嘅 Google Sheet 之後，呢度會顯示真正嘅投稿。",
 wallLoading:"載入公開牆緊…",
 wallError:"載入唔到公開牆——檢查 Sheet ID，同埋個表係咪設咗「知道連結嘅人都可以檢視」。",
@@ -415,7 +396,7 @@ lblTitle:"標題",lblTo:"畀邊個？",lblMsg:"你嘅信",lblDate:"開封日期"
 passNote:"<b>有口令</b>，封信會先用 AES-256-GCM 加密再儲存或分享——只有口令先開到。<b>冇口令</b>，膠囊只靠日期封住：有連結嘅人可以提早睇。日期本身永遠係約定，唔係保險箱。",
 sealNote:"封好嘅膠囊存喺呢個瀏覽器（localStorage）。用連結分享——對方會見到同一個倒數，有口令嘅話一樣要輸入先開到。",
 sealBtn:"封好佢",cancel:"取消",exportJson:"備份 JSON",importJson:"還原 JSON",
-foot:"Capsule Mo——口袋時間膠囊工作室。唔分享連結，訊息唔會離開你部裝置。日期鎖係儀式，唔係保險箱。",
+foot:"Capsule——口袋時間膠囊工作室。唔分享連結，訊息唔會離開你部裝置。日期鎖係儀式，唔係保險箱。",
 needTitle:"幫膠囊起個標題。",needMsg:"寫幾隻字先。",needDate:"揀一個將來嘅開封日期。",
 datePast:"開封日期一定要係將來。",sealedToast:"封好喇！開封日期：",freeLimit:"免費版最多 3 個膠囊——Pro 無上限。",
 wrongPass:"口令唔啱——封印未解。",decryptFail:"呢個膠囊解唔開。",
@@ -425,12 +406,9 @@ openEarly:"都係提早打開",shareLink:"複製分享連結",linkCopied:"分享
 pngBtn:"匯出信紙 PNG",pngDone:"信紙 PNG 已下載。",enterPass:"輸入口令先開到呢個膠囊。",
 unlockBtn:"解鎖",noCrypto:"呢個瀏覽器喺呢度用唔到 WebCrypto——只做軟封存，冇加密。",
 themeClassic:"經典",themeMidnight:"午夜",themeSakura:"櫻花",themeNeon:"霓虹",
-proList:"<b>Pro 解鎖：</b><br>· 膠囊無上限（免費：3 個）<br>· 全部 4 款信封<br>· 高清信紙 PNG 2048px（免費：1024px）<br>· JSON 備份同還原",
-key_ok:"Pro 已解鎖——歡迎。",key_bad:"呢條 key 驗證唔到，檢查下再試。",
-key_net:"連唔到授權伺服器——上返網再試。",key_saved:"驗證緊你條 key…",
 needPro:"呢個係 Pro 功能。",proActive:"呢部裝置已係 Pro。",proOn:"Pro ✓",
 demo:"示範",free:"免費",from:"寄件人",to:"收件人",sealedOn:"封存於",
-imported:"備份已還原。",importFail:"呢個唔係 Capsule Mo 備份檔。",
+imported:"備份已還原。",importFail:"呢個唔係 Capsule 備份檔。",
 month1:"1 個月",month6:"6 個月",year1:"1 年",year3:"3 年",year5:"5 年",
 letterFrom:"一封來自過去嘅信",soon:"就嚟"}
 };
@@ -451,7 +429,7 @@ function applyLang(){
   $("passNote").innerHTML=T("passNote");$("sealNote").textContent=T("sealNote");
   $("sealBtnTxt").textContent=T("sealBtn");$("cancelBtn").textContent=T("cancel");
   $("exportJsonTxt").textContent=T("exportJson");$("importJsonTxt").textContent=T("importJson");
-  $("footTxt").textContent=T("foot");$("proList").innerHTML=T("proList");
+  $("footTxt").textContent=T("foot");
   buildDateChips();buildThemePicks();renderAll();
 }
 
@@ -507,41 +485,18 @@ async function decryptMsg(pack,pass){
 function packCapsule(c){return b64u.enc(new TextEncoder().encode(JSON.stringify(c)));}
 function unpackCapsule(s){try{return JSON.parse(new TextDecoder().decode(b64u.dec(s)));}catch(e){return null;}}
 
-/* ---------- Pro (hardened pattern, same as Letter/Critique/Sleep/Fit Mo) ---------- */
-/* NOTE: Lemon Squeezy shut down 2026-11-16/17; Paddle migration is pending.
-   This build still ships the LS test wiring, like every other tool in the
-   series — the Pro dialogs will be swapped to Paddle together, once the
-   Paddle checkout is live. */
-const CONFIG={storeId:508220,licenseValidateUrl:"https://api.lemonsqueezy.com/v1/licenses/validate",instanceName:"capsule-mo",
-buyMonthly:"https://openx.lemonsqueezy.com/checkout/buy/934fa5b0-fe63-4707-b9cb-d303de1e127f",
-buyLifetime:"https://openx.lemonsqueezy.com/checkout/buy/d107e805-e8e9-42b0-9c1a-eb89078421be"};
-let PRO=false;
-function storedPro(){try{const s=localStorage.getItem("capsulemo_pro");return s?JSON.parse(s):null;}catch(e){return null;}}
-function savePro(k){try{localStorage.setItem("capsulemo_pro",JSON.stringify({key:k}));}catch(e){}}
-function clearPro(){try{localStorage.removeItem("capsulemo_pro");}catch(e){}}
-function getProInstance(){try{let id=localStorage.getItem("capsulemo_instance");if(!id){id="capsulemo-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("capsulemo_instance",id);}return id;}catch(e){return CONFIG.instanceName;}}
-function lsValid(d){return !!(d&&d.valid&&d.license_key&&d.license_key.status==="active");}
-async function validateKey(){
-  const inp=$("proKeyIn"),msg=$("proMsg"),key=inp.value.trim();
-  if(!key){msg.textContent=T("key_bad");msg.className="msg err";return;}
-  msg.textContent=T("key_saved");msg.className="msg";
-  try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:key,instance_name:getProInstance()})});
-    let data=null;try{data=await res.json();}catch(e){}
-    if(lsValid(data)){savePro(key);PRO=true;refreshPro();msg.textContent=T("key_ok");msg.className="msg ok";setTimeout(closeProModal,900);renderAll();}
-    else{msg.textContent=T("key_bad");msg.className="msg err";}
-  }catch(err){msg.textContent=T("key_net");msg.className="msg err";}
+/* ---------- MGL Pro (standard module) ---------- */
+function refreshPro(){const pro=window.MGLPro?MGLPro.isPro():false;$("proBtn").textContent=pro?T("proOn"):"Pro";$("proBtn").classList.toggle("on",pro);}
+function needPro(){MGLPro.open();toast(T("needPro"));}
+function setupPro(){
+  MGLPro.setFeatures(
+    ["Unlimited capsules (free: 3)","All 4 envelope themes","HD letter PNG 2048px (free: 1024px)","JSON backup & restore","Submit to the public wall + wall settings"],
+    ["膠囊無上限（免費：3 個）","全部 4 款信封","高清信紙 PNG 2048px（免費：1024px）","JSON 備份同還原","投稿去公開牆＋公開牆設定"]);
+  MGLPro.onChange(()=>{refreshPro();renderAll();});
+  MGLPro.init();
+  refreshPro();
 }
-async function revalidatePro(){
-  const s=storedPro();if(!s||!s.key)return;
-  try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:s.key,instance_name:getProInstance()})});
-    let data=null;try{data=await res.json();}catch(e){}
-    if(!lsValid(data)){clearPro();PRO=false;refreshPro();}
-  }catch(err){/* offline grace: keep Pro until a check succeeds */}
-}
-function refreshPro(){$("proBtn").textContent=PRO?T("proOn"):"Pro";$("proBtn").classList.toggle("on",PRO);const pm=$("proMsg");if(PRO)pm.textContent=T("proActive");}
-function needPro(){openProModal();toast(T("needPro"));}
-function openProModal(){$("proModal").classList.add("open");}
-function closeProModal(){$("proModal").classList.remove("open");}
+document.addEventListener("DOMContentLoaded",setupPro);
 
 /* ---------- toast / drawer ---------- */
 let toastTimer=null;
@@ -702,7 +657,7 @@ function revealWallLetter(w){
 }
 function showWallLetter(w){
   const body=$("dBody");
-  body.innerHTML=`<div class="letter-full"><div class="lhead">Capsule Mo ✦ ${escapeHtml(w.title)}</div>
+  body.innerHTML=`<div class="letter-full"><div class="lhead">Capsule ✦ ${escapeHtml(w.title)}</div>
     <div class="lto">${T("to")} ${escapeHtml(w.to)} · ${T("sealedOn")} ${fmtDate(w.sealedAt)}</div><div class="ltext"></div>
     <div class="lfoot">— ${escapeHtml(w.from||"")}</div></div>`;
   body.querySelector(".ltext").textContent=w.msg;
@@ -824,7 +779,7 @@ function buildThemePicks(){
     const d=document.createElement("button");d.type="button";d.className="theme-pick"+(selTheme===t.id?" sel":"");
     d.innerHTML=`<div class="dot" style="background:${t.color}"></div>${themeName(t.id)}${t.free?"":' <span class="pro-tag">PRO</span>'}`;
     d.addEventListener("click",()=>{
-      if(!t.free&&!PRO){needPro();return;}
+      if(!t.free&&!MGLPro.isPro()){needPro();return;}
       selTheme=t.id;buildThemePicks();
     });
     box.appendChild(d);
@@ -839,7 +794,7 @@ async function sealCapsule(){
   if(!dateVal){msg.textContent=T("needDate");msg.className="msg err";return;}
   const unlock=new Date(dateVal+"T09:00:00").getTime();
   if(unlock<=Date.now()){msg.textContent=T("datePast");msg.className="msg err";return;}
-  if(!PRO&&capsules.length>=FREE_LIMIT){needPro();return;}
+  if(!MGLPro.isPro()&&capsules.length>=FREE_LIMIT){needPro();return;}
   const cap={id:uid(),title,to,from:lang==="zh"?"你":"You",theme:selTheme,opened:false,unlock,sealedAt:Date.now(),enc:false,pt:text};
   if(pass){
     if(!hasCrypto){toast(T("noCrypto"));}
@@ -898,7 +853,7 @@ function revealLetter(c,text){
 function showLetter(c,text){
   c.opened=true;c.openedAt=Date.now();saveCapsules();
   const body=$("dBody");
-  body.innerHTML=`<div class="letter-full"><div class="lhead">Capsule Mo ✦ ${escapeHtml(c.title)}</div>
+  body.innerHTML=`<div class="letter-full"><div class="lhead">Capsule ✦ ${escapeHtml(c.title)}</div>
     <div class="lto">${T("to")} ${escapeHtml(c.to)} · ${T("sealedOn")} ${fmtDate(c.sealedAt)}</div><div class="ltext"></div>
     <div class="lfoot">— ${escapeHtml(c.from||"")}</div></div>`;
   body.querySelector(".ltext").textContent=text;
@@ -932,7 +887,7 @@ function wrapText(ctx,text,maxW){
   }return lines;
 }
 function exportLetterPNG(c){
-  const size=PRO?2048:1024,scale=size/1024;
+  const size=MGLPro.isPro()?2048:1024,scale=size/1024;
   const cv=document.createElement("canvas");cv.width=size;cv.height=Math.round(size*1.25);
   const ctx=cv.getContext("2d");
   const themeBg={classic:"#f3e9d7",midnight:"#1b2236",sakura:"#fdeef2",neon:"#0d1b1e"}[c.theme]||"#f3e9d7";
@@ -942,7 +897,7 @@ function exportLetterPNG(c){
   ctx.strokeRect(36*scale,36*scale,cv.width-72*scale,cv.height-72*scale);
   ctx.fillStyle=dark?"#e8e9eb":"#2b2620";ctx.textAlign="left";
   ctx.font=`${30*scale}px "Dela Gothic One",sans-serif`;
-  ctx.fillText("Capsule Mo ✦",64*scale,104*scale);
+  ctx.fillText("Capsule ✦",64*scale,104*scale);
   ctx.font=`${26*scale}px "Noto Serif TC",serif`;
   ctx.fillStyle=dark?"#c9a24b":"#8a5a3b";
   ctx.fillText(c.title.slice(0,34),64*scale,152*scale);
@@ -978,12 +933,13 @@ function burstConfetti(){
 
 /* ---------- backup / restore ---------- */
 function exportJSON(){
-  if(!PRO){needPro();return;}
+  if(!MGLPro.isPro()){needPro();return;}
   const blob=new Blob([JSON.stringify({app:"capsule-mo",v:1,capsules},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="capsule-mo-backup.json";a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 function importJSON(file){
+  if(!MGLPro.isPro()){needPro();return;}
   const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=="capsule-mo"||!Array.isArray(d.capsules))throw 0;
     capsules=d.capsules;saveCapsules();renderAll();toast(T("imported"));}catch(e){toast(T("importFail"));}};
@@ -1000,16 +956,11 @@ $("openDemoBtn").addEventListener("click",()=>{const demo=capsules.find(c=>c.dem
 $("sealBtn").addEventListener("click",sealCapsule);
 $("langBtn").addEventListener("click",()=>{lang=lang==="zh"?"en":"zh";try{localStorage.setItem(LS_LANG,lang);}catch(e){}applyLang();});
 $("themeBtn").addEventListener("click",cycleTheme);
-$("proBtn").addEventListener("click",openProModal);
-$("proClose").addEventListener("click",closeProModal);
+$("proBtn").addEventListener("click",()=>{if(MGLPro.isPro())toast(T("proActive"));else MGLPro.open();});
 $("detailClose").addEventListener("click",()=>$("detailModal").classList.remove("open"));
 $("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))$("detailModal").classList.remove("open");});
-$("proModal").addEventListener("click",e=>{if(e.target===$("proModal"))closeProModal();});
-$("validateKeyBtn").addEventListener("click",validateKey);
-$("buyMonthlyBtn").addEventListener("click",()=>window.open(CONFIG.buyMonthly,"_blank"));
-$("buyLifetimeBtn").addEventListener("click",()=>window.open(CONFIG.buyLifetime,"_blank"));
 $("exportJsonBtn").addEventListener("click",exportJSON);
-$("importJsonBtn").addEventListener("click",()=>$("importFile").click());
+$("importJsonBtn").addEventListener("click",()=>{if(!MGLPro.isPro()){needPro();return;}$("importFile").click();});
 $("importFile").addEventListener("change",e=>{if(e.target.files[0])importJSON(e.target.files[0]);e.target.value="";});
 
 /* ---------- submit to the wall (in-app form -> Google Form) ---------- */
@@ -1032,6 +983,7 @@ function buildWallThemePicks(){
   }
 }
 function openSubmitModal(){
+  if(!MGLPro.isPro()){needPro();return;}
   $("wForm").style.display="";$("wDone").style.display="none";
   $("wErr").textContent="";$("wErr").className="msg";
   const tmr=new Date();tmr.setDate(tmr.getDate()+1);
@@ -1046,6 +998,7 @@ function openSubmitModal(){
   $("submitModal").classList.add("open");
 }
 async function submitWall(){
+  if(!MGLPro.isPro()){needPro();return;}
   const title=$("wTitle").value.trim(),to=$("wTo").value.trim(),msg=$("wMsg").value.trim(),dateVal=$("wDate").value;
   const err=$("wErr");
   const fail=m=>{err.textContent=m;err.className="msg err";};
@@ -1076,17 +1029,19 @@ async function submitWall(){
 /* ---------- wall wiring ---------- */
 $("tabShelf").addEventListener("click",()=>{wallMode=false;carPos=0;renderAll();});
 $("tabWall").addEventListener("click",()=>{wallMode=true;carPos=0;if(!wallLoaded)loadWall();else renderAll();});
-$("wallSubmitBtn").addEventListener("click",()=>openSubmitModal());
+$("wallSubmitBtn").addEventListener("click",()=>{if(!MGLPro.isPro()){needPro();return;}openSubmitModal();});
 $("submitClose").addEventListener("click",()=>$("submitModal").classList.remove("open"));
 $("submitModal").addEventListener("click",e=>{if(e.target===$("submitModal"))$("submitModal").classList.remove("open");});
 $("wSubmitBtn").addEventListener("click",submitWall);
 $("wDoneBtn").addEventListener("click",()=>{$("submitModal").classList.remove("open");loadWall(true);});
 $("wallReloadBtn").addEventListener("click",()=>loadWall(true));
 $("wallSettingsBtn").addEventListener("click",()=>{
+  if(!MGLPro.isPro()){needPro();return;}
   const p=$("wallSettings");p.style.display=p.style.display==="none"?"":"none";
   if(p.style.display!=="none"){const cfg=wallConfig();$("wallSheetId").value=cfg.sheet;$("wallFormUrl").value=cfg.form;}
 });
 $("wallSaveBtn").addEventListener("click",()=>{
+  if(!MGLPro.isPro()){needPro();return;}
   try{localStorage.setItem(LS_WALL_SHEET,$("wallSheetId").value.trim());localStorage.setItem(LS_WALL_FORM,$("wallFormUrl").value.trim());}catch(e){}
   $("wallSettings").style.display="none";wallLoaded=false;loadWall(true);toast(T("wallSaved"));
 });
@@ -1096,9 +1051,126 @@ try{lang=localStorage.getItem(LS_LANG)||"en";}catch(e){}
 try{theme=localStorage.getItem(LS_THEME)||"silver";}catch(e){}
 applyTheme();
 loadCapsules();
-const s=storedPro();if(s&&s.key){PRO=true;refreshPro();revalidatePro();}
 applyLang();
 loadSharedCapsule();
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
 </script>
 </body>
 </html>

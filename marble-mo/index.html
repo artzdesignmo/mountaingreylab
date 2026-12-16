@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Marble — Pocket Chinese Checkers</title>
-<meta name="description" content="Marble Mo is a pocket Chinese checkers studio: the classic 121-hole star board, full hop-chain rules, three AI levels, hints, undo and local two-player. Single HTML file, local-first, zero dependencies.">
-<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<meta name="description" content="Marble is a pocket Chinese checkers studio: the classic 121-hole star board, full hop-chain rules, three AI levels, hints, undo and local two-player. Single HTML file, local-first, zero dependencies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -52,7 +51,6 @@ input,textarea,select{ font-family:inherit; }
   border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:999px;
   height:34px; padding:0 13px; font-size:13px; font-weight:700; white-space:nowrap; flex:0 0 auto;
 }
-.pillbtn.on{ background:var(--ink); color:var(--panel); border-color:var(--ink); }
 .coffee{ text-decoration:none; line-height:0; color:#8a867e; padding:6px; display:inline-flex; }
 .coffee svg{ width:20px; height:20px; display:block; }
 
@@ -108,8 +106,6 @@ input,textarea,select{ font-family:inherit; }
   height:33px; padding:0 13px; font-size:13px; font-weight:700; display:inline-flex; align-items:center; gap:6px;
 }
 .chip.on{ background:var(--ink); color:var(--panel); border-color:var(--ink); }
-.chip .protag{ font-size:9.5px; font-weight:900; letter-spacing:.08em; color:var(--accent); border:1px solid var(--accent); border-radius:4px; padding:1px 4px; line-height:1.2; }
-.chip.on .protag{ color:var(--panel); border-color:var(--panel); }
 .dsec p{ margin:0; font-size:13px; line-height:1.65; color:var(--muted); }
 .dsec .foot{ font-size:12px; line-height:1.6; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; }
 .analysis-list{ display:flex; flex-direction:column; gap:7px; margin-top:9px; }
@@ -120,20 +116,7 @@ input,textarea,select{ font-family:inherit; }
 .analysis-item:hover{ background:var(--panel2); }
 .analysis-item .gain{ font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--accent); font-weight:600; }
 
-/* ---------- modal / toast ---------- */
-.modal{ position:fixed; inset:0; background:rgba(10,10,12,.45); display:none; align-items:center; justify-content:center; z-index:60; padding:18px; }
-.modal.show{ display:flex; }
-.sheet{ background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:18px; padding:22px; width:min(440px,100%); max-height:88dvh; overflow-y:auto; }
-.sheet h2{ margin:0 0 10px; font-size:22px; }
-.sheet p{ margin:0 0 14px; font-size:13.5px; line-height:1.65; color:var(--muted); }
-.passrow{ display:flex; gap:8px; margin-bottom:8px; }
-.passrow input{ flex:1; min-width:0; height:38px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--ink); padding:0 12px; font-size:13.5px; }
-.msg{ min-height:20px; font-size:13px; margin-bottom:10px; }
-.msg.ok{ color:var(--good); } .msg.err{ color:var(--bad); }
-.plans{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
-.plan{ display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
-.plan b{ font-size:14px; } .plan span{ color:var(--muted); font-size:13px; flex:1; }
-.rowbtns{ display:flex; gap:8px; justify-content:flex-end; }
+/* ---------- toast ---------- */
 #toast{
   position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); background:var(--ink); color:var(--panel);
   padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; opacity:0; pointer-events:none;
@@ -165,7 +148,6 @@ input,textarea,select{ font-family:inherit; }
   <button class="iconbtn" id="menuBtn" aria-label="Menu">☰</button>
   <a class="mgl-home" href="https://openx-mo.vercel.app/" aria-label="Mountain Grey Lab home"><svg viewBox="0 0 532 339" fill="currentColor" aria-hidden="true"><path d="M238.85,6.9c2.05,.03,4.1,.07,6.15,.1c1.68,3.79,2.48,7.3,3.09,11.39c3.27,20.21,8.63,39.41,14.97,58.86c.4,1.21,.79,2.42,1.19,3.66c6.8,20.82,6.8,20.82,10.81,30.95c3.21,8.35,5.42,16.93,7.75,25.56c3.59,13.25,7.73,26.31,11.94,39.37c1.08,3.37,2.16,6.75,3.23,10.12c1.34,4.18,2.68,8.37,4.01,12.55c4.3,13.42,8.55,26.85,12.78,40.29c1.49,4.72,2.98,9.44,4.47,14.16c.68,2.14,1.36,4.29,2.03,6.43c1.43,4.56,2.87,9.12,4.38,13.66c.24,.74,.48,1.49,.73,2.26c.63,1.92,1.27,3.83,1.91,5.75c.71,3.01,.57,4.13-.29,6.99c-.58,.01-1.16,.02-1.76,.03c-6.09,.11-12.17,.22-18.25,.34c-2.27,.05-4.54,.09-6.8,.13c-3.27,.06-6.54,.12-9.81,.18c-.5,.01-.5,.01-3.04,.05c-.96,.02-1.92,.04-2.91,.06c-.83,.02-1.67,.04-2.53,.05c-2.36,.13-4.65,.37-7,.67c-5.59,.64-11.14,.62-16.75,.6c-1.16,0-2.31,0-3.5,0c-3.78,0-7.56,0-11.34-.01c-2.63,0-5.27-.01-7.9-.01c-6.2,0-12.41-.01-18.61-.02c-7.07-.01-14.14-.01-21.21-.02c-14.53-.01-29.06-.03-43.59-.05c-.15,1.09-.3,2.17-.45,3.29c-.54,3.61-1.35,6.95-2.36,10.45c-.36,1.23-.71,2.46-1.07,3.73c-.19,.63-.37,1.26-.56,1.91c-.56,1.94-1.12,3.89-1.68,5.83c-2.73,9.5-2.73,9.5-3.88,11.79c62.33,0,124.67,0,187,0c.66-1.65,1.32-3.3,2-5c.96-1.84,1.94-3.67,2.95-5.48c.59-1.07,1.19-2.14,1.8-3.24c.64-1.14,1.28-2.29,1.94-3.47c.67-1.21,1.35-2.42,2.02-3.63c3.31-5.94,6.66-11.84,10.13-17.69c6.78-11.45,12.89-22.92,18.35-35.05c4.84-10.77,10.28-20.34,17.49-29.7c13.68-18.06,24.09-38.9,32.41-59.88c.46-1.13,.92-2.26,1.39-3.42c.39-1,.78-2.01,1.19-3.04c1.48-2.68,2.49-3.38,5.33-4.4c19.44,24.34,34.5,51.52,49,79c.39,.74,.78,1.47,1.18,2.23c3.27,6.24,6.33,12.5,9,19.02c4.8,11.64,10.28,22.16,17.13,32.74c6.11,9.48,11.37,19.33,16.39,29.43c.9,1.79,1.84,3.57,2.81,5.32c.24,.44,.24,.44,1.45,2.67c.44,.79,.88,1.58,1.33,2.39C526,329,526,329,524,333c-128.67,0-257.33,0-386,0c-1.04-5.2-.41-8.19,1.05-13.07c.23-.77,.45-1.53,.67-2.32c.71-2.44,1.43-4.87,2.16-7.3c.47-1.64,.95-3.29,1.43-4.94c3.48-11.95,3.48-11.95,4.69-14.37c-.59,.01-1.19,.01-1.8,.02c-14.55,.17-29.11,.33-43.66,.47c-7.04,.08-14.08,.15-21.11,.23c-6.81,.09-13.62,.15-20.43,.22c-2.58,.02-5.16,.05-7.74,.09C13.08,292.54,13.08,292.54,6,289c1.79-5.66,3.82-11.19,6-16.72c.27-.7,.55-1.41,.83-2.14c1.16-2.94,2.31-5.89,3.48-8.83c3.15-7.9,5.86-15.55,7.54-23.9c1.42-6.88,3.97-12.18,7.59-18.16c5.01-8.41,8.14-17.52,11.5-26.69c1.03-2.78,2.07-5.56,3.12-8.35c.68-1.83,1.36-3.66,2.05-5.49c2.85-7.66,5.83-15.26,8.89-22.84c.41-1.03,.83-2.06,1.26-3.12c.91-2.26,1.82-4.51,2.74-6.76c2.31,.18,2.31,.18,5,1c1.65,2.21,1.65,2.21,3.09,5.16c.53,1.09,1.07,2.18,1.62,3.31c.55,1.18,1.1,2.37,1.67,3.59c.28,.61,.57,1.22,.87,1.84c4.32,9.15,7.62,18.35,10.21,28.14c3.57,13.3,8.92,26.07,14.64,38.58c2.06,4.58,3.58,9.28,5.09,14.07c2.54,7.83,5.37,15.5,8.5,23.12c.37,.9,.73,1.8,1.11,2.73c1.7,4.07,3.46,8.05,5.47,11.97C120,283,120,283,120,285c10,0,20,0,30,0c.33-2.31,.66-4.62,1-7c.78-2.48,1.59-4.92,2.45-7.37c1.86-5.65,3.05-11.05,3.6-16.98c.07-.7,.14-1.4,.2-2.13c.14-1.44,.27-2.89,.41-4.34c1.8-18.42,7.75-32.67,16.54-48.76c5.39-10.24,9.19-20.97,12.49-32.04c.21-.69,.41-1.38,.63-2.09c3.76-12.52,6.99-25.16,10.12-37.85c7.54-30.58,15.05-60.7,27.09-89.86c1.5-3.66,2.96-7.33,4.42-11.01c3.58-9.07,3.58-9.07,5.19-13.09c.33-.85,.67-1.69,1.02-2.56c1.27-2.89,1.27-2.89,3.69-3.02Z"/></svg></a><div class="brand"><b>Marble</b><span id="brandSub">Pocket Chinese Checkers</span></div>
   <div class="spacer"></div>
-  <button class="pillbtn" id="proBtn">Pro</button>
   <button class="pillbtn" id="langBtn">繁</button>
   <button class="iconbtn" id="themeBtn" aria-label="Theme">◑</button>
   <a class="coffee" href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener" aria-label="Buy Me a Coffee" title="Buy Me a Coffee">
@@ -208,52 +190,31 @@ input,textarea,select{ font-family:inherit; }
     </div>
     <div class="dsec">
       <h3 data-i18n="analysisTitle">Position analysis</h3>
-      <button class="btn small" id="analysisBtn"><span data-i18n="analysisBtn">Best moves</span> <span class="protag" style="font-size:9.5px;font-weight:900;letter-spacing:.08em;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:1px 4px;">PRO</span></button>
+      <button class="btn small" id="analysisBtn"><span data-i18n="analysisBtn">Best moves</span></button>
       <div class="analysis-list" id="analysisList"></div>
     </div>
     <div class="dsec">
       <h3 data-i18n="exportTitle">Export</h3>
-      <button class="btn small" id="pngBtn"><span data-i18n="pngBtn">Board PNG 2048px</span> <span class="protag" style="font-size:9.5px;font-weight:900;letter-spacing:.08em;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:1px 4px;">PRO</span></button>
+      <button class="btn small" id="pngBtn"><span data-i18n="pngBtn">Board PNG 2048px</span></button>
     </div>
     <div class="dsec">
       <h3 data-i18n="howTitle">How to play</h3>
       <p id="howText">Race all ten of your marbles into the triangle opposite your home. On your turn, either step one hole, or hop over an adjacent marble into the empty hole beyond — and keep hopping, changing direction as you like, in one chain. First to fill the far triangle wins.</p>
     </div>
     <div class="dsec">
-      <div class="foot" id="drawerFoot">Marble Mo is a pocket Chinese checkers studio. Its AI is a small hand-written heuristic search — honest sparring, not a tournament oracle. Your games never leave this browser.</div>
+      <div class="foot" id="drawerFoot">Marble is a pocket Chinese checkers studio. Its AI is a small hand-written heuristic search — honest sparring, not a tournament oracle. Your games never leave this browser.</div>
     </div>
   </div>
 </aside>
 
-<div class="modal" id="proModal"><div class="sheet">
-  <h2 class="dela">MGL Pro</h2>
-  <p id="proBlurb">Pro unlocks the Hard AI level, extra board and marble themes, position analysis with the best three moves, and a 2048px board PNG export.</p>
-  <div class="passrow"><input type="text" id="proKeyIn" placeholder="Paste your license key" autocomplete="off"><button class="btn small" id="validateKeyBtn">Validate</button></div>
-  <div class="msg" id="proMsg"></div>
-  <div class="plans">
-    <div class="plan"><b>Monthly</b><span>US$9.99 / mo</span><button class="btn small" data-plan="monthly">Buy</button></div>
-    <div class="plan"><b>Yearly</b><span>US$88 / yr</span><button class="btn small" data-plan="yearly">Buy</button></div>
-    <div class="plan"><b>Lifetime</b><span>US$166 once</span><button class="btn small" data-plan="lifetime">Buy</button></div>
-  </div>
-  <div class="rowbtns"><button class="btn ghost" id="proClose">Close</button></div>
-</div></div>
 
 <div id="toast"></div>
 <script>
-/* ================= config ================= */
 const $ = id => document.getElementById(id);
-const CONFIG = {
-  validateUrl: "https://openx-mo.vercel.app/api/pro/validate",
-  paddleToken: "PADDLE_CLIENT_TOKEN_HERE", /* live_… — Paddle Dashboard → Developer Tools → Authentication → Client-side token */
-  prices: { monthly: "pri_01m7kvp83vcm8er25hqqzey728", yearly: "pri_01m7kvmzv61za2am9qq5qnfp1e", lifetime: "pri_01m7kvkyw12hxegjqpkbawgcbf" }
-};
-if (window.Paddle && CONFIG.paddleToken.indexOf("TOKEN_HERE") === -1) {
-  try { Paddle.Environment.set("production"); Paddle.Initialize({ token: CONFIG.paddleToken }); } catch (e) {}
-}
 
 /*ENGINE-START*/
 /* =====================================================================
-   Chinese checkers engine — written from scratch for Marble Mo.
+   Chinese checkers engine — written from scratch for Marble.
    Axial coordinates (q, r) with s = -q-r. The 121-hole star board is
    the set of cells where max(|q|,|r|,|s|) <= 8 and at least two of
    |q|,|r|,|s| are <= 4 (central hexagon + six 10-hole triangles).
@@ -423,7 +384,7 @@ const I18N = {
     exportTitle: "Export", pngBtn: "Board PNG 2048px",
     howTitle: "How to play",
     howText: "Race all ten of your marbles into the triangle opposite your home. On your turn, either step one hole, or hop over an adjacent marble into the empty hole beyond — and keep hopping, changing direction as you like, in one chain. First to fill the far triangle wins.",
-    drawerFoot: "Marble Mo is a pocket Chinese checkers studio. Its AI is a small hand-written heuristic search — honest sparring, not a tournament oracle. Your games never leave this browser.",
+    drawerFoot: "Marble is a pocket Chinese checkers studio. Its AI is a small hand-written heuristic search — honest sparring, not a tournament oracle. Your games never leave this browser.",
     easy: "Easy", medium: "Medium", hard: "Hard", two: "Two players",
     classic: "Classic", silver: "Silver", walnut: "Walnut", midnight: "Midnight", coral: "Coral",
     jade: "Jade & Amber", violet: "Violet & Teal",
@@ -436,12 +397,6 @@ const I18N = {
     vsAi: "vs AI", localTwo: "Local two-player",
     hintLine: "Tap one of your marbles — dots show where it can step, rings where a hop chain can land.",
     hintShown: "Hint shown in blue — the suggested move for this turn.",
-    proBlurb: "Pro unlocks the Hard AI level, extra board and marble themes, position analysis with the best three moves, and a 2048px board PNG export.",
-    proActive: "Pro is active on this browser.",
-    key_ok: "Key accepted — Pro unlocked.", key_bad: "That key was not accepted.",
-    key_net: "Could not reach the validation server. Try again when online.",
-    key_saved: "Validating…",
-    checkoutSoon: "Checkout is opening soon — license keys can be validated above.",
     stepMove: "Step", hopMove: "Hop chain ×",
     analysisEmpty: "No moves to analyse right now.",
     newGameToast: "New game — you move first.",
@@ -456,7 +411,7 @@ const I18N = {
     exportTitle: "匯出", pngBtn: "棋盤 PNG 2048px",
     howTitle: "玩法",
     howText: "將你十粒彈珠全部送入對面嘅三角區。每一回合可以行一步去相鄰空洞，或者跳過相鄰彈珠落入後面嘅空洞——連跳可以中途轉方向，一口氣跳到底。先填滿對面三角區者勝。",
-    drawerFoot: "Marble Mo 係口袋彈珠跳棋工作室。AI 係手寫嘅小型啟發式搜尋——誠實陪練，唔係比賽神諭。你嘅對局唔會離開呢個瀏覽器。",
+    drawerFoot: "Marble 係口袋彈珠跳棋工作室。AI 係手寫嘅小型啟發式搜尋——誠實陪練，唔係比賽神諭。你嘅對局唔會離開呢個瀏覽器。",
     easy: "簡單", medium: "中等", hard: "困難", two: "雙人對戰",
     classic: "經典", silver: "銀灰", walnut: "胡桃木", midnight: "午夜", coral: "珊瑚",
     jade: "翡翠與琥珀", violet: "紫羅蘭與湖水綠",
@@ -469,12 +424,6 @@ const I18N = {
     vsAi: "對 AI", localTwo: "本地雙人",
     hintLine: "撳你一粒彈珠——圓點係可以行嘅步，圓圈係連跳可以落嘅位。",
     hintShown: "藍色就係提示——呢回合嘅建議步。",
-    proBlurb: "Pro 解鎖困難 AI 等級、額外棋盤與彈珠主題、局面分析（最佳三步）同 2048px 棋盤 PNG 匯出。",
-    proActive: "Pro 已喺呢個瀏覽器啟用。",
-    key_ok: "Key 接受咗——Pro 已解鎖。", key_bad: "呢條 key 唔被接受。",
-    key_net: "連唔到驗證伺服器，上網後再試。",
-    key_saved: "驗證緊…",
-    checkoutSoon: "結帳即將開通——可以喺上面驗證 license key。",
     stepMove: "行一步", hopMove: "連跳 ×",
     analysisEmpty: "而家冇步可以分析。",
     newGameToast: "新局開始——你行先。",
@@ -487,16 +436,13 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const PRO_BTHEMES = ["walnut", "midnight", "coral"];
-const PRO_MTHEMES = ["jade", "violet"];
 const state = {
   lang: store.get("marblemo_lang", "en") === "zh" ? "zh" : "en",
   theme: ["white", "silver", "black"].includes(store.get("marblemo_theme", "silver")) ? store.get("marblemo_theme", "silver") : "silver",
   mode: ["easy", "medium", "hard", "two"].includes(store.get("marblemo_mode", "medium")) ? store.get("marblemo_mode", "medium") : "medium",
-  btheme: ["classic", "silver"].concat(PRO_BTHEMES).includes(store.get("marblemo_btheme", "classic")) ? store.get("marblemo_btheme", "classic") : "classic",
-  mtheme: ["classic"].concat(PRO_MTHEMES).includes(store.get("marblemo_mtheme", "classic")) ? store.get("marblemo_mtheme", "classic") : "classic",
-  sound: store.get("marblemo_sound", true) !== false,
-  PRO: false
+  btheme: ["classic", "silver", "walnut", "midnight", "coral"].includes(store.get("marblemo_btheme", "classic")) ? store.get("marblemo_btheme", "classic") : "classic",
+  mtheme: ["classic", "jade", "violet"].includes(store.get("marblemo_mtheme", "classic")) ? store.get("marblemo_mtheme", "classic") : "classic",
+  sound: store.get("marblemo_sound", true) !== false
 };
 const T = k => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
 
@@ -788,54 +734,6 @@ $("boardWrap").addEventListener("click", e => {
   }
 });
 
-/* ================= Pro ================= */
-function storedPro() { const s = store.get("marblemo_pro", null); return s && s.key ? s : null; }
-function savePro(k) { store.set("marblemo_pro", { key: k, at: Date.now() }); }
-function clearPro() { try { localStorage.removeItem("marblemo_pro"); } catch (e) {} }
-function refreshPro() {
-  $("proBtn").textContent = state.PRO ? "Pro ✓" : "Pro";
-  $("proBtn").classList.toggle("on", state.PRO);
-  if (state.PRO) $("proMsg").textContent = T("proActive");
-  if (!state.PRO) {
-    if (state.mode === "hard") { state.mode = "medium"; store.set("marblemo_mode", state.mode); }
-    if (PRO_BTHEMES.includes(state.btheme)) { state.btheme = "classic"; store.set("marblemo_btheme", state.btheme); }
-    if (PRO_MTHEMES.includes(state.mtheme)) { state.mtheme = "classic"; store.set("marblemo_mtheme", state.mtheme); }
-  }
-  syncChips(); render();
-}
-async function validateKey() {
-  const inp = $("proKeyIn"), msg = $("proMsg"), key = inp.value.trim();
-  if (!key) { msg.textContent = T("key_bad"); msg.className = "msg err"; return; }
-  msg.textContent = T("key_saved"); msg.className = "msg";
-  try {
-    const res = await fetch(CONFIG.validateUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) });
-    let data = null; try { data = await res.json(); } catch (e) {}
-    if (data && data.valid === true) {
-      savePro(key); state.PRO = true; refreshPro();
-      msg.textContent = T("key_ok"); msg.className = "msg ok";
-      setTimeout(() => $("proModal").classList.remove("show"), 900);
-    } else { msg.textContent = T("key_bad"); msg.className = "msg err"; }
-  } catch (err) { msg.textContent = T("key_net"); msg.className = "msg err"; }
-}
-async function revalidatePro() {
-  const s = storedPro(); if (!s || !s.key) { refreshPro(); return; }
-  try {
-    const res = await fetch(CONFIG.validateUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: s.key }) });
-    let data = null; try { data = await res.json(); } catch (e) {}
-    if (!(data && data.valid === true)) { clearPro(); state.PRO = false; }
-    else state.PRO = true;
-  } catch (err) { state.PRO = true; /* offline grace: keep Pro until a check succeeds */ }
-  refreshPro();
-}
-function needPro() { $("proMsg").textContent = ""; $("proMsg").className = "msg"; $("proModal").classList.add("show"); }
-function openCheckout(plan) {
-  const priceId = CONFIG.prices[plan]; if (!priceId) return;
-  if (!window.Paddle || CONFIG.paddleToken.indexOf("TOKEN_HERE") !== -1) {
-    const m = $("proMsg"); if (m) { m.textContent = T("checkoutSoon"); m.className = "msg err"; } return;
-  }
-  Paddle.Checkout.open({ items: [{ priceId, quantity: 1 }] });
-}
-
 /* ================= drawer chips ================= */
 function chipRow(el, items, current, onPick) {
   el.innerHTML = "";
@@ -843,28 +741,26 @@ function chipRow(el, items, current, onPick) {
     const b = document.createElement("button");
     b.className = "chip" + (it.id === current ? " on" : "");
     b.dataset.id = it.id;
-    b.innerHTML = T(it.id) + (it.pro && !state.PRO ? ' <span class="protag">PRO</span>' : "");
+    b.textContent = T(it.id);
     b.onclick = () => onPick(it);
     el.appendChild(b);
   }
 }
 function syncChips() {
   chipRow($("modeChips"),
-    [{ id: "easy" }, { id: "medium" }, { id: "hard", pro: true }, { id: "two" }],
+    [{ id: "easy" }, { id: "medium" }, { id: "hard" }, { id: "two" }],
     state.mode,
-    it => { if (it.pro && !state.PRO) return needPro(); setMode(it.id); });
+    it => setMode(it.id));
   chipRow($("boardThemeChips"),
-    [{ id: "classic" }, { id: "silver" }, { id: "walnut", pro: true }, { id: "midnight", pro: true }, { id: "coral", pro: true }],
+    [{ id: "classic" }, { id: "silver" }, { id: "walnut" }, { id: "midnight" }, { id: "coral" }],
     state.btheme,
     it => {
-      if (it.pro && !state.PRO) return needPro();
       state.btheme = it.id; store.set("marblemo_btheme", it.id); syncChips(); render();
     });
   chipRow($("marbleThemeChips"),
-    [{ id: "classic" }, { id: "jade", pro: true }, { id: "violet", pro: true }],
+    [{ id: "classic" }, { id: "jade" }, { id: "violet" }],
     state.mtheme,
     it => {
-      if (it.pro && !state.PRO) return needPro();
       state.mtheme = it.id; store.set("marblemo_mtheme", it.id); syncChips(); render();
     });
 }
@@ -874,9 +770,8 @@ function setMode(mode, silent) {
   if (!silent) toast(T("modeToast"));
 }
 
-/* ================= analysis & PNG (Pro) ================= */
+/* ================= analysis & PNG ================= */
 function runAnalysis() {
-  if (!state.PRO) return needPro();
   const list = $("analysisList");
   if (game.over || game.thinking || game.anim) { list.innerHTML = `<p>${T("analysisEmpty")}</p>`; return; }
   const side = state.mode === "two" ? game.turn : "A";
@@ -900,7 +795,6 @@ function runAnalysis() {
   });
 }
 function exportPNG() {
-  if (!state.PRO) return needPro();
   const svg = boardSVG(true);
   const W = 2048, H = Math.round(2048 * 16.3 / 14.3);
   const sized = svg.replace("<svg ", `<svg width="${W}" height="${H}" `);
@@ -932,7 +826,6 @@ function applyLang() {
   $("drawerTitle").textContent = T("drawerTitle");
   $("howText").textContent = T("howText");
   $("drawerFoot").textContent = T("drawerFoot");
-  $("proBlurb").textContent = T("proBlurb");
   $("hintLine").textContent = T("hintLine");
   $("langBtn").textContent = state.lang === "zh" ? "EN" : "繁";
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
@@ -968,53 +861,15 @@ $("soundBtn").onclick = () => {
 $("undoBtn").onclick = undoMove;
 $("hintBtn").onclick = showHint;
 $("newBtn").onclick = () => { newGame(); toast(T("newGameToast")); };
-$("proBtn").onclick = needPro;
-$("proClose").onclick = () => $("proModal").classList.remove("show");
-$("proModal").addEventListener("click", e => { if (e.target === $("proModal")) $("proModal").classList.remove("show"); });
-$("validateKeyBtn").onclick = validateKey;
-document.querySelectorAll("[data-plan]").forEach(b => { b.onclick = () => openCheckout(b.dataset.plan); });
 $("analysisBtn").onclick = runAnalysis;
 $("pngBtn").onclick = exportPNG;
 
-/* ================= init & test hooks ================= */
+/* ================= init ================= */
 applyTheme();
 syncSound();
 applyLang();
 newGame();
-revalidatePro();
 
-window.__marble = {
-  version: "1.0",
-  CELLS, state, game,
-  legalMoves: () => legalMoves(game.occ, game.turn),
-  legalFor: side => legalMoves(game.occ, side),
-  occ: () => Object.fromEntries(game.occ),
-  turn: () => game.turn,
-  over: () => game.over,
-  newGame,
-  setMode: m => setMode(m, true),
-  applyMove: (from, to) => {
-    const m = legalMoves(game.occ, game.turn).find(x => x.from === from && x.to === to);
-    if (!m) return false;
-    return doMove(m);
-  },
-  setPosition: (aCells, bCells, turn) => {
-    clearTimeout(aiTimer);
-    game.occ = new Map();
-    for (const k of aCells) game.occ.set(k, "A");
-    for (const k of bCells) game.occ.set(k, "B");
-    game.turn = turn || "A"; game.history = []; game.plies = 0;
-    game.over = null; game.selected = null; game.selectedMoves = [];
-    game.lastMove = null; game.hintMove = null; game.thinking = false; game.anim = null;
-    render();
-  },
-  setAnim: v => { animEnabled = !!v; },
-  isPro: () => state.PRO,
-  countHome: s => countHome(game.occ, s),
-  chooseMove: (side, level) => chooseMove(game.occ, side, level),
-  undo: undoMove,
-  hint: showHint
-};
 </script>
 </body>
 </html>

@@ -126,22 +126,13 @@ body.ed-hidden #expandRail{display:flex}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .keyrow{display:flex;gap:8px}
 .keyrow input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel2);font-size:14px}
-.msg{font-size:12px;margin-top:8px;min-height:16px;color:var(--muted)}
-.msg.ok{color:#2e7d32}.msg.err{color:#c62828}
 .cheat{font-size:13px;line-height:1.8}
 .cheat code{background:var(--chip);border-radius:5px;padding:1px 6px;font-size:12px}
 .foot{font-size:12px;color:var(--muted);line-height:1.6}
 .foot a{text-decoration:underline}
 .lock{color:var(--muted);font-size:11px}
 
-/* ============ modal + toast ============ */
-.modal{position:fixed;inset:0;background:rgba(10,12,16,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
-.modal.open{display:flex}
-.mbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:var(--shadow)}
-.mbox h2{font-size:19px;margin:0 0 8px}
-.mbox p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 12px}
-.mbox .x{float:right;font-size:20px;color:var(--accent);line-height:1}
-.prolist{font-size:13px;line-height:1.7;margin:0 0 14px;padding-left:18px}
+/* ============ toast ============ */
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s ease;z-index:80;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -161,7 +152,7 @@ body.ed-hidden #expandRail{display:flex}
 
 @media print{
   body{background:#fff;overflow:visible}
-  .topbar,.drawer,.mobiletabs,.editorcol,.previewbar,.pvtoolbar,.toast,.modal,.editorfoot,#expandRail{display:none !important}
+  .topbar,.drawer,.mobiletabs,.editorcol,.previewbar,.pvtoolbar,.toast,#mglProOverlay,.editorfoot,#expandRail{display:none !important}
   .pb [data-bi]{outline:none !important}
   .stage{display:block;height:auto}
   .previewcol{display:block;overflow:visible}
@@ -284,7 +275,7 @@ body.ed-hidden #expandRail{display:flex}
       <h3 data-i18n="secExport">Export</h3>
       <button class="btn block" id="expPng" data-i18n="expPng">Export PNG (all pages)</button>
       <button class="btn block ghost" id="expJpg">Export JPG (all pages) · Pro</button>
-      <button class="btn block ghost" id="expPrint" data-i18n="expPrint">Print / Save as PDF</button>
+      <button class="btn block ghost" id="expPrint" data-i18n="expPrint">Print / Save as PDF · Pro</button>
       <div class="field"><label data-i18n="expPrefix">File name prefix · Pro</label><input id="expPrefix" type="text" placeholder="letter-mo" disabled></div>
     </div>
     <div class="sec">
@@ -299,30 +290,17 @@ body.ed-hidden #expandRail{display:flex}
     </div>
     <div class="sec">
       <h3 data-i18n="secPro">MGL Pro</h3>
-      <p data-i18n="proNote">Pro unlocks all 4 templates, unlimited letterhead profiles, custom fonts, JPG export and batch file naming.</p>
-      <div class="keyrow"><input id="proKeyIn" type="text" data-i18n-ph="keyPh" placeholder="OX1-XXXX-XXXX"><button class="btn" id="proKeyBtn" data-i18n="unlock">Unlock</button></div>
-      <div class="msg" id="proMsg"></div>
+      <p data-i18n="proNote">Pro unlocks all 4 templates, unlimited letterhead profiles, custom fonts, JPG export, Print / Save as PDF and batch file naming.</p>
       <div class="actions"><button class="btn ghost" id="buyBtn" data-i18n="getPro">Get MGL Pro</button></div>
     </div>
     <div class="sec">
       <h3 data-i18n="secHow">How the markup works</h3>
       <div class="cheat" data-i18n="howText">Write in the mini-markup on the left; the A4 pages on the right update live. <code>#</code> <code>##</code> <code>###</code> headings, <code>*bold*</code>, <code>_italic_</code>, lists <code>-</code> and <code>1.</code>, tables <code>| a | b |</code>, quotes <code>&gt;</code>, <code>---</code> for a rule, <code>[pagebreak]</code> for a new page.</div>
     </div>
-    <p class="foot"><span data-i18n="footCopy">© 2026 Mountain Grey Lab Mo — a pocket document studio. Mini-markup inspired by Typst (Apache-2.0).</span><br><a href="https://openx-mo.vercel.app/" target="_blank" rel="noopener">Mountain Grey Lab</a> · <a href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener">Buy Me a Coffee</a> · <a href="https://github.com/typst/typst" target="_blank" rel="noopener">Typst</a></p>
+    <p class="foot"><span data-i18n="footCopy">© 2026 Mountain Grey Lab — a pocket document studio. Mini-markup inspired by Typst (Apache-2.0).</span><br><a href="https://openx-mo.vercel.app/" target="_blank" rel="noopener">Mountain Grey Lab</a> · <a href="https://github.com/typst/typst" target="_blank" rel="noopener">Typst</a></p>
   </div>
 </aside>
 
-<div class="modal" id="proModal">
-  <div class="mbox">
-    <button class="x" data-close="proModal">✕</button>
-    <h2 data-i18n="proTitle">This one is Pro</h2>
-    <p data-i18n="proBody">MGL Pro unlocks the full letter desk — all templates, unlimited letterhead profiles, custom fonts, JPG export and batch naming. One key unlocks every Mountain Grey Lab tool.</p>
-    <ul class="prolist"><li data-i18n="proLi1">Monthly US$9.99 · Yearly US$88 · Lifetime US$166</li><li data-i18n="proLi2">Keys are validated per device; offline checks are honoured for a while.</li></ul>
-    <div class="keyrow"><input id="proKeyIn2" type="text" data-i18n-ph="keyPh" placeholder="OX1-XXXX-XXXX"><button class="btn" id="proKeyBtn2" data-i18n="unlock">Unlock</button></div>
-    <div class="msg" id="proMsg2"></div>
-    <div class="actions"><button class="btn" id="buyBtn2" data-i18n="getPro">Get MGL Pro</button></div>
-  </div>
-</div>
 
 <div class="toast" id="toast"></div>
 <div id="measurer" class="pb" aria-hidden="true"></div>
@@ -342,21 +320,18 @@ lhProfile:"Saved profiles",lhProfileName:"Profile name",lhSaveProfile:"Save",lhD
 tplBusiness:"Business letter",tplBusinessSub:"Formal letter · free",tplBlank:"Blank",tplBlankSub:"Start from nothing · free",
 tplNotice:"Notice",tplNoticeSub:"Announcement · Pro",tplReport:"Report",tplReportSub:"Structured report · Pro",
 tplLoaded:"Template loaded",
-expPng:"Export PNG (all pages)",expPrint:"Print / Save as PDF",expPrefix:"File name prefix · Pro",
+expPng:"Export PNG (all pages)",expPrint:"Print / Save as PDF · Pro",expPrefix:"File name prefix · Pro",
 fontDefault:"Default (sans)",fontSerif:"Serif",fontMono:"Mono",fontKai:"Kai (Chinese)",
 fontNote:"Serif, Mono and Kai are Pro. The preview font also carries into PNG / JPG export.",
-proNote:"Pro unlocks all 4 templates, unlimited letterhead profiles, custom fonts, JPG export and batch file naming.",
-unlock:"Unlock",getPro:"Get MGL Pro",keyPh:"OX1-XXXX-XXXX",
-proTitle:"This one is Pro",proBody:"MGL Pro unlocks the full letter desk — all templates, unlimited letterhead profiles, custom fonts, JPG export and batch naming. One key unlocks every Mountain Grey Lab tool.",
-proLi1:"Monthly US$9.99 · Yearly US$88 · Lifetime US$166",proLi2:"Keys are validated per device; offline checks are honoured for a while.",
-key_ok:"Pro unlocked — welcome aboard.",key_bad:"That key did not check out. Try again.",key_net:"Could not reach the license server. Check your connection and try again.",key_saved:"Checking…",
+proNote:"Pro unlocks all 4 templates, unlimited letterhead profiles, custom fonts, JPG export, Print / Save as PDF and batch file naming.",
+getPro:"Get MGL Pro",
 needPro:"Pro feature — unlock MGL Pro to use it.",proOn:"Pro ✓",proActive:"Pro is active on this device.",
 copied:"Copied",imgLoaded:"Letterhead image loaded",imgFail:"That file could not be read as an image.",
 lhRemoved:"Letterhead removed",profileSaved:"Profile saved",profileDeleted:"Profile deleted",profileCap:"Free keeps 1 letterhead profile — Pro keeps them all.",
 expDone:"Exported",expFail:"Export failed — try again.",
 advLabel:"Advanced · Markup",collapseEditor:"Hide editor",expandEditor:"Show editor",pvHint:"Click into a page to edit directly — no markup needed.",pvClickFirst:"Click into the preview first.",pvClear:"Clear",
 howText:"Write in the mini-markup on the left; the A4 pages on the right update live. <code>#</code> <code>##</code> <code>###</code> headings, <code>*bold*</code>, <code>_italic_</code>, lists <code>-</code> and <code>1.</code>, tables <code>| a | b |</code>, quotes <code>&gt;</code>, <code>---</code> for a rule, <code>[pagebreak]</code> for a new page. You can also click straight into the A4 preview on the right and type — no markup needed. The preview toolbar above the pages formats whatever your cursor is on.",
-footCopy:"© 2026 Mountain Grey Lab Mo — a pocket document studio. Mini-markup inspired by Typst (Apache-2.0)."},
+footCopy:"© 2026 Mountain Grey Lab — a pocket document studio. Mini-markup inspired by Typst (Apache-2.0)."},
 zh:{tagline:"口袋文書工作室",edit:"編輯",preview:"預覽",zoom:"縮放",zoomFit:"適應",
 drawerTitle:"文書工作台",secLetterhead:"信頭信尾",secTemplates:"範本",secExport:"匯出",secFont:"文件字體",secPro:"MGL Pro",secHow:"標記寫法",
 lhNote:"上載自己嘅信頭／信尾圖片，或者直接打公司資料。只係存喺呢部裝置。",
@@ -368,21 +343,18 @@ lhProfile:"已存檔案",lhProfileName:"檔案名稱",lhSaveProfile:"儲存",lhD
 tplBusiness:"商業信函",tplBusinessSub:"正式信件 · 免費",tplBlank:"空白",tplBlankSub:"由零開始 · 免費",
 tplNotice:"通告",tplNoticeSub:"公告 · Pro",tplReport:"報告",tplReportSub:"結構報告 · Pro",
 tplLoaded:"範本已載入",
-expPng:"匯出 PNG（全部頁數）",expPrint:"列印／存做 PDF",expPrefix:"檔名前綴 · Pro",
+expPng:"匯出 PNG（全部頁數）",expPrint:"列印／存做 PDF · Pro",expPrefix:"檔名前綴 · Pro",
 fontDefault:"預設（無襯線）",fontSerif:"襯線體",fontMono:"等寬體",fontKai:"楷體（中文）",
 fontNote:"襯線體、等寬體同楷體係 Pro。預覽字體會一併帶入 PNG／JPG 匯出。",
-proNote:"Pro 解鎖全部 4 個範本、無上限信頭檔案、自訂字體、JPG 匯出同批量檔名。",
-unlock:"解鎖",getPro:"拎 MGL Pro",keyPh:"OX1-XXXX-XXXX",
-proTitle:"呢個係 Pro 功能",proBody:"MGL Pro 解鎖完整文書台——全部範本、無上限信頭檔案、自訂字體、JPG 匯出同批量檔名。一條 key 解鎖全部 Mountain Grey Lab 工具。",
-proLi1:"月費 US$9.99 · 年費 US$88 · 終身 US$166",proLi2:"每部裝置驗證一次 key；離線嗰陣會寬限一段時間。",
-key_ok:"Pro 已解鎖——歡迎。",key_bad:"呢條 key 驗唔到，再試一次。",key_net:"連唔到授權伺服器，檢查網絡再試。",key_saved:"檢查緊…",
+proNote:"Pro 解鎖全部 4 個範本、無上限信頭檔案、自訂字體、JPG 匯出、列印／存做 PDF 同批量檔名。",
+getPro:"拎 MGL Pro",
 needPro:"Pro 功能——解鎖 MGL Pro 先用到。",proOn:"Pro ✓",proActive:"呢部裝置已開通 Pro。",
 copied:"已複製",imgLoaded:"信頭圖片已載入",imgFail:"讀唔到呢個圖片檔。",
 lhRemoved:"信頭信尾已清除",profileSaved:"檔案已儲存",profileDeleted:"檔案已刪除",profileCap:"免費版只 keep 1 個信頭檔案——Pro 無上限。",
 expDone:"已匯出",expFail:"匯出失敗——再試一次。",
 advLabel:"進階 · Markup",collapseEditor:"收起編輯器",expandEditor:"展開編輯器",pvHint:"撳入頁面直接改——唔使識標記。",pvClickFirst:"先撳入預覽。",pvClear:"清除格式",
 howText:"左邊用迷你標記寫，右邊 A4 即時更新。<code>#</code> <code>##</code> <code>###</code> 標題、<code>*粗體*</code>、<code>_斜體_</code>、清單 <code>-</code> 同 <code>1.</code>、表格 <code>| a | b |</code>、引言 <code>&gt;</code>、<code>---</code> 分隔線、<code>[pagebreak]</code> 換頁。亦可以直接撳入右邊 A4 預覽打字——唔使識標記。預覽上面嘅工具列可以幫游標位置嘅文字加格式。",
-footCopy:"© 2026 Mountain Grey Lab Mo — 口袋文書工作室。迷你標記靈感來自 Typst（Apache-2.0）。"}};
+footCopy:"© 2026 Mountain Grey Lab — 口袋文書工作室。迷你標記靈感來自 Typst（Apache-2.0）。"}};
 let LANG="en";
 function T(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;}
 function applyLang(){
@@ -404,31 +376,22 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200);}
 
-/* ================= Pro (hardened pattern, same as Critique/Sleep/Fit Mo) ================= */
-/* NOTE: Lemon Squeezy shut down 2026-11-16/17; Paddle migration is pending.
-   This build still ships the LS test wiring, like every other tool in the
-   series — the Pro dialogs will be swapped to Paddle together, once the
-   Paddle checkout is live. */
-const CONFIG={storeId:508220,licenseValidateUrl:"https://api.lemonsqueezy.com/v1/licenses/validate",instanceName:"letter-mo",
-buyMonthly:"https://openx.lemonsqueezy.com/checkout/buy/934fa5b0-fe63-4707-b9cb-d303de1e127f",
-buyLifetime:"https://openx.lemonsqueezy.com/checkout/buy/d107e805-e8e9-42b0-9c1a-eb89078421be"};
-let PRO=false;
-function storedPro(){try{const s=localStorage.getItem("lettermo_pro");return s?JSON.parse(s):null;}catch(e){return null;}}
-function savePro(k){try{localStorage.setItem("lettermo_pro",JSON.stringify({key:k}));}catch(e){}}
-function clearPro(){try{localStorage.removeItem("lettermo_pro");}catch(e){}}
-function getProInstance(){try{let id=localStorage.getItem("lettermo_instance");if(!id){id="lettermo-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("lettermo_instance",id);}return id;}catch(e){return CONFIG.instanceName;}}
-function lsValid(d){return !!(d&&d.valid&&d.license_key&&d.license_key.status==="active");}
-async function validateKey(fromModal){const inp=fromModal?$("proKeyIn2"):$("proKeyIn");const msg=fromModal?$("proMsg2"):$("proMsg");const key=inp.value.trim();if(!key){msg.textContent=T("key_bad");msg.className="msg err";return;}msg.textContent=T("key_saved");msg.className="msg";try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(lsValid(data)){savePro(key);PRO=true;refreshPro();msg.textContent=T("key_ok");msg.className="msg ok";setTimeout(()=>{closeProModal();},900);renderAll();}else{msg.textContent=T("key_bad");msg.className="msg err";}}catch(err){msg.textContent=T("key_net");msg.className="msg err";}}
-async function revalidatePro(){const s=storedPro();if(!s||!s.key)return;try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:s.key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(!lsValid(data)){clearPro();PRO=false;refreshPro();}}catch(err){/* offline grace: keep Pro until a check succeeds */}}
+/* ================= MGL Pro (standard module) ================= */
 function refreshPro(){
-  $("proBtn").textContent=PRO?T("proOn"):"Pro";
-  $("proBtn").classList.toggle("on",PRO);
-  $("expPrefix").disabled=!PRO;
-  const pm=$("proMsg"); if(PRO) pm.textContent=T("proActive");
+  const pro=MGLPro.isPro();
+  $("proBtn").textContent=pro?T("proOn"):"Pro";
+  $("proBtn").classList.toggle("on",pro);
+  $("expPrefix").disabled=!pro;
 }
-function needPro(){openProModal();toast(T("needPro"));}
-function openProModal(){$("proModal").classList.add("open");}
-function closeProModal(){$("proModal").classList.remove("open");}
+function needPro(){MGLPro.open();toast(T("needPro"));}
+function setupPro(){
+  MGLPro.setFeatures(
+    ["All 4 templates (Notice and Report included)","Unlimited letterhead profiles","Serif, Mono and Kai document fonts","JPG export (all pages)","Print / Save as PDF","Custom file name prefix for batch export"],
+    ["全部 4 個範本（包括通告同報告）","無上限信頭檔案","襯線體、等寬體同楷體文件字體","JPG 匯出（全部頁數）","列印／存做 PDF","批量匯出自訂檔名前綴"]);
+  MGLPro.onChange(()=>{refreshPro();renderAll();});
+  MGLPro.init();
+  refreshPro();
+}
 function openDrawer(){$("drawer").classList.add("open");}
 function closeDrawer(){$("drawer").classList.remove("open");}
 
@@ -1392,7 +1355,7 @@ function downscaleImage(file,cb){
 /* ================= export — canvas renderer ================= */
 /* NOTE: the SVG foreignObject -> canvas trick does NOT work in Chrome: drawing
    an SVG image that contains <foreignObject> taints the canvas, and toBlob
-   then throws a SecurityError. So Letter Mo re-renders each page straight
+   then throws a SecurityError. So Letter re-renders each page straight
    onto a canvas (same fonts, sizes and spacing as the DOM pages). */
 function baseFontFor(pageEl){
   if(pageEl.classList.contains("font-serif"))return "Georgia,'Times New Roman','Songti SC',serif";
@@ -1623,7 +1586,7 @@ function downloadBlob(blob,name){
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
 }
 function exportName(i,ext){
-  const pre=PRO?$("expPrefix").value.trim():"";
+  const pre=MGLPro.isPro()?$("expPrefix").value.trim():"";
   return (pre?pre:"letter-mo")+"-page-"+(i+1)+"."+ext;
 }
 async function exportAll(type){
@@ -1660,15 +1623,14 @@ function init(){
   refreshLHUI();
   applyLang(); // also calls renderAll
   setEditorHidden(ED_HIDDEN);
-  const s=storedPro();if(s&&s.key){PRO=true;refreshPro();revalidatePro();}
+  setupPro();
 
   $("drawerBtn").onclick=openDrawer;
   $("collapseBtn").onclick=()=>setEditorHidden(!ED_HIDDEN);
   $("expandRail").onclick=()=>setEditorHidden(false);
-  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{const id=b.dataset.close;if(id==="drawer")closeDrawer();else if(id==="proModal")closeProModal();});
+  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="drawer")closeDrawer();});
   $("drawer").addEventListener("click",e=>{if(e.target===$("drawer"))closeDrawer();});
-  $("proModal").addEventListener("click",e=>{if(e.target===$("proModal"))closeProModal();});
-  $("proBtn").onclick=()=>{if(PRO){toast(T("proActive"));}else openProModal();};
+  $("proBtn").onclick=()=>{if(MGLPro.isPro()){toast(T("proActive"));}else MGLPro.open();};
   $("themeBtn").onclick=()=>{THEME=THEMES[(THEMES.indexOf(THEME)+1)%THEMES.length];applyTheme();saveState();};
   $("langBtn").onclick=()=>{LANG=LANG==="en"?"zh":"en";applyLang();setEditorHidden(ED_HIDDEN);saveState();};
   $("tabEdit").onclick=()=>{document.body.dataset.tab="edit";$("tabEdit").classList.add("sel");$("tabPreview").classList.remove("sel");};
@@ -1677,7 +1639,7 @@ function init(){
   $("zoomSel").onchange=e=>{ZOOM=e.target.value;applyZoom();saveState();};
   $("fontSel").onchange=e=>{
     const v=e.target.value;
-    if(v!=="default"&&!PRO){needPro();e.target.value=FONT;return;}
+    if(v!=="default"&&!MGLPro.isPro()){needPro();e.target.value=FONT;return;}
     FONT=v;renderAll();
   };
   document.querySelectorAll("#toolbar .toolbtn").forEach(b=>{b.onclick=()=>INS[b.dataset.ins]();});
@@ -1739,7 +1701,7 @@ function init(){
   $("saveProfile").onclick=()=>{
     const data=currentProfileData();
     if(!data.name){$("profileName").focus();return;}
-    if(!PRO&&LH.profiles.length>=1){needPro();return;}
+    if(!MGLPro.isPro()&&LH.profiles.length>=1){needPro();return;}
     const ex=LH.profiles.findIndex(p=>p.name===data.name);
     if(ex>=0)LH.profiles[ex]=data;else LH.profiles.push(data);
     LH.activeProfile=LH.profiles.findIndex(p=>p.name===data.name);
@@ -1762,7 +1724,7 @@ function init(){
   document.querySelectorAll("[data-tpl]").forEach(b=>{
     b.onclick=()=>{
       const t=TEMPLATES[b.dataset.tpl];
-      if(!t.free&&!PRO){needPro();return;}
+      if(!t.free&&!MGLPro.isPro()){needPro();return;}
       $("editor").value=t[LANG]||t.en;
       document.body.dataset.tab="edit";
       $("tabEdit").classList.add("sel");$("tabPreview").classList.remove("sel");
@@ -1772,18 +1734,133 @@ function init(){
 
   // export
   $("expPng").onclick=()=>exportAll("png");
-  $("expJpg").onclick=()=>{if(!PRO){needPro();return;}exportAll("jpg");};
-  $("expPrint").onclick=()=>window.print();
+  $("expJpg").onclick=()=>{if(!MGLPro.isPro()){needPro();return;}exportAll("jpg");};
+  $("expPrint").onclick=()=>{if(!MGLPro.isPro()){needPro();return;}window.print();};
 
   // pro
-  $("proKeyBtn").onclick=()=>validateKey(false);
-  $("proKeyBtn2").onclick=()=>validateKey(true);
-  $("buyBtn").onclick=()=>window.open(CONFIG.buyMonthly,"_blank");
-  $("buyBtn2").onclick=()=>window.open(CONFIG.buyMonthly,"_blank");
+  $("buyBtn").onclick=()=>MGLPro.open();
 
   window.addEventListener("resize",applyZoom);
 }
 document.addEventListener("DOMContentLoaded",init);
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
 </script>
 </body>
 </html>

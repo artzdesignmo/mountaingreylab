@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Prism — Split the light.</title>
-<meta name="description" content="Prism Mo is a pocket optics lab: a white beam hits a glass prism and fans into a real rainbow — Snell's law, Cauchy dispersion and total internal reflection traced live. Drag the prism, change the glass, export PNG. Single HTML file, local-first, zero dependencies.">
-<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<meta name="description" content="Prism is a pocket optics lab: a white beam hits a glass prism and fans into a real rainbow — Snell's law, Cauchy dispersion and total internal reflection traced live. Drag the prism, change the glass, export PNG. Single HTML file, local-first, zero dependencies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -72,19 +71,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .readout b{font-family:"IBM Plex Mono",monospace;font-size:15px}
 #curve{width:100%;height:104px;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:11px}
 .foot{font-size:12px;color:var(--muted);line-height:1.6}
-.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,10,14,.5);z-index:60;padding:18px}
-.modal.show{display:grid}
-.sheet{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;max-width:440px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.sheet h2{margin:0 0 8px;font-size:26px}
-.sheet p{margin:0 0 14px;font-size:14px;line-height:1.65;color:var(--muted)}
-.passrow{display:flex;gap:8px}
-.passrow input{flex:1;min-width:0;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 12px;font-size:14px}
-.msg{min-height:20px;font-size:13px;margin:9px 0;color:var(--muted)}
-.msg.ok{color:var(--good)}.msg.err{color:var(--bad)}
-.plans{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}
-.plan{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;padding:10px 12px;background:var(--panel2)}
-.plan b{flex:1}.plan span{color:var(--muted);font-size:13px;font-family:"IBM Plex Mono",monospace}
-.rowbtns{display:flex;justify-content:flex-end}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--ink);color:var(--panel);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:820px){
@@ -177,29 +163,9 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   </div>
 </aside>
 
-<div class="modal" id="proModal"><div class="sheet">
-  <h2 class="dela">MGL Pro</h2>
-  <p id="proBlurb"></p>
-  <div class="passrow"><input type="text" id="proKeyIn" placeholder="Paste your license key" autocomplete="off"><button class="btn small" id="validateKeyBtn">Validate</button></div>
-  <div class="msg" id="proMsg"></div>
-  <div class="plans">
-    <div class="plan"><b>Monthly</b><span>US$9.99 / mo</span><button class="btn small" data-plan="monthly">Buy</button></div>
-    <div class="plan"><b>Yearly</b><span>US$88 / yr</span><button class="btn small" data-plan="yearly">Buy</button></div>
-    <div class="plan"><b>Lifetime</b><span>US$166 once</span><button class="btn small" data-plan="lifetime">Buy</button></div>
-  </div>
-  <div class="rowbtns"><button class="btn ghost" id="proClose">Close</button></div>
-</div></div>
 <div id="toast"></div>
 <script>
 const $ = id => document.getElementById(id);
-const CONFIG = {
-  validateUrl: "https://openx-mo.vercel.app/api/pro/validate",
-  paddleToken: "PASTE_PADDLE_CLIENT_TOKEN_HERE",
-  prices: { monthly: "pri_01m7kvp83vcm8er25hqqzey728", yearly: "pri_01m7kvmzv61za2am9qq5qnfp1e", lifetime: "pri_01m7kvkyw12hxegjqpkbawgcbf" }
-};
-if (window.Paddle && CONFIG.paddleToken.indexOf("TOKEN_HERE") === -1) {
-  try { Paddle.Environment.set("production"); Paddle.Initialize({ token: CONFIG.paddleToken }); } catch (e) {}
-}
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -207,7 +173,7 @@ const store = {
 
 /*ENGINE-START*/
 /* =====================================================================
-   Prism Mo engine — written from scratch, zero dependencies.
+   Prism engine — written from scratch, zero dependencies.
    A small 2D geometric-optics ray tracer:
    - Snell's law in vector form at every dielectric boundary
    - Cauchy dispersion n(λ) = A + B/λ², so violet bends more than red
@@ -554,12 +520,8 @@ const STR = {
     pngHdBtn: "PNG 2048", shareBtn: "Share link", jsonBtn: "JSON save / load",
     howTitle: "How it works",
     how: "Every ray obeys Snell's law at each glass surface, and the glass itself bends violet more than red — Cauchy dispersion, n(λ) = A + B/λ². Drag the prism, spin it with the round handle, slide the screen, or tilt the beam until the ray can no longer escape and reflects inside the glass: total internal reflection, the trick inside fibre-optic cables. Upload your own picture and its silhouette becomes the glass — the shape itself decides how the light bends, and coloured-glass mode filters the beam through the picture's colours. Switch to Front screen to stand in front of the screen and see the projected spectrum big and clear. Honest model, real angles — a teaching bench, not a laser safety device.",
-    foot: "Prism Mo · Mountain Grey Lab lab · single HTML file, local-first, zero dependencies. Your bench never leaves the browser.",
-    proBlurb: "Free: white beam, crown-glass prism, one picture of your own as glass, screen spectrum, live angle readouts and PNG 1024. Pro unlocks several pictures at once, finer picture masks, flint/diamond picture glass, flint + diamond glass, laser colours with a wavelength dial, extra prisms / lens / mirrors, parallel beams, Newton + lens + periscope presets, more bench themes, PNG 2048, share links and JSON save/load.",
-    keyPh: "Paste your license key", validate: "Validate", close: "Close",
-    proActive: "Pro is active on this device.", keyOk: "Pro unlocked — thank you!", keyBad: "That key did not validate.",
-    checkoutSoon: "Checkout opening soon — Pro keys are on their way.",
-    copied: "Share link copied.", saved: "Bench saved as JSON.", loaded: "Bench loaded.",
+    foot: "Prism · Mountain Grey Lab · single HTML file, local-first, zero dependencies. Your bench never leaves the browser.",
+    keyBad: "That did not validate.", copied: "Share link copied.", saved: "Bench saved as JSON.", loaded: "Bench loaded.",
     jsonAsk: "OK = save bench as JSON · Cancel = load a JSON file",
     curveNote: "Refractive index n(λ) of the selected glass — steeper curve, wider rainbow.",
     presets: { rainbow: "Rainbow", heart: "Heart glass", tir: "Trapped light", newton: "Newton recombine", lens: "Lens focus", periscope: "Periscope" },
@@ -594,12 +556,8 @@ const STR = {
     pngHdBtn: "PNG 2048", shareBtn: "分享連結", jsonBtn: "JSON 存取",
     howTitle: "點運作",
     how: "每一條光線喺每個玻璃面都跟足司乃耳定律，而玻璃本身折紫光勁過紅光——呢個就係柯西色散 n(λ) = A + B/λ²。拖郁稜鏡、用圓形手柄轉佢、移吓屏幕，或者傾斜光束到光線逃唔出玻璃、喺入面反射——全內反射，光纖入面就係用呢招。上傳你自己張圖，佢嘅輪廓就變成玻璃——形態本身決定光點折，彩色玻璃模式仲會用圖片嘅顏色做濾光。撳「正面屏幕」可以企喺屏幕前面，大大塊睇清投射出嚟嘅光譜。模型誠實、角度真實，係教學實驗枱，唔係激光安全設備。",
-    foot: "Prism Mo · Mountain Grey Lab 實驗室 · 單一 HTML，本地優先，零依賴。你嘅實驗枱唔會離開瀏覽器。",
-    proBlurb: "免費：白光束、冕牌玻璃稜鏡、一張自己嘅圖片做玻璃、屏幕光譜、即時角度讀數同 PNG 1024。Pro 解鎖同時多張圖片、更高解析度輪廓、圖片玻璃用燧石／鑽石、燧石＋鑽石玻璃、激光顏色連波長掣、額外稜鏡／透鏡／鏡、平行光束、牛頓重組＋透鏡聚焦＋潛望鏡預設、更多實驗枱主題、PNG 2048、分享連結同 JSON 存取。",
-    keyPh: "貼上你嘅授權 key", validate: "驗證", close: "關閉",
-    proActive: "Pro 已喺呢部裝置啟用。", keyOk: "Pro 已解鎖——多謝！", keyBad: "呢條 key 驗唔到。",
-    checkoutSoon: "結帳即將開通——Pro key 就嚟到。",
-    copied: "分享連結已複製。", saved: "實驗枱已存做 JSON。", loaded: "實驗枱已載入。",
+    foot: "Prism · Mountain Grey Lab · 單一 HTML，本地優先，零依賴。你嘅實驗枱唔會離開瀏覽器。",
+    keyBad: "驗證唔到。", copied: "分享連結已複製。", saved: "實驗枱已存做 JSON。", loaded: "實驗枱已載入。",
     jsonAsk: "確定＝存做 JSON · 取消＝載入 JSON 檔",
     curveNote: "已選玻璃嘅折射率 n(λ)——曲線越斜，彩虹越闊。",
     presets: { rainbow: "彩虹", heart: "心形玻璃", tir: "困住嘅光", newton: "牛頓重組", lens: "透鏡聚焦", periscope: "潛望鏡" },
@@ -751,7 +709,7 @@ function buildImageView(source, data) {
 }
 function mkImage(source, opts) {
   opts = opts || {};
-  const data = buildImageData(source, state.PRO ? 256 : 160, !!opts.invert);
+  const data = buildImageData(source, isPro() ? 256 : 160, !!opts.invert);
   const aspect = source.height / source.width;
   let w = opts.w || 380;
   if (aspect > 1) w = Math.min(w, 430 / aspect);
@@ -800,7 +758,6 @@ function presetScene(name) {
 }
 const PRO_PRESETS = ["newton", "lens", "periscope"];
 const state = {
-  PRO: false,
   lang: store.get("prismmo_lang", "en"),
   theme: store.get("prismmo_theme", "silver"),
   bench: store.get("prismmo_bench", "midnight"),
@@ -1346,12 +1303,11 @@ function chipRow(el, items, activeKey, onPick) {
     b.dataset.key = it.key;
     if (it.dot) { const d = document.createElement("span"); d.className = "dot"; d.style.background = it.dot; b.appendChild(d); }
     b.appendChild(document.createTextNode(it.label));
-    if (it.pro && !state.PRO) { const s = document.createElement("span"); s.className = "protag"; s.textContent = "PRO"; b.appendChild(s); }
+    if (it.pro && !isPro()) { const s = document.createElement("span"); s.className = "protag"; s.textContent = "PRO"; b.appendChild(s); }
     b.onclick = () => onPick(it.key);
     el.appendChild(b);
   }
 }
-function needPro() { $("proMsg").textContent = ""; $("proMsg").className = "msg"; $("proModal").classList.add("show"); }
 function refreshUI() {
   document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
   document.documentElement.dataset.theme = state.theme;
@@ -1363,7 +1319,6 @@ function refreshUI() {
   document.querySelectorAll("[data-i18n]").forEach(n => { n.textContent = T(n.dataset.i18n); });
   $("howText").textContent = T("how");
   $("drawerFoot").textContent = T("foot");
-  $("proBlurb").textContent = T("proBlurb");
   $("curveNote").textContent = T("curveNote");
   $("dropHint").textContent = T("dropHint");
   $("privacyNote").textContent = T("privacy");
@@ -1377,20 +1332,18 @@ function refreshUI() {
       refreshUI(); render();
     });
   syncImgSize();
-  $("proKeyIn").placeholder = T("keyPh");
-  $("validateKeyBtn").textContent = T("validate");
-  $("proClose").textContent = T("close");
+  $("proBtn").textContent = isPro() ? "Pro ✓" : "Pro";
   chipRow($("presetChips"),
     ["rainbow", "heart", "tir", "newton", "lens", "periscope"].map(k => ({ key: k, label: T("presets")[k], pro: PRO_PRESETS.includes(k) })),
     state.preset, k => {
-      if (PRO_PRESETS.includes(k) && !state.PRO) return needPro();
+      if (PRO_PRESETS.includes(k) && !isPro()) return needPro();
       state.preset = k; applyScene(presetScene(k)); refreshUI(); render();
     });
   chipRow($("lightChips"),
     [{ key: "white", label: T("lights").white, dot: "#ffffff" },
      { key: "laser", label: T("lights").laser, pro: true, dot: "#ff3b30" }],
     state.light, k => {
-      if (k === "laser" && !state.PRO) return needPro();
+      if (k === "laser" && !isPro()) return needPro();
       state.light = k; refreshUI(); render();
     });
   const glassTarget = () => {
@@ -1402,7 +1355,7 @@ function refreshUI() {
   chipRow($("glassChips"),
     ["crown", "flint", "diamond"].map(k => ({ key: k, label: T("glasses")[k], pro: PRO_GLASSES.includes(k) })),
     prism ? prism.material : null, k => {
-      if (PRO_GLASSES.includes(k) && !state.PRO) return needPro();
+      if (PRO_GLASSES.includes(k) && !isPro()) return needPro();
       const p = glassTarget();
       if (!p) return toast(T("noPrism"));
       p.material = k; state.selectedId = p.id; refreshUI(); render();
@@ -1410,7 +1363,7 @@ function refreshUI() {
   chipRow($("benchChips"),
     Object.keys(BENCH_THEMES).map(k => ({ key: k, label: T("benches")[k], pro: PRO_BENCHES.includes(k), dot: BENCH_THEMES[k].bg2 })),
     state.bench, k => {
-      if (PRO_BENCHES.includes(k) && !state.PRO) return needPro();
+      if (PRO_BENCHES.includes(k) && !isPro()) return needPro();
       state.bench = k; store.set("prismmo_bench", k); refreshUI(); render();
     });
   syncSliders();
@@ -1525,7 +1478,7 @@ function exportPNG(width) {
   drawScene(g, width / BENCH.W, 0, 0, { view: state.view, fast: false });
   g.font = `600 ${Math.round(width * 0.016)}px 'IBM Plex Mono',monospace`;
   g.fillStyle = BENCH_THEMES[state.bench].muted;
-  g.fillText("Prism Mo — openx-mo.vercel.app/prism-mo", width * 0.02, c.height - width * 0.018);
+  g.fillText("Prism — openx-mo.vercel.app/prism-mo", width * 0.02, c.height - width * 0.018);
   c.toBlob(blob => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -1552,55 +1505,34 @@ function loadFromHash() {
   } catch (e) { return false; }
 }
 
-/* ---------------- Pro ---------------- */
-function setPro(key) {
-  state.PRO = true;
-  store.set("prismmo_pro", { key, at: Date.now() });
-  refreshUI(); render();
-}
-function clearPro() { try { localStorage.removeItem("prismmo_pro"); } catch (e) {} }
-async function validateKey() {
-  const key = $("proKeyIn").value.trim();
-  if (!key) return;
-  const msg = $("proMsg"); msg.className = "msg"; msg.textContent = "…";
-  try {
-    const res = await fetch(CONFIG.validateUrl, { method: "POST",
-      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data && data.valid) {
-      setPro(key);
-      msg.className = "msg ok"; msg.textContent = T("keyOk");
-      setTimeout(() => $("proModal").classList.remove("show"), 900);
-    } else { msg.className = "msg err"; msg.textContent = T("keyBad"); }
-  } catch (e) { msg.className = "msg err"; msg.textContent = T("keyBad"); }
-}
-async function revalidatePro() {
-  const s = store.get("prismmo_pro", null);
-  if (!s || !s.key) return;
-  state.PRO = true; refreshUI(); render();
-  try {
-    const res = await fetch(CONFIG.validateUrl, { method: "POST",
-      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: s.key }) });
-    const data = await res.json().catch(() => ({}));
-    if (!(res.ok && data && data.valid)) { state.PRO = false; clearPro(); refreshUI(); render(); }
-  } catch (e) { /* offline grace: keep Pro */ }
-}
-function buyPlan(plan) {
-  if (!window.Paddle || CONFIG.paddleToken.indexOf("TOKEN_HERE") !== -1) {
-    toast(T("checkoutSoon")); return;
-  }
-  try { Paddle.Checkout.open({ items: [{ priceId: CONFIG.prices[plan], quantity: 1 }] }); }
-  catch (e) { toast(T("checkoutSoon")); }
+/* ---------------- Pro (standard MGL Pro module) ---------------- */
+function isPro() { return !!(window.MGLPro && MGLPro.isPro()); }
+function needPro() { if (window.MGLPro) MGLPro.open(); }
+function initMGLPro() {
+  MGLPro.setFeatures(
+    ["Several pictures at once + finer picture masks", "Flint & diamond glass",
+     "Laser colours + wavelength dial", "Extra prisms, lens & mirrors", "Parallel beams",
+     "Newton, lens & periscope presets", "More bench themes", "PNG 2048 export",
+     "Share links & JSON save/load"],
+    ["同時多張圖片＋更高解析度輪廓", "燧石＋鑽石玻璃",
+     "激光顏色連波長掣", "額外稜鏡、透鏡同鏡", "平行光束",
+     "牛頓重組、透鏡聚焦同潛望鏡預設", "更多實驗枱主題", "PNG 2048 匯出",
+     "分享連結同 JSON 存取"]);
+  MGLPro.onChange(() => { refreshUI(); render(); });
+  try { /* migrate a key saved by the old per-tool gate */
+    if (!localStorage.getItem("mgl-pro-key")) {
+      const old = store.get("prismmo_pro", null);
+      if (old && old.key) localStorage.setItem("mgl-pro-key", old.key);
+    }
+  } catch (e) {}
+  MGLPro.init();
 }
 
 /* ---------------- wiring ---------------- */
 const closeDrawer = () => { $("drawer").classList.remove("show"); $("scrim").classList.remove("show"); };
 $("menuBtn").onclick = () => { $("drawer").classList.add("show"); $("scrim").classList.add("show"); };
 $("drawerClose").onclick = closeDrawer; $("scrim").onclick = closeDrawer;
-$("proBtn").onclick = () => { $("proMsg").textContent = state.PRO ? T("proActive") : ""; $("proModal").classList.add("show"); };
-$("proClose").onclick = () => $("proModal").classList.remove("show");
-$("validateKeyBtn").onclick = validateKey;
-document.querySelectorAll("[data-plan]").forEach(b => b.onclick = () => buyPlan(b.dataset.plan));
+$("proBtn").onclick = () => needPro();
 $("langBtn").onclick = () => {
   state.lang = state.lang === "zh" ? "en" : "zh";
   store.set("prismmo_lang", state.lang); refreshUI(); render();
@@ -1613,23 +1545,23 @@ $("themeBtn").onclick = () => {
 $("viewBenchBtn").onclick = () => setView("bench");
 $("viewFrontBtn").onclick = () => setView("front");
 $("pngBtn").onclick = () => exportPNG(1024);
-$("pngHdBtn").onclick = () => state.PRO ? exportPNG(2048) : needPro();
-$("shareBtn").onclick = () => state.PRO ? shareLink() : needPro();
+$("pngHdBtn").onclick = () => isPro() ? exportPNG(2048) : needPro();
+$("shareBtn").onclick = () => isPro() ? shareLink() : needPro();
 $("resetBtn").onclick = () => { state.preset = "rainbow"; applyScene(presetScene("rainbow")); refreshUI(); render(); };
 $("angleSlider").oninput = e => { state.angle = parseFloat(e.target.value); syncSliders(); interactFast(); };
 $("waveSlider").oninput = e => {
-  if (!state.PRO) { e.target.value = state.lambda; return needPro(); }
+  if (!isPro()) { e.target.value = state.lambda; return needPro(); }
   state.lambda = parseInt(e.target.value, 10);
   if (state.light !== "laser") state.light = "laser";
   syncSliders(); refreshUI(); interactFast();
 };
 $("widthSlider").oninput = e => {
   const v = parseInt(e.target.value, 10);
-  if (v > 1 && !state.PRO) { e.target.value = state.rays; return needPro(); }
+  if (v > 1 && !isPro()) { e.target.value = state.rays; return needPro(); }
   state.rays = v; syncSliders(); interactFast();
 };
 function addElement(el) {
-  if (!state.PRO) return needPro();
+  if (!isPro()) return needPro();
   if (state.elements.length >= 6) return toast(T("maxElem"));
   state.elements.push(el); state.selectedId = el.id; refreshUI(); render();
 }
@@ -1643,7 +1575,7 @@ $("delElemBtn").onclick = () => {
   refreshUI(); render();
 };
 $("jsonBtn").onclick = () => {
-  if (!state.PRO) return needPro();
+  if (!isPro()) return needPro();
   if (confirm(T("jsonAsk"))) {
     const blob = new Blob([JSON.stringify(sceneJSON(), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -1669,7 +1601,7 @@ $("jsonBtn").onclick = () => {
 /* ---- image glass: upload, drag & drop, invert, size ---- */
 function addImageFromSource(source, shape) {
   const imgs = state.elements.filter(e => e.type === "image").length;
-  if (imgs >= 1 && !state.PRO) return needPro();
+  if (imgs >= 1 && !isPro()) return needPro();
   if (state.elements.length >= 6) return toast(T("maxElem"));
   const el = mkImage(source, { shape: shape || null });
   state.elements.push(el); state.selectedId = el.id; state.preset = "";
@@ -1698,7 +1630,7 @@ $("invertBtn").onclick = () => {
   const im = selectedEl() && selectedEl().type === "image" ? selectedEl() : null;
   if (!im) return toast(T("imgNone"));
   im.invert = !im.invert;
-  im.img = buildImageData(im.source, state.PRO ? 256 : 160, im.invert);
+  im.img = buildImageData(im.source, isPro() ? 256 : 160, im.invert);
   im.view = buildImageView(im.source, im.img);
   refreshUI(); render();
 };
@@ -1723,27 +1655,125 @@ applyScene(presetScene("rainbow"));
 loadFromHash();
 refreshUI();
 resize();
-revalidatePro();
-window.__prism = { state, readouts: () => lastRead,
-  setView, frontInfo: () => lastFront, render: renderNow,
-  perf: () => ({ fast: fastMode, samples: lastSampleCount }),
-  applyPreset: name => { state.preset = name; applyScene(presetScene(name)); refreshUI(); render(); },
-  setPro: v => { state.PRO = v; refreshUI(); render(); },
-  trace: () => traceBench().map(r => ({ lam: r.lam, off: r.off,
-    deviation: r.res.deviation, incidence: r.res.incidence, tir: r.res.tirCount,
-    hitGlass: r.res.hitGlass, screenY: r.res.screenY,
-    segTints: r.res.segTints, tint: r.res.tint, points: r.res.points })),
-  loadImageDataURL: dataURL => new Promise(resolve => {
-    const im = new Image();
-    im.onload = () => {
-      const c = document.createElement("canvas");
-      c.width = im.naturalWidth; c.height = im.naturalHeight;
-      c.getContext("2d").drawImage(im, 0, 0);
-      resolve(addImageFromSource(c, null) || null);
-    };
-    im.onerror = () => resolve(null);
-    im.src = dataURL;
-  }) };
+if (window.MGLPro) initMGLPro(); else document.addEventListener("DOMContentLoaded", initMGLPro);
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
 </script>
 </body>
 </html>

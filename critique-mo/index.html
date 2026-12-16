@@ -92,9 +92,6 @@ a{color:inherit}
 .wrow{display:grid;grid-template-columns:110px 1fr 36px;gap:10px;align-items:center;font-size:13px;padding:6px 0}
 .wrow input[type=range]{width:100%;accent-color:var(--ink)}
 .wrow output{text-align:right;font-weight:700}
-.keyrow{display:flex;gap:8px}
-.keyrow input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel2);font-size:14px}
-.msg{font-size:12px;margin-top:8px;min-height:16px;color:var(--muted)}
 .msg.ok{color:#2e7d32}.msg.err{color:#c62828}
 .compare{width:100%;border-collapse:collapse;font-size:12px}
 .compare th,.compare td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
@@ -102,14 +99,7 @@ a{color:inherit}
 .foot{font-size:12px;color:var(--muted);line-height:1.6}
 .foot a{text-decoration:underline}
 
-/* ============ modal + toast ============ */
-.modal{position:fixed;inset:0;background:rgba(10,12,16,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
-.modal.open{display:flex}
-.mbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:var(--shadow)}
-.mbox h2{font-size:19px;margin:0 0 8px}
-.mbox p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 12px}
-.mbox .x{float:right;font-size:20px;color:var(--accent);line-height:1}
-.prolist{font-size:13px;line-height:1.7;margin:0 0 14px;padding-left:18px}
+/* ============ toast ============ */
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s ease;z-index:80;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -205,33 +195,16 @@ a{color:inherit}
     </section>
     <section class="sec">
       <h3 data-i18n="secPro">MGL Pro</h3>
-      <p data-i18n="proNote">Pro unlocks batch compare, the contrast heatmap, custom rubric weights, HD 2048px reports, unlimited history with CSV / JSON export, and share links.</p>
-      <div class="keyrow"><input id="proKeyIn" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off"><button class="btn" id="proKeyBtn" data-i18n="unlock">Unlock</button></div>
-      <div class="msg" id="proMsg"></div>
-      <div class="actions"><button class="btn ghost" id="buyBtn" data-i18n="getPro">Get MGL Pro</button></div>
+      <p data-i18n="proNote">Pro unlocks batch compare, the contrast heatmap, custom rubric weights, HD 2048px reports, history up to 40 critiques (free keeps 12) with CSV / JSON export, and share links.</p>
+      <div class="actions"><button class="btn ghost" id="getProBtn" data-i18n="getPro">Get MGL Pro</button></div>
     </section>
     <section class="sec">
       <h3 data-i18n="secHow">How the scores work</h3>
       <p data-i18n="howText">Every score is pixel maths, computed on a 240×240 copy of your image — no AI, no server, no taste judgement. Contrast is a WCAG-style luminance ratio; Harmony reads hue relationships on the colour wheel; Balance weighs where the visual mass sits; Whitespace measures quiet area; Focus measures how strongly one area pulls the eye. A high score means the pixels are balanced. It cannot judge meaning, brand fit, or originality — that part is still yours.</p>
     </section>
-    <p class="foot"><span data-i18n="footCopy">© 2026 Mountain Grey Lab Mo — a design-health toy, not a substitute for a human eye.</span><br><a href="https://openx-mo.vercel.app/" target="_blank" rel="noopener">Mountain Grey Lab</a> · <a href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener">Buy Me a Coffee</a></p>
+    <p class="foot"><span data-i18n="footCopy">© 2026 Mountain Grey Lab — a design-health toy, not a substitute for a human eye.</span><br><a href="https://openx-mo.vercel.app/" target="_blank" rel="noopener">Mountain Grey Lab</a></p>
   </div>
 </aside>
-
-<div class="modal" id="proModal">
-  <div class="mbox">
-    <button class="x" data-close="proModal">✕</button>
-    <h2 data-i18n="proTitle">This one is Pro</h2>
-    <p data-i18n="proBody">MGL Pro unlocks the full critic — batch compare, contrast heatmap, custom rubric weights, HD 2048px reports, unlimited history with CSV / JSON export, and share links. One key unlocks every Mountain Grey Lab tool.</p>
-    <ul class="prolist">
-      <li data-i18n="proLi1">Monthly US$9.99 · Yearly US$88 · Lifetime US$166</li>
-      <li data-i18n="proLi2">Keys are validated per device; offline checks are honoured for a while.</li>
-    </ul>
-    <div class="keyrow"><input id="proKeyIn2" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off"><button class="btn" id="proKeyBtn2" data-i18n="unlock">Unlock</button></div>
-    <div class="msg" id="proMsg2"></div>
-    <div class="actions"><button class="btn" id="buyBtn2" data-i18n="getPro">Get MGL Pro</button></div>
-  </div>
-</div>
 
 <div class="toast" id="toast"></div>
 
@@ -239,21 +212,21 @@ a{color:inherit}
 "use strict";
 /* ================= i18n ================= */
 const I18N={
-en:{tagline:"POCKET DESIGN CRITIC",overall:"Overall score",upload:"Upload a design",random:"Random sample",exportPng:"Export report PNG",heatmap:"Contrast map 🔒",stageHint:"Drop any image here — a poster, flyer, UI screenshot or logo. Everything is analysed in your browser; nothing is uploaded anywhere.",drawerTitle:"Critique desk",secUpload:"Your design",dropHere:"Drop an image here",dropSub:"or click to choose a file — JPG / PNG / WebP",secSamples:"Sample posters — try the critic",samplesNote:"Six posters drawn by code, from a near-perfect bold type poster to a deliberately chaotic collage. The critic should love the first and scold the last.",secPalette:"Extracted palette",paletteNote:"Tap a swatch to copy its hex code.",secTips:"What to fix — in plain language",secCompare:"Compare designs",compareEmpty:"Pin up to 4 designs to compare their scores side by side.",pin:"Pin this design",secHistory:"Critique history",exportCsv:"Export CSV 🔒",exportJson:"Export JSON 🔒",secWeights:"Rubric weights",weightsNote:"Free uses the default mix (Contrast 25 · Harmony 25 · Balance 10 · Whitespace 15 · Focus 25). Pro lets you weight what your team cares about.",secShare:"Share this critique",share:"Copy share link 🔒",secPro:"MGL Pro",proNote:"Pro unlocks batch compare, the contrast heatmap, custom rubric weights, HD 2048px reports, unlimited history with CSV / JSON export, and share links.",unlock:"Unlock",getPro:"Get MGL Pro",secHow:"How the scores work",howText:"Every score is pixel maths, computed on a 240×240 copy of your image — no AI, no server, no taste judgement. Contrast is a WCAG-style luminance ratio; Harmony reads hue relationships on the colour wheel; Balance weighs where the visual mass sits; Whitespace measures quiet area; Focus measures how strongly one area pulls the eye. A high score means the pixels are balanced. It cannot judge meaning, brand fit, or originality — that part is still yours.",footCopy:"© 2026 Mountain Grey Lab Mo — a design-health toy, not a substitute for a human eye.",proTitle:"This one is Pro",proBody:"MGL Pro unlocks the full critic — batch compare, contrast heatmap, custom rubric weights, HD 2048px reports, unlimited history with CSV / JSON export, and share links. One key unlocks every Mountain Grey Lab tool.",proLi1:"Monthly US$9.99 · Yearly US$88 · Lifetime US$166",proLi2:"Keys are validated per device; offline checks are honoured for a while.",
+en:{tagline:"POCKET DESIGN CRITIC",overall:"Overall score",upload:"Upload a design",random:"Random sample",exportPng:"Export report PNG",heatmap:"Contrast map 🔒",stageHint:"Drop any image here — a poster, flyer, UI screenshot or logo. Everything is analysed in your browser; nothing is uploaded anywhere.",drawerTitle:"Critique desk",secUpload:"Your design",dropHere:"Drop an image here",dropSub:"or click to choose a file — JPG / PNG / WebP",secSamples:"Sample posters — try the critic",samplesNote:"Six posters drawn by code, from a near-perfect bold type poster to a deliberately chaotic collage. The critic should love the first and scold the last.",secPalette:"Extracted palette",paletteNote:"Tap a swatch to copy its hex code.",secTips:"What to fix — in plain language",secCompare:"Compare designs",compareEmpty:"Pin up to 4 designs to compare their scores side by side.",pin:"Pin this design",secHistory:"Critique history",exportCsv:"Export CSV 🔒",exportJson:"Export JSON 🔒",secWeights:"Rubric weights",weightsNote:"Free uses the default mix (Contrast 25 · Harmony 25 · Balance 10 · Whitespace 15 · Focus 25). Pro lets you weight what your team cares about.",secShare:"Share this critique",share:"Copy share link 🔒",secPro:"MGL Pro",proNote:"Pro unlocks batch compare, the contrast heatmap, custom rubric weights, HD 2048px reports, history up to 40 critiques (free keeps 12) with CSV / JSON export, and share links.",getPro:"Get MGL Pro",secHow:"How the scores work",howText:"Every score is pixel maths, computed on a 240×240 copy of your image — no AI, no server, no taste judgement. Contrast is a WCAG-style luminance ratio; Harmony reads hue relationships on the colour wheel; Balance weighs where the visual mass sits; Whitespace measures quiet area; Focus measures how strongly one area pulls the eye. A high score means the pixels are balanced. It cannot judge meaning, brand fit, or originality — that part is still yours.",footCopy:"© 2026 Mountain Grey Lab — a design-health toy, not a substitute for a human eye.",
 dim_contrast:"Contrast",dim_harmony:"Colour harmony",dim_balance:"Balance",dim_whitespace:"Whitespace",dim_focus:"Focus",
 grade_S:"Outstanding",grade_A:"Strong",grade_B:"Solid",grade_C:"Needs work",grade_D:"Rough draft",
 verdict_S:"This design is in excellent shape — the pixels are doing exactly what they should.",verdict_A:"A strong design. One or two small tweaks and it is ready to ship.",verdict_B:"Solid bones. The fixes below will lift it a whole grade.",verdict_C:"Readable, but the balance is off — work through the fixes below.",verdict_D:"The critic is not impressed. Start with the biggest fix below and re-run it.",
-key_ok:"Pro unlocked — welcome aboard.",key_bad:"That key did not check out. Try again.",key_net:"Could not reach the license server. Check your connection and try again.",key_saved:"Checking…",
-copied:"Copied",pinned:"Pinned to compare",unpinned:"Removed from compare",historyEmpty:"No critiques yet — upload a design or try a sample.",reportSaved:"Report PNG saved",needPro:"Pro feature — unlock MGL Pro to use it.",histCap:"Free history holds 12 critiques — Pro keeps them all.",shareCopied:"Share link copied",weightsReset:"Weights reset to the default mix",uploadOk:"Design loaded — analysed in ",uploadFail:"That file could not be read as an image.",sampleLoaded:"Sample loaded"},
-zh:{tagline:"口袋設計評分師",overall:"總分",upload:"上載設計稿",random:"隨機範例",exportPng:"匯出報告 PNG",heatmap:"對比熱力圖 🔒",stageHint:"拖任何圖片入嚟——海報、傳單、介面截圖或者標誌。全部喺你嘅瀏覽器入面分析，唔會上載去任何地方。",drawerTitle:"評分工作台",secUpload:"你嘅設計稿",dropHere:"拖圖片到呢度",dropSub:"或者撳一下揀檔案——JPG / PNG / WebP",secSamples:"範例海報——試下個評分師",samplesNote:"六張程式畫出嚟嘅海報，由近乎完美嘅粗體字海報，到刻意混亂嘅拼貼。評分師應該讚第一張、鬧最後一張。",secPalette:"抽出嚟嘅配色",paletteNote:"撳色塊複製 hex 碼。",secTips:"要改邊度——白話版",secCompare:"對比設計稿",compareEmpty:"釘起最多 4 張設計稿，並排比較分數。",pin:"釘起呢張",secHistory:"評分紀錄",exportCsv:"匯出 CSV 🔒",exportJson:"匯出 JSON 🔒",secWeights:"評分比重",weightsNote:"免費版用預設比重（對比 25 · 色彩 25 · 平衡 10 · 留白 15 · 焦點 25）。Pro 可以按團隊重視嘅嘢自己調。",secShare:"分享呢次評分",share:"複製分享連結 🔒",secPro:"MGL Pro",proNote:"Pro 解鎖批量對比、對比熱力圖、自訂評分比重、2048px 高清報告、無上限紀錄連 CSV / JSON 匯出、同分享連結。",unlock:"解鎖",getPro:"拎 MGL Pro",secHow:"分數點計出嚟",howText:"每個分數都係像素數學，喺你張圖嘅 240×240 縮細版上面計出嚟——冇 AI、冇伺服器、冇品味判斷。對比係 WCAG 式嘅亮度比；色彩係睇色輪上面嘅色相關係；平衡係量視覺重量坐喺邊；留白係量安靜面積；焦點係量邊個位最搶眼。高分即係像素平衡，唔代表意思、品牌啱唔啱或者有冇原創性——嗰部分仍然係你嘅。",footCopy:"© 2026 Mountain Grey Lab Mo — 設計健康小玩具，唔可以代替人眼。",proTitle:"呢個係 Pro 功能",proBody:"MGL Pro 解鎖完整評分師——批量對比、對比熱力圖、自訂評分比重、2048px 高清報告、無上限紀錄連 CSV / JSON 匯出、同分享連結。一條 key 解鎖全部 Mountain Grey Lab 工具。",proLi1:"月費 US$9.99 · 年費 US$88 · 終身 US$166",proLi2:"每部裝置驗證一次 key；離線嗰陣會寬限一段時間。",
+
+copied:"Copied",pinned:"Pinned to compare",unpinned:"Removed from compare",historyEmpty:"No critiques yet — upload a design or try a sample.",reportSaved:"Report PNG saved",needPro:"Pro feature — unlock MGL Pro to use it.",histCap:"Free history holds 12 critiques — Pro keeps up to 40.",shareCopied:"Share link copied",weightsReset:"Weights reset to the default mix",uploadOk:"Design loaded — analysed in ",uploadFail:"That file could not be read as an image.",sampleLoaded:"Sample loaded"},
+zh:{tagline:"口袋設計評分師",overall:"總分",upload:"上載設計稿",random:"隨機範例",exportPng:"匯出報告 PNG",heatmap:"對比熱力圖 🔒",stageHint:"拖任何圖片入嚟——海報、傳單、介面截圖或者標誌。全部喺你嘅瀏覽器入面分析，唔會上載去任何地方。",drawerTitle:"評分工作台",secUpload:"你嘅設計稿",dropHere:"拖圖片到呢度",dropSub:"或者撳一下揀檔案——JPG / PNG / WebP",secSamples:"範例海報——試下個評分師",samplesNote:"六張程式畫出嚟嘅海報，由近乎完美嘅粗體字海報，到刻意混亂嘅拼貼。評分師應該讚第一張、鬧最後一張。",secPalette:"抽出嚟嘅配色",paletteNote:"撳色塊複製 hex 碼。",secTips:"要改邊度——白話版",secCompare:"對比設計稿",compareEmpty:"釘起最多 4 張設計稿，並排比較分數。",pin:"釘起呢張",secHistory:"評分紀錄",exportCsv:"匯出 CSV 🔒",exportJson:"匯出 JSON 🔒",secWeights:"評分比重",weightsNote:"免費版用預設比重（對比 25 · 色彩 25 · 平衡 10 · 留白 15 · 焦點 25）。Pro 可以按團隊重視嘅嘢自己調。",secShare:"分享呢次評分",share:"複製分享連結 🔒",secPro:"MGL Pro",proNote:"Pro 解鎖批量對比、對比熱力圖、自訂評分比重、2048px 高清報告、最多 40 次紀錄（免費保留 12 次）連 CSV / JSON 匯出、同分享連結。",getPro:"拎 MGL Pro",secHow:"分數點計出嚟",howText:"每個分數都係像素數學，喺你張圖嘅 240×240 縮細版上面計出嚟——冇 AI、冇伺服器、冇品味判斷。對比係 WCAG 式嘅亮度比；色彩係睇色輪上面嘅色相關係；平衡係量視覺重量坐喺邊；留白係量安靜面積；焦點係量邊個位最搶眼。高分即係像素平衡，唔代表意思、品牌啱唔啱或者有冇原創性——嗰部分仍然係你嘅。",footCopy:"© 2026 Mountain Grey Lab — 設計健康小玩具，唔可以代替人眼。",
 dim_contrast:"對比",dim_harmony:"色彩和諧",dim_balance:"平衡",dim_whitespace:"留白",dim_focus:"焦點",
 grade_S:"出色",grade_A:"紮實",grade_B:"合格",grade_C:"要執",grade_D:"草稿階段",
 verdict_S:"呢張設計狀態非常好——像素完全做到應該做嘅嘢。",verdict_A:"設計好紮實，執一兩樣細節就可以出街。",verdict_B:"骨架唔錯。跟住下面嘅建議改，可以升一級。",verdict_C:"睇得明，但平衡唔啱——逐樣跟下面改。",verdict_D:"評分師唔收貨。由最大嗰樣開始改，再跑多次。",
-key_ok:"Pro 已解鎖——歡迎。",key_bad:"呢條 key 驗唔到，再試一次。",key_net:"連唔到授權伺服器，檢查網絡再試。",key_saved:"檢查緊…",
-copied:"已複製",pinned:"已釘起對比",unpinned:"已取消釘起",historyEmpty:"未有評分紀錄——上載設計稿或者試範例。",reportSaved:"報告 PNG 已儲存",needPro:"Pro 功能——解鎖 MGL Pro 先用到。",histCap:"免費紀錄只 keep 12 次——Pro 全部保留。",shareCopied:"分享連結已複製",weightsReset:"比重已還原預設",uploadOk:"設計稿已載入——分析用咗 ",uploadFail:"讀唔到呢個圖片檔。",sampleLoaded:"範例已載入"}};
+
+copied:"已複製",pinned:"已釘起對比",unpinned:"已取消釘起",historyEmpty:"未有評分紀錄——上載設計稿或者試範例。",reportSaved:"報告 PNG 已儲存",needPro:"Pro 功能——解鎖 MGL Pro 先用到。",histCap:"免費紀錄保留 12 次——Pro 最多保留 40 次。",shareCopied:"分享連結已複製",weightsReset:"比重已還原預設",uploadOk:"設計稿已載入——分析用咗 ",uploadFail:"讀唔到呢個圖片檔。",sampleLoaded:"範例已載入"}};
 let LANG="en";
 function T(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;}
-function applyLang(){document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(I18N[LANG][k]!==undefined)el.textContent=I18N[LANG][k];});$("langBtn").textContent=LANG==="en"?"EN":"繁中";document.documentElement.lang=LANG==="en"?"en":"zh-Hant";renderAll();}
+function applyLang(){document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(I18N[LANG][k]!==undefined)el.textContent=I18N[LANG][k];});$("langBtn").textContent=LANG==="en"?"EN":"繁中";document.documentElement.lang=LANG==="en"?"en":"zh-Hant";renderAll();const gb=$("getProBtn");if(gb&&PRO)gb.textContent="MGL Pro ✓";}
 
 /* ================= helpers / themes ================= */
 const $=id=>document.getElementById(id);
@@ -266,26 +239,19 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200);}
 function hexOf(r,g,b){return "#"+[r,g,b].map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,"0")).join("").toUpperCase();}
 
-/* ================= Pro (hardened pattern, same as Sleep/Fit Mo) ================= */
-/* NOTE: Lemon Squeezy shut down 2026-11-16/17; Paddle migration is pending.
-   This build still ships the LS test wiring, like every other tool in the
-   series — the Pro dialogs will be swapped to Paddle together, once the
-   Paddle checkout is live. */
-const CONFIG={storeId:508220,licenseValidateUrl:"https://api.lemonsqueezy.com/v1/licenses/validate",instanceName:"critique-mo",
-buyMonthly:"https://openx.lemonsqueezy.com/checkout/buy/934fa5b0-fe63-4707-b9cb-d303de1e127f",
-buyLifetime:"https://openx.lemonsqueezy.com/checkout/buy/d107e805-e8e9-42b0-9c1a-eb89078421be"};
+/* ================= Pro (standard MGL Pro module, standard module at end of body) ================= */
 let PRO=false;
-function storedPro(){try{const s=localStorage.getItem("critiquemo_pro");return s?JSON.parse(s):null;}catch(e){return null;}}
-function savePro(k){try{localStorage.setItem("critiquemo_pro",JSON.stringify({key:k}));}catch(e){}}
-function clearPro(){try{localStorage.removeItem("critiquemo_pro");}catch(e){}}
-function getProInstance(){try{let id=localStorage.getItem("critiquemo_instance");if(!id){id="critiquemo-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("critiquemo_instance",id);}return id;}catch(e){return CONFIG.instanceName;}}
-function lsValid(d){return !!(d&&d.valid&&d.license_key&&d.license_key.status==="active");}
-async function validateKey(fromModal){const inp=fromModal?$("proKeyIn2"):$("proKeyIn");const msg=fromModal?$("proMsg2"):$("proMsg");const key=inp.value.trim();if(!key){msg.textContent=T("key_bad");msg.className="msg err";return;}msg.textContent=T("key_saved");msg.className="msg";try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(lsValid(data)){savePro(key);PRO=true;refreshPro();msg.textContent=T("key_ok");msg.className="msg ok";setTimeout(()=>{closeProModal();},900);renderAll();}else{msg.textContent=T("key_bad");msg.className="msg err";}}catch(err){msg.textContent=T("key_net");msg.className="msg err";}}
-async function revalidatePro(){const s=storedPro();if(!s||!s.key)return;try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:s.key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(!lsValid(data)){clearPro();PRO=false;refreshPro();}}catch(err){/* offline grace: keep Pro until a check succeeds */}}
-function refreshPro(){buildWeights();renderCompare();renderHistory();}
-function needPro(){openProModal();toast(T("needPro"));}
-function openProModal(){$("proModal").classList.add("open");}
-function closeProModal(){$("proModal").classList.remove("open");}
+function refreshPro(){PRO=window.MGLPro?MGLPro.isPro():PRO;const b=$("getProBtn");if(b)b.textContent=PRO?"MGL Pro ✓":T("getPro");buildWeights();renderCompare();renderHistory();}
+function needPro(){if(window.MGLPro)MGLPro.open();toast(T("needPro"));return false;}
+function openProModal(){if(window.MGLPro)MGLPro.open();}
+function initPro(){
+  if(!window.MGLPro)return;
+  MGLPro.setFeatures(
+    ["Batch compare — pin up to 4 designs side by side","Contrast heatmap","Custom rubric weights","HD 2048px report PNGs","History up to 40 critiques (free keeps 12), with CSV / JSON export","Share links"],
+    ["批量對比——最多釘起 4 個設計並排比較","對比熱力圖","自訂評分比重","2048px 高清報告 PNG","最多 40 次評分紀錄（免費保留 12 次），連 CSV / JSON 匯出","分享連結"]);
+  MGLPro.onChange(()=>{refreshPro();});
+  MGLPro.init();PRO=MGLPro.isPro();
+}
 
 /* ================= state ================= */
 const DIMS=[{id:"contrast",w:.25},{id:"harmony",w:.25},{id:"balance",w:.10},{id:"whitespace",w:.15},{id:"focus",w:.25}];
@@ -499,7 +465,7 @@ function copyText(txt){if(navigator.clipboard&&navigator.clipboard.writeText){na
 function exportReport(){if(!CUR)return;const HD=PRO,scale=HD?2:1,W=1024*scale,H=1450*scale;
   const c=makeCanvas(W,H),x=c.getContext("2d");const u=v=>v*scale;
   x.fillStyle=getComputedStyle(document.body).getPropertyValue("--panel2").trim()||"#fff";x.fillRect(0,0,W,H);
-  x.fillStyle="#1d2126";x.textAlign="left";x.font="400 "+u(64)+"px 'Dela Gothic One', sans-serif";x.fillText("Critique Mo",u(56),u(104));
+  x.fillStyle="#1d2126";x.textAlign="left";x.font="400 "+u(64)+"px 'Dela Gothic One', sans-serif";x.fillText("Critique",u(56),u(104));
   x.font="400 "+u(26)+"px 'Noto Sans TC', sans-serif";x.fillStyle="#6b7280";x.fillText(S.name+" — "+new Date().toISOString().slice(0,10),u(56),u(150));
   const aw=u(400),ah=aw*($("art").height/$("art").width);x.drawImage($("art"),u(56),u(190),aw,ah);
   x.fillStyle="#1d2126";x.font="400 "+u(150)+"px 'Dela Gothic One', sans-serif";x.fillText(String(CUR.overall),u(520),u(330));
@@ -510,7 +476,7 @@ function exportReport(){if(!CUR)return;const HD=PRO,scale=HD?2:1,W=1024*scale,H=
   y+=u(20);x.font="700 "+u(30)+"px 'Noto Sans TC', sans-serif";x.fillText(LANG==="zh"?"要改邊度":"What to fix",u(56),y);y+=u(40);
   x.font="400 "+u(26)+"px 'Noto Sans TC', sans-serif";x.fillStyle="#333";
   tipsFor(CUR).slice(0,5).forEach(t=>{const line=T("dim_"+t.d)+" · "+CUR.scores[t.d]+" — "+t.x;const words=line;wrapText(x,words,u(56),y,u(912),u(36));y+=u(78);});
-  x.fillStyle="#6b7280";x.font="400 "+u(22)+"px 'Noto Sans TC', sans-serif";x.fillText("Critique Mo · openx-mo.vercel.app · "+(LANG==="zh"?"像素數學評分，唔係 AI 品味判斷":"Pixel-maths scoring, not AI taste"),u(56),H-u(48));
+  x.fillStyle="#6b7280";x.font="400 "+u(22)+"px 'Noto Sans TC', sans-serif";x.fillText("Critique · openx-mo.vercel.app · "+(LANG==="zh"?"像素數學評分，唔係 AI 品味判斷":"Pixel-maths scoring, not AI taste"),u(56),H-u(48));
   c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="critique-mo-report"+(HD?"-2048":"")+".png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(T("reportSaved"));},"image/png");}
 function wrapText(x,text,px,py,maxW,lh){const words=text.split(" ");let line="";for(const w of words){const t=line?line+" "+w:w;if(x.measureText(t).width>maxW&&line){x.fillText(line,px,py);line=w;py+=lh;}else line=t;}x.fillText(line,px,py);}
 function toggleHeat(){if(!PRO){needPro();return;}if(!CURIMG)return;HEAT=!HEAT;const old=$("heat");if(old)old.remove();if(!HEAT)return;
@@ -541,7 +507,7 @@ function loadHash(){const m=location.hash.match(/#critique=([A-Za-z0-9\-_]+)/);i
 function init(){
   loadState();
   applyTheme();applyLang();
-  if(storedPro()&&storedPro().key){PRO=true;}
+  initPro();
   $("drawerBtn").onclick=()=>$("drawer").classList.add("open");
   $("drawerClose").onclick=()=>$("drawer").classList.remove("open");
   $("langBtn").onclick=()=>{LANG=LANG==="en"?"zh":"en";applyLang();saveState();};
@@ -561,18 +527,130 @@ function init(){
   $("csvBtn").onclick=()=>{if(!PRO){needPro();return;}const rows=[["name","score","grade","date"].join(",")].concat(HISTORY.map(h=>[JSON.stringify(h.name),h.score,h.grade,h.date].join(",")));downloadText(rows.join("\n"),"critique-mo-history.csv","text/csv");};
   $("jsonBtn").onclick=()=>{if(!PRO){needPro();return;}downloadText(JSON.stringify(HISTORY,null,2),"critique-mo-history.json","application/json");};
   $("shareBtn").onclick=()=>doShare();
-  $("proKeyBtn").onclick=()=>validateKey(false);
-  $("proKeyBtn2").onclick=()=>validateKey(true);
-  $("buyBtn").onclick=()=>window.open(CONFIG.buyMonthly,"_blank");
-  $("buyBtn2").onclick=()=>window.open(CONFIG.buyMonthly,"_blank");
-  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));
-  $("proModal").addEventListener("click",e=>{if(e.target===$("proModal"))closeProModal();});
+  $("getProBtn").onclick=openProModal;
   if(!loadHash()){loadSample(S.source==="sample"&&SAMPLES.some(s=>s.id===S.sample)?S.sample:"bold");}
   if(!HISTORY.length)renderHistory();
-  revalidatePro();
 }
 function downloadText(txt,name,mime){const b=new Blob([txt],{type:mime});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 document.addEventListener("DOMContentLoaded",init);
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
 </script>
 </body>
 </html>

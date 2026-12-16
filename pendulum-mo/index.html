@@ -6,12 +6,11 @@
 <title>Pendulum — Pocket Double-Pendulum Chaos Lab</title>
 <meta name="description" content="A pocket double-pendulum chaos lab. Drag a bob, let go, and watch two pendulums that started 0.1° apart drift into completely different dances.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='5' r='3' fill='%238a867e'/%3E%3Cline x1='16' y1='5' x2='10' y2='18' stroke='%238a867e' stroke-width='2'/%3E%3Cline x1='10' y1='18' x2='22' y2='26' stroke='%238a867e' stroke-width='2'/%3E%3Ccircle cx='10' cy='18' r='3' fill='%238a867e'/%3E%3Ccircle cx='22' cy='26' r='4' fill='%23e86a7a'/%3E%3C/svg%3E">
-<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-/* ================= Pendulum Mo — Mountain Grey Lab design system =================
+/* ================= Pendulum — Mountain Grey Lab design system =================
    White / light-silver #EAEDEF / black themes, Dela Gothic One titles,
    EN default + 繁中 toggle, choice saved in localStorage. */
 :root{
@@ -161,39 +160,6 @@ input,select{ font-family:inherit; }
 .note b{ color:var(--ink); }
 hr.sep{ border:0; border-top:1px solid var(--line); }
 
-/* ---------- pro modal ---------- */
-.modal{
-  position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; padding:18px;
-  background:rgba(10,10,12,.45);
-}
-.modal.show{ display:flex; }
-.modal .box{
-  width:min(430px,94vw); max-height:88vh; overflow-y:auto;
-  background:var(--panel2); border:1px solid var(--line); border-radius:18px; padding:22px;
-  box-shadow:var(--shadow);
-}
-.modal .box h2{ font-size:20px; margin-bottom:4px; }
-.modal .box .sub{ color:var(--muted); font-size:13.5px; line-height:1.55; margin-bottom:14px; }
-.modal .box ul{ margin:0 0 14px 18px; font-size:14px; line-height:1.8; }
-.plan-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
-.plan-grid button{
-  border:1px solid var(--line); background:var(--panel); color:var(--ink);
-  border-radius:12px; padding:10px 4px; font-size:13px; font-weight:700; line-height:1.4;
-}
-.plan-grid button small{ display:block; font-weight:400; color:var(--muted); font-size:11px; }
-.key-row{ display:flex; gap:8px; }
-.key-row input{
-  flex:1; min-width:0; border:1px solid var(--line); border-radius:10px; padding:10px 12px;
-  background:var(--panel); color:var(--ink); font-size:14px;
-}
-.key-row button{
-  border:0; border-radius:10px; padding:0 16px; background:var(--ink); color:var(--bg); font-weight:700; font-size:14px;
-}
-.msg{ font-size:13px; margin-top:10px; min-height:18px; }
-.msg.err{ color:#d33; } .msg.ok{ color:#2a7a4b; }
-.modal .close-x{ float:right; border:0; background:none; font-size:22px; color:var(--muted); }
-.modal .fine{ font-size:12px; color:var(--muted); line-height:1.6; margin-top:12px; }
-
 /* ---------- toast ---------- */
 #toast{
   position:fixed; left:50%; bottom:76px; transform:translateX(-50%) translateY(20px); z-index:70;
@@ -235,10 +201,10 @@ hr.sep{ border:0; border-top:1px solid var(--line); }
     <div class="hud-card">
       <div class="row"><span id="hudModeLab">Mode</span><b id="hudMode">Twin race</b></div>
       <div class="row"><span id="hudTimeLab">Time</span><b><span id="hudTime">0.0</span> s</b></div>
-      <div class="row"><span id="hudEnergyLab">Energy</span><b><span id="hudEnergy">—</span> J</b></div>
-      <div class="row"><span id="hudFlipLab">Full flips</span><b id="hudFlips">0</b></div>
+      <div class="row"><span id="hudEnergyLab">Energy <span class="lock-tag">PRO</span></span><b><span id="hudEnergy">—</span> J</b></div>
+      <div class="row"><span id="hudFlipLab">Full flips <span class="lock-tag">PRO</span></span><b id="hudFlips">0</b></div>
       <div id="divWrap" style="display:none">
-        <div class="row"><span id="hudDivLab">Divergence Δθ</span><b><span id="hudDiv">0.0°</span></b></div>
+        <div class="row"><span id="hudDivLab">Divergence Δθ <span class="lock-tag">PRO</span></span><b><span id="hudDiv">0.0°</span></b></div>
         <div id="divBar"><div id="divFill"></div></div>
       </div>
     </div>
@@ -297,7 +263,7 @@ hr.sep{ border:0; border-top:1px solid var(--line); }
         <div class="cell"><div class="k" id="kT1">θ₁ angle</div><div class="v" id="vT1">120.0°</div></div>
         <div class="cell"><div class="k" id="kT2">θ₂ angle</div><div class="v" id="vT2">60.0°</div></div>
         <div class="cell"><div class="k" id="kW2">ω₂ speed</div><div class="v" id="vW2">0.00 <small>rad/s</small></div></div>
-        <div class="cell"><div class="k" id="kE">Energy drift</div><div class="v" id="vE">0.0%</div></div>
+        <div class="cell"><div class="k" id="kE">Energy drift <span class="lock-tag">PRO</span></div><div class="v" id="vE">0.0%</div></div>
       </div>
     </section>
 
@@ -320,41 +286,15 @@ hr.sep{ border:0; border-top:1px solid var(--line); }
     </section>
 
     <hr class="sep">
-    <p class="note" id="aboutNote"><b>Pendulum Mo</b> integrates the exact Lagrangian equations of a double pendulum with 4th-order Runge–Kutta at 240 Hz — the chaos is physical, not a numerical artefact. A double pendulum is deterministic: same start, same dance, every time. But move one bob by 0.1° and the dance is unrecognisable within seconds. That is sensitive dependence on initial conditions — the butterfly effect, on a string.</p>
+    <p class="note" id="aboutNote"><b>Pendulum</b> integrates the exact Lagrangian equations of a double pendulum with 4th-order Runge–Kutta at 240 Hz — the chaos is physical, not a numerical artefact. A double pendulum is deterministic: same start, same dance, every time. But move one bob by 0.1° and the dance is unrecognisable within seconds. That is sensitive dependence on initial conditions — the butterfly effect, on a string.</p>
     <p class="note" id="creditNote">Inspired by the classic double-pendulum demonstrations (see README). All physics is original code, computed live in your browser. No account, no upload, nothing leaves your device.</p>
   </div>
 </aside>
 
-<div class="modal" id="proModal" role="dialog" aria-label="MGL Pro">
-  <div class="box">
-    <button class="close-x" id="proClose" aria-label="Close">✕</button>
-    <h2 id="proTitle">MGL Pro</h2>
-    <p class="sub" id="proSub">Pendulum Mo is free to swing forever. Pro unlocks the deeper lab:</p>
-    <ul id="proList">
-      <li>Triple pendulum — three rods, even wilder chaos</li>
-      <li>Phase-space plot (θ₂ vs ω₂), live</li>
-      <li>Custom masses (0.2–5 kg each rod)</li>
-      <li>Trail up to 2,000 points + SVG trail export</li>
-      <li>HD PNG export at 2048px</li>
-    </ul>
-    <div class="plan-grid">
-      <button data-plan="monthly">$9.99<small>/ month</small></button>
-      <button data-plan="yearly">$88<small>/ year</small></button>
-      <button data-plan="lifetime">$166<small>one-time</small></button>
-    </div>
-    <div class="key-row">
-      <input id="proKeyIn" type="text" placeholder="OX1-XXXX-XXXX" autocomplete="off" spellcheck="false">
-      <button id="proKeyBtn">Unlock</button>
-    </div>
-    <div class="msg" id="proMsg"></div>
-    <p class="fine" id="proFine">One key works across all MGL Pro tools on this device. Keys are validated against the Mountain Grey Lab server; checkout opens Paddle. Prices in USD.</p>
-  </div>
-</div>
-
 <div id="toast"></div>
 
 <script>
-/* ================= Pendulum Mo — pocket double-pendulum chaos lab ======
+/* ================= Pendulum — pocket double-pendulum chaos lab ======
    Physics: exact Lagrangian equations for an N-link pendulum, integrated
    with classical 4th-order Runge–Kutta at 240 Hz (fixed step, accumulator).
    The chaos is physical, not a numerical artefact: energy drift is
@@ -363,16 +303,7 @@ hr.sep{ border:0; border-top:1px solid var(--line); }
 'use strict';
 const $ = id => document.getElementById(id);
 
-/* ---------------- config / Pro ---------------- */
-const CONFIG = {
-  validateUrl: "https://openx-mo.vercel.app/api/pro/validate",
-  paddleToken: "PASTE_PADDLE_CLIENT_TOKEN_HERE", /* live_… — Paddle Dashboard → Developer Tools → Authentication → Client-side token */
-  prices: { monthly: "pri_01m7kvp83vcm8er25hqqzey728", yearly: "pri_01m7kvmzv61za2am9qq5qnfp1e", lifetime: "pri_01m7kvkyw12hxegjqpkbawgcbf" }
-};
-if (window.Paddle && CONFIG.paddleToken.indexOf("PASTE_") !== 0) {
-  try { Paddle.Environment.set("production"); Paddle.Initialize({ token: CONFIG.paddleToken }); } catch (e) {}
-}
-const PRO_KEY = "pendulum-mo-pro-v1";
+/* ---------------- config ---------------- */
 const SETTINGS_KEY = "pendulum-mo-settings-v1";
 const TRAIL_FREE = 600, TRAIL_PRO = 2000;
 
@@ -395,14 +326,10 @@ en: {
   hint: "Drag a bob to aim · release to let chaos take over",
   single: "Single", twin: "Twin race",
   needPro: "That needs MGL Pro — tap ✦ Pro to unlock.",
-  key_ok: "Pro unlocked — welcome to the lab.", key_bad: "That key didn't check out. Try again?",
-  key_net: "Couldn't reach the server — you're still Pro on this device if you were before.",
-  key_saved: "Checking key…", checkoutSoon: "Checkout opens soon — Pro keys are coming with Paddle.",
   linkCopied: "Share link copied — same swing, same chaos, on any device.",
   pngSaved: "PNG saved.", svgSaved: "SVG trail saved.", resetDone: "Back to the start.",
-  proTitle: "MGL Pro", proSub: "Pendulum Mo is free to swing forever. Pro unlocks the deeper lab:",
   themeWhite: "○ White", themeSilver: "◐ Silver", themeBlack: "● Black",
-  about: "<b>Pendulum Mo</b> integrates the exact Lagrangian equations of a double pendulum with 4th-order Runge–Kutta at 240 Hz — the chaos is physical, not a numerical artefact. A double pendulum is deterministic: same start, same dance, every time. But move one bob by 0.1° and the dance is unrecognisable within seconds. That is sensitive dependence on initial conditions — the butterfly effect, on a string.",
+  about: "<b>Pendulum</b> integrates the exact Lagrangian equations of a double pendulum with 4th-order Runge–Kutta at 240 Hz — the chaos is physical, not a numerical artefact. A double pendulum is deterministic: same start, same dance, every time. But move one bob by 0.1° and the dance is unrecognisable within seconds. That is sensitive dependence on initial conditions — the butterfly effect, on a string.",
   credit: "Inspired by the classic double-pendulum demonstrations (see README). All physics is original code, computed live in your browser. No account, no upload, nothing leaves your device.",
   presets: {
     gentle: ["Gentle sway", "small angles, calm loops"],
@@ -410,8 +337,6 @@ en: {
     twin: ["Twin race", "0.1° apart — watch them split"],
     upside: ["Upside-down", "balanced on a knife edge"]
   },
-  proList: ["Triple pendulum — three rods, even wilder chaos", "Phase-space plot (θ₂ vs ω₂), live", "Custom masses (0.2–5 kg each rod)", "Trail up to 2,000 points + SVG trail export", "HD PNG export at 2048px"],
-  proFine: "One key works across all MGL Pro tools on this device. Keys are validated against the Mountain Grey Lab server; checkout opens Paddle. Prices in USD."
 },
 zh: {
   sub: "口袋雙擺混沌實驗室",
@@ -430,14 +355,10 @@ zh: {
   hint: "拖曳粒珠瞄準 · 鬆手就交畀混沌",
   single: "單擺", twin: "雙生對決",
   needPro: "呢個要 MGL Pro——撳 ✦ Pro 解鎖。",
-  key_ok: "Pro 已解鎖——歡迎入實驗室。", key_bad: "呢條 key 驗唔到，再試下？",
-  key_net: "連唔到伺服器——之前喺呢部機解鎖過嘅話，Pro 依然有效。",
-  key_saved: "驗緊 key…", checkoutSoon: "結帳就快開通——Pro key 會經 Paddle 發出。",
   linkCopied: "分享連結已複製——同一擺法、同一混沌，任何裝置都一樣。",
   pngSaved: "PNG 已儲存。", svgSaved: "SVG 軌跡已儲存。", resetDone: "返返起點。",
-  proTitle: "MGL Pro", proSub: "Pendulum Mo 免費任搖。Pro 解鎖更深嘅實驗室：",
   themeWhite: "○ 白色", themeSilver: "◐ 銀灰", themeBlack: "● 黑色",
-  about: "<b>Pendulum Mo</b> 用四階 Runge–Kutta（240 Hz）積分雙擺嘅拉格朗日精確方程——混沌係真物理，唔係數值誤差。雙擺係確定性系統：同一個起步，每次跳同一隻舞。但將其中一粒珠郁 0.1°，幾秒之後隻舞已經完全唔同樣。呢個就係對初始條件嘅敏感依賴——蝴蝶效應，掛喺一條繩上面。",
+  about: "<b>Pendulum</b> 用四階 Runge–Kutta（240 Hz）積分雙擺嘅拉格朗日精確方程——混沌係真物理，唔係數值誤差。雙擺係確定性系統：同一個起步，每次跳同一隻舞。但將其中一粒珠郁 0.1°，幾秒之後隻舞已經完全唔同樣。呢個就係對初始條件嘅敏感依賴——蝴蝶效應，掛喺一條繩上面。",
   credit: "靈感來自經典雙擺演示（見 README）。所有物理都係原創程式，喺你瀏覽器即時計算。唔使帳戶、唔上傳，乜都唔會離開你部裝置。",
   presets: {
     gentle: ["輕輕搖", "細角度， calm 迴圈"],
@@ -445,8 +366,6 @@ zh: {
     twin: ["雙生對決", "差 0.1°——睇佢哋點分開"],
     upside: ["倒吊", "喺刀鋒上面平衡"]
   },
-  proList: ["三節擺——三條桿，混沌更狂野", "相空間圖（θ₂ 對 ω₂），即時", "自訂質量（每節 0.2–5 kg）", "軌跡長達 2,000 點＋SVG 軌跡匯出", "2048px 高清 PNG 匯出"],
-  proFine: "一條 key 喺呢部機上面所有 MGL Pro 工具通用。Key 會經 Mountain Grey Lab 伺服器驗證；結帳用 Paddle。價錢以美元計。"
 }};
 let lang = "en";
 const T = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
@@ -463,7 +382,7 @@ const state = {
   lang: "en", theme: "silver",
   mode: "twin",           // 'single' | 'twin'
   triple: false,          // Pro: 3 links
-  preset: "twin",
+  preset: "wild",
   L: [1, 1, 1], m: [1, 1, 1], g: 9.81, damp: 0,
   speed: 1, trailMax: TRAIL_FREE, trailMode: "bob2",
   playing: true, t: 0,
@@ -572,33 +491,9 @@ function positions(s) {
 }
 function wrapPi(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
 
-/* ---------------- Pro storage / validation (Paddle OX1 pattern) ---------------- */
-function storedPro() { try { return JSON.parse(localStorage.getItem(PRO_KEY) || "null"); } catch (e) { return null; } }
-function savePro(key) { try { localStorage.setItem(PRO_KEY, JSON.stringify({ key, at: Date.now() })); } catch (e) {} }
-function clearPro() { try { localStorage.removeItem(PRO_KEY); } catch (e) {} }
-async function validateKey(key) {
-  const res = await fetch(CONFIG.validateUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) });
-  let data = null; try { data = await res.json(); } catch (e) {}
-  if (data && data.valid === true) { savePro(key); state.PRO = true; refreshPro(); $("proMsg").textContent = T("key_ok"); $("proMsg").className = "msg ok"; setTimeout(() => $("proModal").classList.remove("show"), 900); }
-  else { $("proMsg").textContent = T("key_bad"); $("proMsg").className = "msg err"; }
-}
-async function revalidatePro() {
-  const s = storedPro(); if (!s || !s.key) return;
-  try {
-    const res = await fetch(CONFIG.validateUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: s.key }) });
-    let data = null; try { data = await res.json(); } catch (e) {}
-    if (!(data && data.valid === true)) { clearPro(); state.PRO = false; refreshPro(); }
-    else { state.PRO = true; refreshPro(); }
-  } catch (err) { state.PRO = true; refreshPro(); /* offline grace */ }
-}
-function needPro() { $("proMsg").textContent = ""; $("proMsg").className = "msg"; $("proModal").classList.add("show"); toast(T("needPro")); }
-function openCheckout(plan) {
-  const priceId = CONFIG.prices[plan]; if (!priceId) return;
-  if (!window.Paddle || CONFIG.paddleToken.indexOf("PASTE_") === 0) {
-    const m = $("proMsg"); if (m) { m.textContent = T("checkoutSoon"); m.className = "msg err"; } return;
-  }
-  Paddle.Checkout.open({ items: [{ priceId, quantity: 1 }] });
-}
+/* ---------------- Pro (standard MGL Pro module, below) ---------------- */
+const PRO_PRESETS = ["twin", "upside"];
+function needPro() { toast(T("needPro")); if (window.MGLPro) MGLPro.open(); }
 function refreshPro() {
   $("proBtn").textContent = state.PRO ? "✦ Pro ✓" : "✦ Pro";
   $("proBtn").classList.toggle("unlocked", state.PRO);
@@ -606,7 +501,9 @@ function refreshPro() {
   $("inTrail").max = state.PRO ? TRAIL_PRO : TRAIL_FREE;
   if (!state.PRO && state.trailMax > TRAIL_FREE) { state.trailMax = TRAIL_FREE; $("inTrail").value = TRAIL_FREE; $("valTrail").textContent = TRAIL_FREE; }
   if (!state.PRO && state.triple) { state.triple = false; resetSim(); }
+  if (!state.PRO && PRO_PRESETS.includes(state.preset)) { state.preset = "wild"; if (state.p) resetSim("wild"); }
   $("phaseSec").style.display = state.PRO ? "" : "none";
+  buildPresets();
   buildModeSeg();
 }
 
@@ -771,22 +668,22 @@ function loop(ts) {
 }
 function updateHud() {
   $("hudTime").textContent = state.t.toFixed(1);
-  $("hudFlips").textContent = state.flips;
+  $("hudFlips").textContent = state.PRO ? state.flips : "—";
   if (state.p) {
     const E = energy(state.p);
     if (state.E0 === null) state.E0 = E;
-    $("hudEnergy").textContent = E.toFixed(2);
+    $("hudEnergy").textContent = state.PRO ? E.toFixed(2) : "—";
     $("vT1").textContent = (wrapPi(state.p.th[0]) * 180 / Math.PI).toFixed(1) + "°";
     $("vT2").textContent = (wrapPi(state.p.th[1]) * 180 / Math.PI).toFixed(1) + "°";
     $("vW2").innerHTML = state.p.w[1].toFixed(2) + " <small>rad/s</small>";
     const drift = state.E0 !== 0 ? Math.abs(E - state.E0) / Math.abs(state.E0) * 100 : 0;
-    $("vE").textContent = drift.toFixed(1) + "%";
+    $("vE").textContent = state.PRO ? drift.toFixed(1) + "%" : "—";
   }
   if (state.mode === "twin" && state.p && state.p2) {
     const d = (Math.abs(wrapPi(state.p.th[0] - state.p2.th[0])) + Math.abs(wrapPi(state.p.th[1] - state.p2.th[1]))) * 180 / Math.PI;
     $("divWrap").style.display = "";
-    $("hudDiv").textContent = d.toFixed(1) + "°";
-    $("divFill").style.width = Math.min(100, d / 180 * 100) + "%";
+    $("hudDiv").textContent = state.PRO ? d.toFixed(1) + "°" : "—";
+    $("divFill").style.width = (state.PRO ? Math.min(100, d / 180 * 100) : 0) + "%";
   } else {
     $("divWrap").style.display = "none";
   }
@@ -901,7 +798,7 @@ function renderSceneTo(targetCtx, W, H) {
   if (state.p) drawPend(state.p, state.trails, false);
   targetCtx.fillStyle = cols.text;
   targetCtx.font = "700 22px 'Dela Gothic One', sans-serif";
-  targetCtx.fillText("Pendulum Mo", 20, H - 44);
+  targetCtx.fillText("Pendulum", 20, H - 44);
   targetCtx.font = "14px 'Noto Sans TC', sans-serif";
   targetCtx.fillText("t = " + state.t.toFixed(1) + " s · openx-mo.vercel.app/pendulum-mo/", 20, H - 18);
   CW = saveCW; CH = saveCH; PX = savePX; PY = savePY; SCALE = saveSCALE;
@@ -1006,8 +903,9 @@ function buildPresets() {
   Object.keys(PRESETS).forEach(key => {
     const b = document.createElement("button");
     b.type = "button"; b.dataset.preset = key;
-    b.innerHTML = T("presets")[key][0] + "<small>" + T("presets")[key][1] + "</small>";
-    b.onclick = () => { resetSim(key); };
+    b.innerHTML = T("presets")[key][0] + (PRO_PRESETS.includes(key) ? ' <span class="lock-tag">PRO</span>' : "") + "<small>" + T("presets")[key][1] + "</small>";
+    if (key === state.preset) b.classList.add("on");
+    b.onclick = () => { if (PRO_PRESETS.includes(key) && !state.PRO) { needPro(); return; } resetSim(key); };
     grid.appendChild(b);
   });
 }
@@ -1054,7 +952,7 @@ function applyLang() {
   $("trailBoth").textContent = T("trailBoth");
   $("trailOff").textContent = T("trailOff");
   $("kT1").textContent = T("kT1"); $("kT2").textContent = T("kT2");
-  $("kW2").textContent = T("kW2"); $("kE").textContent = T("kE");
+  $("kW2").textContent = T("kW2"); $("kE").innerHTML = T("kE") + ' <span class="lock-tag">PRO</span>';
   $("phaseNote").textContent = T("phaseNote");
   $("copyLinkBtn").textContent = T("copyLink");
   $("pngBtn").textContent = T("png");
@@ -1062,14 +960,10 @@ function applyLang() {
   $("svgBtn").innerHTML = T("svg") + ' <span class="lock-tag">PRO</span>';
   $("hudModeLab").textContent = T("hudMode");
   $("hudTimeLab").textContent = T("hudTime");
-  $("hudEnergyLab").textContent = T("hudEnergy");
-  $("hudFlipLab").textContent = T("hudFlip");
-  $("hudDivLab").textContent = T("hudDiv");
+  $("hudEnergyLab").innerHTML = T("hudEnergy") + ' <span class="lock-tag">PRO</span>';
+  $("hudFlipLab").innerHTML = T("hudFlip") + ' <span class="lock-tag">PRO</span>';
+  $("hudDivLab").innerHTML = T("hudDiv") + ' <span class="lock-tag">PRO</span>';
   $("hint").textContent = T("hint");
-  $("proTitle").textContent = T("proTitle");
-  $("proSub").textContent = T("proSub");
-  $("proFine").textContent = T("proFine");
-  $("proList").innerHTML = T("proList").map(x => "<li>" + x + "</li>").join("");
   $("aboutNote").innerHTML = T("about");
   $("creditNote").textContent = T("credit");
   $("hudMode").textContent = T(state.mode === "twin" ? "twin" : "single") + (state.triple ? " ×3" : "");
@@ -1104,14 +998,10 @@ function bindSlider(id, fn) {
 function init() {
   loadSettings();
   lang = state.lang;
-  // Pro first (hash may reference triple)
-  const saved = storedPro();
-  if (saved && saved.key) { state.PRO = true; }
   applyTheme();
   applyLang();
   buildModeSeg();
   refreshPro();
-  revalidatePro();
   bindSlider("inL1", v => { state.L[0] = v; });
   bindSlider("inL2", v => { state.L[1] = v; });
   bindSlider("inG", v => { state.g = v; });
@@ -1147,20 +1037,10 @@ function init() {
   $("pngBtn").onclick = () => exportPNG(1024);
   $("pngHdBtn").onclick = () => { if (!state.PRO) { needPro(); return; } exportPNG(2048); };
   $("svgBtn").onclick = exportSVG;
-  $("proBtn").onclick = () => { $("proMsg").textContent = ""; $("proMsg").className = "msg"; $("proModal").classList.add("show"); };
-  $("proClose").onclick = () => $("proModal").classList.remove("show");
-  $("proModal").addEventListener("click", e => { if (e.target === $("proModal")) $("proModal").classList.remove("show"); });
-  document.querySelectorAll(".plan-grid button").forEach(b => b.onclick = () => openCheckout(b.dataset.plan));
-  $("proKeyBtn").onclick = async () => {
-    const key = $("proKeyIn").value.trim();
-    if (!key) { $("proMsg").textContent = T("key_bad"); $("proMsg").className = "msg err"; return; }
-    $("proMsg").textContent = T("key_saved"); $("proMsg").className = "msg";
-    try { await validateKey(key); }
-    catch (err) { $("proMsg").textContent = T("key_net"); $("proMsg").className = "msg err"; }
-  };
+  $("proBtn").onclick = () => { if (window.MGLPro) MGLPro.open(); };
   window.addEventListener("resize", resize);
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") { closeDrawer(); $("proModal").classList.remove("show"); }
+    if (e.key === "Escape") { closeDrawer(); }
     if (e.key === " ") { e.preventDefault(); $("playBtn").click(); }
   });
   syncInputs();
@@ -1172,6 +1052,132 @@ function init() {
 }
 function closeDrawer() { $("drawer").classList.remove("open"); $("scrim").classList.remove("show"); }
 init();
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
+</script>
+<script>
+MGLPro.setFeatures(
+  ["Triple pendulum — three rods, even wilder chaos", "Phase-space plot (θ₂ vs ω₂), live", "Custom masses (0.2–5 kg each rod)", "Trail up to 2,000 points + SVG trail export", "HD PNG export at 2048px", "Twin race + Upside-down presets", "Advanced readouts — energy, flips & divergence"],
+  ["三節擺——三條桿，混沌更狂野", "相空間圖（θ₂ 對 ω₂），即時", "自訂質量（每節 0.2–5 kg）", "軌跡長達 2,000 點＋SVG 軌跡匯出", "2048px 高清 PNG 匯出", "雙生對決＋倒吊預設", "進階讀數——能量、翻轉次數同分歧"]);
+MGLPro.onChange(function (p) { state.PRO = p; refreshPro(); });
+MGLPro.init();
+refreshPro();
 </script>
 </body>
 </html>

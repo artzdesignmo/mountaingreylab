@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -96,16 +95,6 @@ header>*{pointer-events:auto}
 #resultItem{font-size:34px;line-height:1.3;margin:14px 0 4px;word-break:break-word}
 #resultMeta{font-size:13px;color:var(--muted);margin-bottom:18px}
 .rowbtns{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
-.passrow{display:flex;gap:8px;margin:16px 0 8px}
-.passrow input{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);padding:0 12px;font-size:14px;outline:none}
-.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.plan{border:1px solid var(--line);border-radius:12px;padding:12px 6px;background:var(--panel2)}
-.plan b{display:block;font-size:15px}
-.plan span{font-size:12px;color:var(--muted)}
-.plan button{margin-top:8px;width:100%}
-.msg{font-size:13px;min-height:20px;margin-top:6px}
-.msg.ok{color:var(--green)}
-.msg.err{color:var(--red)}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);z-index:60;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:88vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #confetti{position:fixed;inset:0;z-index:55;pointer-events:none}
@@ -187,18 +176,6 @@ header>*{pointer-events:auto}
   <div class="rowbtns"><button class="btn" id="againBtn">Draw again</button><button class="btn ghost" id="resultClose">Close</button></div>
 </div></div>
 
-<div class="modal" id="proModal"><div class="sheet">
-  <h2 class="dela">MGL Pro</h2>
-  <p id="proBlurb">Pro unlocks breakfast, afternoon tea and dinner, all 12 crystal balls and unlimited list items.</p>
-  <div class="passrow"><input type="text" id="proKeyIn" placeholder="Paste your license key" autocomplete="off"><button class="btn small" id="validateKeyBtn">Validate</button></div>
-  <div class="msg" id="proMsg"></div>
-  <div class="plans">
-    <div class="plan"><b>Monthly</b><span>US$9.99 / mo</span><button class="btn small" data-plan="monthly">Buy</button></div>
-    <div class="plan"><b>Yearly</b><span>US$88 / yr</span><button class="btn small" data-plan="yearly">Buy</button></div>
-    <div class="plan"><b>Lifetime</b><span>US$166 once</span><button class="btn small" data-plan="lifetime">Buy</button></div>
-  </div>
-  <div class="rowbtns"><button class="btn ghost" id="proClose">Close</button></div>
-</div></div>
 
 <canvas id="confetti"></canvas>
 <div id="toast"></div>
@@ -209,14 +186,6 @@ import * as THREE from 'three';
 /* ================= config ================= */
 const $ = id => document.getElementById(id);
 const FREE_MAX = 8;
-const CONFIG = {
-  validateUrl: "https://openx-mo.vercel.app/api/pro/validate",
-  paddleToken: "PASTE_PADDLE_CLIENT_TOKEN_HERE", /* live_… — Paddle Dashboard → Developer Tools → Authentication → Client-side token */
-  prices: { monthly: "pri_01m7kvp83vcm8er25hqqzey728", yearly: "pri_01m7kvmzv61za2am9qq5qnfp1e", lifetime: "pri_01m7kvkyw12hxegjqpkbawgcbf" }
-};
-if (window.Paddle && CONFIG.paddleToken.indexOf("PASTE_") !== 0) {
-  try { Paddle.Environment.set("production"); Paddle.Initialize({ token: CONFIG.paddleToken }); } catch (e) {}
-}
 
 /* ================= i18n ================= */
 const I18N = {
@@ -234,10 +203,6 @@ en: {
   ballBlurb: { free: "the classic ball", pro: "Pro ball" },
   resultTitle: "The ball has spoken", again: "Draw again", close: "Close",
   resultMeta: (meal, ball) => `${meal} · ${ball}`,
-  proBlurb: "Pro unlocks breakfast, afternoon tea and dinner, all 12 crystal balls and unlimited list items.",
-  key_ok: "Pro unlocked — welcome aboard.", key_bad: "That key did not validate. Check it and try again.",
-  key_net: "Could not reach the license server. Check your connection and try again.",
-  key_saved: "Checking your key…", checkoutSoon: "Checkout opens soon — Pro keys are coming to Eat Mo.",
   proActive: "Pro is active on this device.", needPro: "That is a Pro feature — unlock MGL Pro to use it.",
   added: "Added", removed: "Removed", empty: "Type something first", dup: "Already on the list",
   full: "Free lists hold 8 items — go Pro for unlimited", resetDone: "List reset to defaults",
@@ -258,10 +223,6 @@ zh: {
   ballBlurb: { free: "經典水晶球", pro: "Pro 水晶球" },
   resultTitle: "水晶球話你知", again: "再抽一次", close: "關閉",
   resultMeta: (meal, ball) => `${meal} · ${ball}`,
-  proBlurb: "Pro 解鎖早餐、下午茶同晚餐、全部 12 隻水晶球，仲有無上限清單。",
-  key_ok: "Pro 已解鎖，歡迎加入。", key_bad: "呢條 key 驗證唔到，再檢查一次。",
-  key_net: "連唔到授權伺服器，檢查網絡再試一次。",
-  key_saved: "驗證緊你嘅 key…", checkoutSoon: "結帳功能即將開通 —— Pro key 好快嚟到 Eat Mo。",
   proActive: "呢部裝置已啟用 Pro。", needPro: "呢個係 Pro 功能 —— 解鎖 MGL Pro 先用得。",
   added: "已加入", removed: "已移除", empty: "先打啲嘢", dup: "已經喺清單入面",
   full: "免費清單最多 8 項 —— Pro 無上限", resetDone: "已恢復預設清單",
@@ -316,7 +277,7 @@ const state = {
   meal: store.get("eatmo_meal", "lunch"),
   ballId: store.get("eatmo_ball", "clear"),
   lists: store.get("eatmo_lists_v1", null),
-  taps: 0, exploded: false, PRO: false
+  taps: 0, exploded: false
 };
 if (!state.lists) { state.lists = JSON.parse(JSON.stringify(DEFAULTS[state.lang])); store.set("eatmo_lists_v1", state.lists); }
 if (!MEALS.some(m => m.id === state.meal)) state.meal = "lunch";
@@ -332,47 +293,21 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
 }
 
-/* ================= Pro ================= */
-function storedPro() { const s = store.get("eatmo_pro", null); return s && s.key ? s : null; }
-function savePro(k) { store.set("eatmo_pro", { key: k, at: Date.now() }); }
-function clearPro() { try { localStorage.removeItem("eatmo_pro"); } catch (e) {} }
+/* ================= MGL Pro (standard module) ================= */
 function refreshPro() {
-  $("proBtn").textContent = state.PRO ? "Pro ✓" : "Pro";
-  $("proBtn").classList.toggle("on", state.PRO);
-  const pm = $("proMsg"); if (state.PRO) pm.textContent = T("proActive");
+  const pro = MGLPro.isPro();
+  $("proBtn").textContent = pro ? "Pro ✓" : "Pro";
+  $("proBtn").classList.toggle("on", pro);
   renderMeals(); renderLimit();
 }
-async function validateKey() {
-  const inp = $("proKeyIn"), msg = $("proMsg"), key = inp.value.trim();
-  if (!key) { msg.textContent = T("key_bad"); msg.className = "msg err"; return; }
-  msg.textContent = T("key_saved"); msg.className = "msg";
-  try {
-    const res = await fetch(CONFIG.validateUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) });
-    let data = null; try { data = await res.json(); } catch (e) {}
-    if (data && data.valid === true) {
-      savePro(key); state.PRO = true; refreshPro();
-      msg.textContent = T("key_ok"); msg.className = "msg ok";
-      setTimeout(() => $("proModal").classList.remove("show"), 900);
-      renderAll();
-    } else { msg.textContent = T("key_bad"); msg.className = "msg err"; }
-  } catch (err) { msg.textContent = T("key_net"); msg.className = "msg err"; }
-}
-async function revalidatePro() {
-  const s = storedPro(); if (!s || !s.key) return;
-  try {
-    const res = await fetch(CONFIG.validateUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: s.key }) });
-    let data = null; try { data = await res.json(); } catch (e) {}
-    if (!(data && data.valid === true)) { clearPro(); state.PRO = false; refreshPro(); }
-    else { state.PRO = true; refreshPro(); }
-  } catch (err) { state.PRO = true; refreshPro(); /* offline grace: keep Pro until a check succeeds */ }
-}
-function needPro() { $("proMsg").textContent = ""; $("proMsg").className = "msg"; $("proModal").classList.add("show"); }
-function openCheckout(plan) {
-  const priceId = CONFIG.prices[plan]; if (!priceId) return;
-  if (!window.Paddle || CONFIG.paddleToken.indexOf("PASTE_") === 0) {
-    const m = $("proMsg"); if (m) { m.textContent = T("checkoutSoon"); m.className = "msg err"; } return;
-  }
-  Paddle.Checkout.open({ items: [{ priceId, quantity: 1 }] });
+function needPro() { MGLPro.open(); toast(T("needPro")); }
+function setupPro() {
+  MGLPro.setFeatures(
+    ["Breakfast, afternoon tea and dinner lists", "All 12 crystal balls", "Unlimited list items (free: 8 per list)"],
+    ["早餐、下午茶同晚餐清單", "全部 12 隻水晶球", "無上限清單項目（免費：每張清單 8 項）"]);
+  MGLPro.onChange(() => { refreshPro(); renderAll(); });
+  MGLPro.init();
+  refreshPro();
 }
 
 /* ================= meals & lists ================= */
@@ -388,7 +323,7 @@ function renderMeals() {
   });
 }
 function selectMeal(id) {
-  if (!isFreeMeal(id) && !state.PRO) { needPro(); return; }
+  if (!isFreeMeal(id) && !MGLPro.isPro()) { needPro(); return; }
   state.meal = id; store.set("eatmo_meal", id);
   resetBall(); renderMeals(); renderDrawer(); renderHud();
 }
@@ -405,7 +340,7 @@ function renderChips() {
 }
 function renderLimit() {
   const n = curList().length;
-  $("limitLine").textContent = state.PRO ? T("limitPro")(n) : T("limitFree")(n, FREE_MAX);
+  $("limitLine").textContent = MGLPro.isPro() ? T("limitPro")(n) : T("limitFree")(n, FREE_MAX);
 }
 function renderDrawer() {
   $("drawerTitle").textContent = T("listTitle")(mealName(state.meal));
@@ -417,7 +352,7 @@ function addItem(raw) {
   const text = (raw || "").trim();
   if (!text) { toast(T("empty")); return; }
   if (curList().includes(text)) { toast(T("dup")); return; }
-  if (!state.PRO && curList().length >= FREE_MAX) { toast(T("full")); needPro(); return; }
+  if (!MGLPro.isPro() && curList().length >= FREE_MAX) { toast(T("full")); needPro(); return; }
   state.lists[state.meal].push(text); saveLists();
   renderChips(); renderLimit(); renderHud(); toast(T("added"));
 }
@@ -443,7 +378,6 @@ function applyI18n() {
   $("resultTitle").textContent = T("resultTitle");
   $("againBtn").textContent = T("again");
   $("resultClose").textContent = T("close");
-  $("proBlurb").textContent = T("proBlurb");
   $("fbTitle").textContent = T("fbTitle");
   $("fbText").textContent = T("fbText");
   $("fbDraw").textContent = T("fbDraw");
@@ -833,7 +767,7 @@ function resetBall() {
 function selectBall(id) {
   if (!ballDef(id)) return;
   const def = ballDef(id);
-  if (!def.free && !state.PRO) { needPro(); return; }
+  if (!def.free && !MGLPro.isPro()) { needPro(); return; }
   state.ballId = id; store.set("eatmo_ball", id);
   resetBall(); renderHud(); renderRackLabel();
 }
@@ -1094,11 +1028,7 @@ $("themeBtn").onclick = () => {
 $("ballBtn").onclick = () => { $("rack").classList.contains("show") ? closeRack() : openRack(); };
 $("rackClose").onclick = closeRack;
 $("rackUse").onclick = () => { if (rackSelectedId) selectBall(rackSelectedId); closeRack(); };
-$("proBtn").onclick = () => { $("proMsg").textContent = ""; $("proMsg").className = "msg"; $("proModal").classList.add("show"); };
-$("proClose").onclick = () => $("proModal").classList.remove("show");
-$("validateKeyBtn").onclick = validateKey;
-$("proKeyIn").addEventListener("keydown", ev => { if (ev.key === "Enter") validateKey(); });
-document.querySelectorAll(".plan button").forEach(b => b.onclick = () => openCheckout(b.dataset.plan));
+$("proBtn").onclick = () => { if (MGLPro.isPro()) toast(T("proActive")); else MGLPro.open(); };
 $("againBtn").onclick = () => { $("resultModal").classList.remove("show"); resetBall(); };
 $("resultClose").onclick = () => { $("resultModal").classList.remove("show"); resetBall(); };
 
@@ -1106,45 +1036,127 @@ $("resultClose").onclick = () => { $("resultModal").classList.remove("show"); re
 applyTheme();
 applyI18n();
 initStage();
-revalidatePro();
+setupPro();
 renderAll();
 
-/* test hooks (not part of the UI) */
-window.__eatmo = {
-  state, MEALS, BALLS,
-  tap: () => tapBall(null),
-  selectMeal, selectBall, addItem, resetBall, openRack,
-  webgl: () => webglOK,
-  iridescence: () => (ballMesh ? ballMesh.material.iridescence : 0),
-  transmission: () => (ballMesh ? ballMesh.material.transmission : 0),
-  faceted: () => !!(ballMesh && ballMesh.material.flatShading),
-  backdropSpots: () => (backdropGroup ? backdropGroup.children.length : 0),
-  haloRadius: () => (haloMesh ? haloMesh.geometry.parameters.radius : 0),
-  coresHidden: () => !!(coreMesh && innerCore && !coreMesh.visible && !innerCore.visible),
-  hlHidden: () => !!(hlSprite && !hlSprite.visible),
-  haloHidden: () => !!(haloMesh && !haloMesh.visible),
-  ballVisible: () => !!(ballGroup && ballGroup.visible),
-  crackCount: () => (crackGroup ? crackGroup.children.length : 0),
-  rackBallCount: () => rackBalls.length,
-  rackCentre: () => BALLS[Math.round(rackTarget)].id,
-  rackCentreScale: () => { const s = rackBalls[Math.round(rackOffset)]; return s ? s.scale.x : 0; },
-  rackSpacing: () => RACK_SPACING,
-  selRingHidden: () => !!(selRing && !selRing.visible),
-  rackSlogan: () => { const el = document.getElementById('rackSlogan'); return el ? el.textContent : ''; },
-  mainSlogan: () => { const el = document.getElementById('mainSlogan'); return el ? el.textContent : ''; },
-  rackAspectOk: () => { const c = document.getElementById('rackCanvas'); return !!rackCamera && !!c && Math.abs(rackCamera.aspect - c.clientWidth / c.clientHeight) < 0.01; },
-  rackNoCore: () => rackBalls.every(m => !m.userData.core),
-  rackBackdropSpots: () => (rackBackdropGroup ? rackBackdropGroup.children.length : 0),
-  rackBallScreen: (id) => {
-    if (!rackInitDone) return null;
-    const m = rackBalls.find(b => b.userData.ballId === id);
-    if (!m) return null;
-    const v = new THREE.Vector3(); m.getWorldPosition(v); v.project(rackCamera);
-    const r = $("rackCanvas").getBoundingClientRect();
-    return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
-  },
-  shards: () => shards.length
-};
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Fish — Pocket Aquarium</title>
-<meta name="description" content="Fish Mo — a pocket aquarium. Build a large living fish tank in your browser: add fish by species and colour, shrimp, jellyfish and decorations, feed them and watch them swim. Local-first, no account, no cloud.">
+<meta name="description" content="Fish — a pocket aquarium. Build a large living fish tank in your browser: add fish by species and colour, shrimp, jellyfish and decorations, feed them and watch them swim. Local-first, no account, no cloud.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -27,7 +27,6 @@ header .sp{flex:1}
 header .stat{font-size:12px;color:var(--muted);white-space:nowrap}
 .iconbtn{background:none;border:1px solid var(--line);border-radius:9px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;color:var(--icon);font-size:16px;line-height:1;flex:none}
 .iconbtn:hover{border-color:var(--icon)}
-.probtn{background:var(--ink);color:var(--bg);border:none;border-radius:9px;padding:8px 13px;font-weight:700;font-size:13px;flex:none}
 .coffee{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--line);border-radius:9px;flex:none}
 .coffee svg{display:block}
 /* tank */
@@ -57,7 +56,6 @@ header .stat{font-size:12px;color:var(--muted);white-space:nowrap}
 .bigbtn{width:100%;padding:12px;border:none;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;margin-top:16px}
 .ghostbtn{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;font-size:13px;margin-top:8px}
 .ghostbtn:disabled{opacity:.45;cursor:not-allowed}
-.protag{display:inline-block;font-size:10px;font-weight:700;background:var(--gold);color:#fff;border-radius:5px;padding:2px 5px;margin-left:4px;vertical-align:middle}
 .seg{display:flex;gap:6px;margin-top:8px}
 .seg button{flex:1;padding:9px 4px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:13px}
 .seg button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -74,19 +72,6 @@ header .stat{font-size:12px;color:var(--muted);white-space:nowrap}
 .selcard .row{display:flex;gap:8px;margin-top:8px}
 .selcard .row button{flex:1;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:13px}
 .selcard .row button.danger{color:#c0392b}
-/* modal */
-.modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
-.modal.open{display:flex}
-.mbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:420px;width:100%;padding:22px;position:relative}
-.mbox h2{font-size:18px;margin-bottom:6px}
-.mbox p{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px}
-.mbox .plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.mbox .plan{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--bg)}
-.mbox .plan b{font-size:16px}
-.mbox .plan div{font-size:12px;color:var(--muted);margin-top:3px}
-.mbox .plan button{margin-top:10px;width:100%;padding:9px;border:none;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700}
-.msg{font-size:13px;min-height:18px;margin-top:8px}
-.msg.err{color:#c0392b} .msg.ok{color:#2e8b57}
 footer{position:fixed;left:0;right:0;bottom:0;z-index:5;text-align:center;font-size:11px;color:rgba(255,255,255,.75);padding:4px;pointer-events:none}
 @media (max-width:720px){
   header h1{font-size:16px}
@@ -105,7 +90,6 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:5;text-align:center;font-s
   <button class="iconbtn" id="feedBtn" title="Feed" aria-label="Feed">🍤</button>
   <button class="iconbtn" id="themeBtn" title="Theme" aria-label="Theme">◐</button>
   <button class="iconbtn" id="langBtn" title="Language" aria-label="Language">EN</button>
-  <button class="probtn" id="proBtn">Pro</button>
   <a class="coffee" href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener" title="Buy Me a Coffee" aria-label="Buy Me a Coffee"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a867e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg></a>
 </header>
 
@@ -125,7 +109,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:5;text-align:center;font-s
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer">
   <button class="iconbtn closeX" id="drawerClose" aria-label="Close">✕</button>
-  <h2>Fish Mo</h2>
+  <h2>Fish</h2>
   <p class="hint" data-i18n="drawerHint">Build your own living aquarium. Everything is drawn live with code — no photos, no downloads.</p>
 
   <h3 data-i18n="addFish">Add fish</h3>
@@ -138,7 +122,6 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:5;text-align:center;font-s
     <button id="qtyMinus" aria-label="Fewer">−</button><b id="qtyVal">1</b><button id="qtyPlus" aria-label="More">＋</button>
   </div>
   <button class="bigbtn" id="addFishBtn">＋ <span data-i18n="addFishBtn">Add fish</span></button>
-  <p class="hint" id="fishLimitNote" style="margin-top:6px"></p>
 
   <h3 data-i18n="addLife">Other sea life</h3>
   <div class="grid" id="lifeGrid"></div>
@@ -151,8 +134,8 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:5;text-align:center;font-s
   <label data-i18n="scene">Scene</label>
   <div class="seg" id="sceneSeg">
     <button data-scene="day">☀️ <span data-i18n="day">Day</span></button>
-    <button data-scene="night">🌙 <span data-i18n="night">Night</span><span class="protag">PRO</span></button>
-    <button data-scene="abyss">🕳️ <span data-i18n="abyss">Abyss</span><span class="protag">PRO</span></button>
+    <button data-scene="night">🌙 <span data-i18n="night">Night</span></button>
+    <button data-scene="abyss">🕳️ <span data-i18n="abyss">Abyss</span></button>
   </div>
   <button class="ghostbtn" id="feedBtn2">🍤 <span data-i18n="feed">Feed the fish</span></button>
   <button class="ghostbtn" id="shuffleBtn">🎲 <span data-i18n="shuffle">Shuffle tank</span></button>
@@ -163,28 +146,13 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:5;text-align:center;font-s
 
   <h3 data-i18n="data">Data</h3>
   <button class="ghostbtn" id="exportBtn">🖼️ <span data-i18n="exportPng">Export PNG snapshot</span></button>
-  <button class="ghostbtn" id="shareBtn">🔗 <span data-i18n="share">Share tank link</span><span class="protag">PRO</span></button>
+  <button class="ghostbtn" id="shareBtn">🔗 <span data-i18n="share">Share tank link</span></button>
   <button class="ghostbtn" id="resetBtn">↺ <span data-i18n="reset">Reset to starter tank</span></button>
   <p class="hint" style="margin-top:14px" data-i18n="localNote">Local-first: your tank lives in this browser only. No account, no cloud, no tracking.</p>
 </aside>
 
-<div class="modal" id="proModal">
-  <div class="mbox">
-    <button class="iconbtn closeX" id="proClose" aria-label="Close">✕</button>
-    <h2>Fish Mo <span class="protag">PRO</span></h2>
-    <p data-i18n="proPitch">Unlock all 8 fish species, unlimited fish, jellyfish, snails and starfish, every decoration, Night and Abyss scenes, HD PNG (2048px) and shareable tank links.</p>
-    <div class="plans">
-      <div class="plan"><b data-i18n="monthly">Monthly</b><div>US$5.99 / mo</div><button data-buy="monthly" data-i18n="buyMonthly">Get Monthly</button></div>
-      <div class="plan"><b data-i18n="lifetime">Lifetime</b><div>US$59.99 once</div><button data-buy="lifetime" data-i18n="buyLifetime">Get Lifetime</button></div>
-    </div>
-    <label for="proKeyIn" data-i18n="keyLabel">Already have a Pro key? Paste it here:</label>
-    <input id="proKeyIn" type="text" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX">
-    <button class="bigbtn" id="validateBtn" data-i18n="validate">Validate key</button>
-    <div class="msg" id="proMsg"></div>
-  </div>
-</div>
 
-<footer>© 2026 Fish Mo contributors. All rights reserved. · <a href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener">Buy Me a Coffee</a></footer>
+<footer>© 2026 Mountain Grey Lab. All rights reserved. · <a href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener">Buy Me a Coffee</a></footer>
 <script>
 "use strict";
 function $(id){return document.getElementById(id);}
@@ -196,23 +164,6 @@ function rand(a,b){return a+Math.random()*(b-a);}
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
 function angNorm(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;}
 
-/* ============ Pro (Lemon Squeezy test wiring — same hardened pattern as Budget/Robo/Signal/Cipher/AI Persona) ============ */
-const CONFIG={storeId:508220,licenseValidateUrl:"https://api.lemonsqueezy.com/v1/licenses/validate",instanceName:"fish-mo",
-buyMonthly:"https://openx.lemonsqueezy.com/checkout/buy/934fa5b0-fe63-4707-b9cb-d303de1e127f",
-buyLifetime:"https://openx.lemonsqueezy.com/checkout/buy/d107e805-e8e9-42b0-9c1a-eb89078421be"};
-let PRO=false;
-function storedPro(){try{const s=localStorage.getItem("fishmo_pro");return s?JSON.parse(s):null;}catch(e){return null;}}
-function savePro(k){try{localStorage.setItem("fishmo_pro",JSON.stringify({key:k}));}catch(e){}}
-function clearPro(){try{localStorage.removeItem("fishmo_pro");}catch(e){}}
-function getProInstance(){try{let id=localStorage.getItem("fishmo_instance");if(!id){id="fishmo-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("fishmo_instance",id);}return id;}catch(e){return CONFIG.instanceName;}}
-function lsValid(d){return !!(d&&d.valid&&d.license_key&&d.license_key.status==="active");}
-function refreshPro(){$("proBtn").textContent=PRO?"Pro ✓":"Pro";}
-function needPro(){if(PRO)return true;openProModal();return false;}
-function openProModal(){$("proModal").classList.add("open");}
-function closeProModal(){$("proModal").classList.remove("open");}
-async function validateKey(){const key=$("proKeyIn").value.trim();const msg=$("proMsg");if(!key){msg.textContent=T("key_bad");msg.className="msg err";return;}msg.textContent=T("key_saved");msg.className="msg";try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(lsValid(data)){savePro(key);PRO=true;refreshPro();msg.textContent=T("key_ok");msg.className="msg ok";setTimeout(closeProModal,900);renderPanels();}else{msg.textContent=T("key_bad");msg.className="msg err";}}catch(err){msg.textContent=T("key_net");msg.className="msg err";}}
-async function revalidatePro(){const s=storedPro();if(!s||!s.key)return;try{const res=await fetch(CONFIG.licenseValidateUrl,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({license_key:s.key,instance_name:getProInstance()})});let data=null;try{data=await res.json();}catch(e){}if(!lsValid(data)){clearPro();PRO=false;refreshPro();}}catch(err){/* offline grace: keep Pro until a check succeeds */}}
-
 /* ============ i18n ============ */
 const I18N={
 en:{drawerHint:"Build your own living aquarium. Everything is drawn live with code — no photos, no downloads.",
@@ -221,13 +172,7 @@ addLife:"Other sea life",decor:"Decorations",decorHint:"Tap to add. Drag any dec
 tank:"Tank",scene:"Scene",day:"Day",night:"Night",abyss:"Abyss",feed:"Feed the fish",shuffle:"Shuffle tank",clear:"Clear tank",
 myTank:"My tank",data:"Data",exportPng:"Export PNG snapshot",share:"Share tank link",reset:"Reset to starter tank",
 localNote:"Local-first: your tank lives in this browser only. No account, no cloud, no tracking.",
-proPitch:"Unlock all 8 fish species, unlimited fish, jellyfish, snails and starfish, every decoration, Night and Abyss scenes, HD PNG (2048px) and shareable tank links.",
-monthly:"Monthly",lifetime:"Lifetime",buyMonthly:"Get Monthly",buyLifetime:"Get Lifetime",
-keyLabel:"Already have a Pro key? Paste it here:",validate:"Validate key",
-key_ok:"Pro unlocked — welcome!",key_bad:"That key did not validate. Check it and try again.",key_saved:"Checking your key…",key_net:"Could not reach the license server. Check your connection and try again.",
 remove:"Remove",done:"Done",free:"Free",fish:"fish",shrimp:"shrimp",jellyfish:"jellyfish",snail:"snail",starfish:"starfish",
-freeLimit:"Free plan allows 6 fish and 3 shrimp. Upgrade to Pro for unlimited fish, jellyfish and more.",
-proOnly:"Pro feature — unlock with a Pro key.",
 hintBar:"Tap a fish to select it · Drag decorations to move them · 🍤 feeds the tank",
 shared:"Tank link copied — share it and the tank opens exactly as you left it.",
 sharedFail:"Could not copy the link. Your browser blocked clipboard access.",
@@ -244,13 +189,7 @@ addLife:"其他水生生物",decor:"裝飾物",decorHint:"撳一下加入。喺�
 tank:"魚缸",scene:"場景",day:"日間",night:"夜晚",abyss:"深海",feed:"餵魚",shuffle:"隨機換缸",clear:"清空魚缸",
 myTank:"我嘅魚缸",data:"資料",exportPng:"匯出 PNG 快照",share:"分享魚缸連結",reset:"還原新手魚缸",
 localNote:"本地優先：你嘅魚缸只存喺呢個瀏覽器。冇帳號、冇雲端、冇追蹤。",
-proPitch:"解鎖全部 8 種魚、無限養魚、水母、蝸牛同海星、所有裝飾、夜晚同深海場景、HD PNG（2048px）同可分享嘅魚缸連結。",
-monthly:"月費",lifetime:"終身",buyMonthly:"買月費",buyLifetime:"買終身",
-keyLabel:"已有 Pro 密鑰？喺呢度貼上：",validate:"驗證密鑰",
-key_ok:"Pro 已解鎖，歡迎！",key_bad:"呢條密鑰驗證唔到，請再檢查一次。",key_saved:"驗證緊密鑰…",key_net:"連唔到授權伺服器，請檢查網絡再試。",
 remove:"移除",done:"完成",free:"免費",fish:"條魚",shrimp:"隻蝦",jellyfish:"隻水母",snail:"隻蝸牛",starfish:"隻海星",
-freeLimit:"免費版最多養 6 條魚、3 隻蝦。升級 Pro 可以無限養魚、加水母等等。",
-proOnly:"Pro 功能——用 Pro 密鑰解鎖。",
 hintBar:"撳一條魚可以選取佢 · 拖曳裝飾物搬位 · 🍤 餵魚",
 shared:"魚缸連結已複製——分享出去，對方打開就係你而家呢個缸。",
 sharedFail:"複製唔到連結，瀏覽器擋咗剪貼簿。",
@@ -269,31 +208,31 @@ function applyLang(){document.querySelectorAll("[data-i18n]").forEach(n=>{const 
 /* ============ catalogues ============ */
 const COLORS=["#f5a623","#e74c3c","#ff6b81","#ffd23f","#2ecc71","#3aa0ff","#9b59b6","#f5f0e6"];
 const SPECIES={
-goldfish:{free:true,base:"#f5a623",size:1.15,shape:"goldfish"},
-guppy:{free:true,base:"#ff6b81",size:0.6,shape:"guppy"},
-tetra:{free:true,base:"#3aa0ff",size:0.55,shape:"tetra"},
-clownfish:{free:false,base:"#ff7f2a",size:0.8,shape:"clownfish"},
-angelfish:{free:false,base:"#e8e8e8",size:1.0,shape:"angelfish"},
-betta:{free:false,base:"#c0392b",size:0.9,shape:"betta"},
-koi:{free:false,base:"#f5f0e6",size:1.5,shape:"koi"},
-tang:{free:false,base:"#1f6fd6",size:1.0,shape:"tang"}};
+goldfish:{base:"#f5a623",size:1.15,shape:"goldfish"},
+guppy:{base:"#ff6b81",size:0.6,shape:"guppy"},
+tetra:{base:"#3aa0ff",size:0.55,shape:"tetra"},
+clownfish:{base:"#ff7f2a",size:0.8,shape:"clownfish"},
+angelfish:{base:"#e8e8e8",size:1.0,shape:"angelfish"},
+betta:{base:"#c0392b",size:0.9,shape:"betta"},
+koi:{base:"#f5f0e6",size:1.5,shape:"koi"},
+tang:{base:"#1f6fd6",size:1.0,shape:"tang"}};
 const LIFE={
-shrimp:{free:true,emoji:"🦐"},
-jellyfish:{free:false,emoji:"🪼"},
-snail:{free:false,emoji:"🐌"},
-starfish:{free:false,emoji:"⭐"}};
+shrimp:{emoji:"🦐"},
+jellyfish:{emoji:"🪼"},
+snail:{emoji:"🐌"},
+starfish:{emoji:"⭐"}};
 const DECOR={
-seaweed:{free:true,emoji:"🌿"},
-rock:{free:true,emoji:"🪨"},
-pebbles:{free:true,emoji:"🟤"},
-coral:{free:false,emoji:"🪸"},
-castle:{free:false,emoji:"🏰"},
-chest:{free:false,emoji:"🧰"},
-driftwood:{free:false,emoji:"🪵"},
-shell:{free:false,emoji:"🐚"},
-anemone:{free:false,emoji:"🌸"},
-airstone:{free:false,emoji:"🫧"}};
-const FREE_FISH_MAX=6,FREE_SHRIMP_MAX=3,PRO_FISH_MAX=40;
+seaweed:{emoji:"🌿"},
+rock:{emoji:"🪨"},
+pebbles:{emoji:"🟤"},
+coral:{emoji:"🪸"},
+castle:{emoji:"🏰"},
+chest:{emoji:"🧰"},
+driftwood:{emoji:"🪵"},
+shell:{emoji:"🐚"},
+anemone:{emoji:"🌸"},
+airstone:{emoji:"🫧"}};
+const FISH_MAX=40;
 
 /* ============ state ============ */
 /* ============ 3D tank state (fractions in state, tank units in sim) ============ */
@@ -1682,7 +1621,7 @@ function renderPanels(){
     const def=SPECIES[id];
     const b=document.createElement("button");
     b.className="pick"+(selSpecies===id?" sel":"");
-    b.innerHTML='<span class="sw" style="background:'+def.base+'"></span>'+Tn("species",id)+(def.free?"":'<span class="protag">PRO</span>');
+    b.innerHTML='<span class="sw" style="background:'+def.base+'"></span>'+Tn("species",id);
     b.addEventListener("click",()=>{selSpecies=id;selColor=def.base;renderPanels();});
     sg.appendChild(b);
   }
@@ -1699,7 +1638,7 @@ function renderPanels(){
   for(const id of Object.keys(LIFE)){
     const def=LIFE[id];
     const b=document.createElement("button");b.className="pick";
-    b.innerHTML='<span class="ico">'+def.emoji+'</span>'+Tn("life",id)+(def.free?"":'<span class="protag">PRO</span>');
+    b.innerHTML='<span class="ico">'+def.emoji+'</span>'+Tn("life",id);
     b.addEventListener("click",()=>addLife(id));
     lg.appendChild(b);
   }
@@ -1708,7 +1647,7 @@ function renderPanels(){
   for(const id of Object.keys(DECOR)){
     const def=DECOR[id];
     const b=document.createElement("button");b.className="pick";
-    b.innerHTML='<span class="ico">'+def.emoji+'</span>'+Tn("decorN",id)+(def.free?"":'<span class="protag">PRO</span>');
+    b.innerHTML='<span class="ico">'+def.emoji+'</span>'+Tn("decorN",id);
     b.addEventListener("click",()=>addDecor(id));
     dg.appendChild(b);
   }
@@ -1716,10 +1655,9 @@ function renderPanels(){
   document.querySelectorAll("#sceneSeg button").forEach(b=>{
     b.classList.toggle("sel",b.getAttribute("data-scene")===S.scene);
   });
-  /* stats + limits */
+  /* stats */
   const nf=S.fish.length, ns=S.life.filter(c=>c.sp==="shrimp").length, nj=S.life.filter(c=>c.sp==="jellyfish").length;
   $("statLine").textContent=nf+" "+T("fish")+(ns?" · "+ns+" "+T("shrimp"):"")+(nj?" · "+nj+" "+T("jellyfish"):"");
-  $("fishLimitNote").textContent=PRO?"":T("freeLimit");
   /* tank list */
   const tl=$("tankList");tl.innerHTML="";
   const all=[...S.fish.map(o=>({o:o,label:Tn("species",o.sp),dot:o.color})),
@@ -1737,23 +1675,15 @@ function renderPanels(){
 }
 /* ============ actions (3D) ============ */
 function addFish(){
-  const def=SPECIES[selSpecies];
-  if(!def.free&&!PRO&&!needPro())return;
-  if(!PRO&&S.fish.length+qty>FREE_FISH_MAX){needPro();return;}
-  const n=Math.min(qty,PRO?PRO_FISH_MAX-S.fish.length:FREE_FISH_MAX-S.fish.length);
+  const n=Math.min(qty,FISH_MAX-S.fish.length);
   for(let i=0;i<n;i++)S.fish.push(mkFish(selSpecies,selColor,rand(.15,.85),rand(.25,.75),rand(.3,.8)));
   saveState();renderPanels();
 }
 function addLife(kind){
-  const def=LIFE[kind];
-  if(!def.free&&!PRO&&!needPro())return;
-  if(kind==="shrimp"&&!PRO&&S.life.filter(c=>c.sp==="shrimp").length>=FREE_SHRIMP_MAX){needPro();return;}
   S.life.push(mkLife(kind,rand(.2,.8),kind==="jellyfish"?rand(.3,.5):.06,rand(.3,.8)));
   saveState();renderPanels();
 }
 function addDecor(kind){
-  const def=DECOR[kind];
-  if(!def.free&&!PRO&&!needPro())return;
   S.decor.push({id:uid(),kind:kind,fx:rand(.08,.92),y:1,sc:rand(.85,1.15),seed:rand(0,9)});
   saveState();renderPanels();
 }
@@ -1783,7 +1713,7 @@ function decodeTank(str){
     const o=JSON.parse(decodeURIComponent(escape(atob(str.replace(/-/g,"+").replace(/_/g,"/")))));
     if(!o||!Array.isArray(o.f)||!Array.isArray(o.d))return null;
     const st={scene:["day","night","abyss"].includes(o.s)?o.s:"day",fish:[],life:[],decor:[],food:[]};
-    for(const a of o.f.slice(0,PRO_FISH_MAX)){
+    for(const a of o.f.slice(0,FISH_MAX)){
       if(!SPECIES[a[0]])continue;
       st.fish.push(mkFish(a[0],COLORS[a[1]]||SPECIES[a[0]].base,a[2]!=null?a[2]:.5,a[3]!=null?a[3]:.5,a[4]!=null?a[4]:.5));
     }
@@ -1802,7 +1732,7 @@ function decodeTank(str){
 /* ============ export (WebGPU offscreen render) ============ */
 async function exportPNG(){
   if(!Tank)return;
-  const S2=PRO?2048:1024, H2=Math.round(S2/(view.cssW/view.cssH));
+  const S2=2048, H2=Math.round(S2/(view.cssW/view.cssH));
   const img=await Tank.exportFrame(S,S2,H2);
   const c=document.createElement("canvas");c.width=S2;c.height=H2;
   const c2=c.getContext("2d");
@@ -1817,6 +1747,10 @@ async function exportPNG(){
   },"image/png");
 }
 function closeDrawer(){$("drawer").classList.remove("open");$("scrim").classList.remove("on");}
+function openDrawer(){$("drawer").classList.add("open");$("scrim").classList.add("on");}
+$("menuBtn").addEventListener("click",openDrawer);
+$("drawerClose").addEventListener("click",closeDrawer);
+$("scrim").addEventListener("click",closeDrawer);
 $("qtyMinus").addEventListener("click",()=>{qty=Math.max(1,qty-1);$("qtyVal").textContent=qty;});
 $("qtyPlus").addEventListener("click",()=>{qty=Math.min(5,qty+1);$("qtyVal").textContent=qty;});
 $("addFishBtn").addEventListener("click",addFish);
@@ -1827,7 +1761,6 @@ $("clearBtn").addEventListener("click",()=>{if(confirm(T("confirmClear"))){S.fis
 $("resetBtn").addEventListener("click",()=>{if(confirm(T("confirmReset"))){S=starterTank();select(null,null);saveState();renderPanels();}});
 $("exportBtn").addEventListener("click",exportPNG);
 $("shareBtn").addEventListener("click",async()=>{
-  if(!PRO&&!needPro())return;
   const url=location.origin+location.pathname+"#tank="+encodeTank();
   try{await navigator.clipboard.writeText(url);alert(T("shared"));}
   catch(e){prompt(T("shared"),url);}
@@ -1835,7 +1768,6 @@ $("shareBtn").addEventListener("click",async()=>{
 document.querySelectorAll("#sceneSeg button").forEach(b=>{
   b.addEventListener("click",()=>{
     const sc=b.getAttribute("data-scene");
-    if(sc!=="day"&&!PRO&&!needPro())return;
     S.scene=sc;saveState();renderPanels();
   });
 });
@@ -1851,19 +1783,6 @@ $("langBtn").addEventListener("click",()=>{
   try{localStorage.setItem("fishmo_lang",LANG);}catch(e){}
   applyLang();
 });
-$("proBtn").addEventListener("click",()=>{
-  if(PRO){if(confirm("Pro is active. Sign out of Pro on this device?")){clearPro();PRO=false;refreshPro();renderPanels();}}
-  else openProModal();
-});
-$("proClose").addEventListener("click",closeProModal);
-$("proModal").addEventListener("click",e=>{if(e.target===$("proModal"))closeProModal();});
-$("validateBtn").addEventListener("click",validateKey);
-document.querySelectorAll("[data-buy]").forEach(b=>{
-  b.addEventListener("click",()=>{
-    window.open(b.getAttribute("data-buy")==="monthly"?CONFIG.buyMonthly:CONFIG.buyLifetime,"_blank","noopener");
-  });
-});
-
 /* ============ init ============ */
 /* ============ init (WebGPU) ============ */
 let Tank=null, gpuReady=false;
@@ -1896,7 +1815,6 @@ async function init(){
   let fromHash=null;
   if(location.hash.indexOf("#tank=")===0)fromHash=decodeTank(location.hash.slice(6));
   S=fromHash||normalizeLoaded(loadState()||starterTank());
-  PRO=!!storedPro();refreshPro();revalidatePro();
   applyLang();
   try{
     Tank=await Engine.create(cv,navigator.gpu);
