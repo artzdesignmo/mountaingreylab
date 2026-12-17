@@ -4,10 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Refund Policy — Mountain Grey Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; background: #EAEDEF; color: #222; margin: 0; padding: 0; line-height: 1.65; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
-  h1 { font-family: "Dela Gothic One", "Arial Black", sans-serif; font-size: 30px; margin: 0 0 8px; }
+  *{box-sizing:border-box}
+  body { font-family: -apple-system, "Helvetica Neue", "Noto Sans TC", Arial, sans-serif; background: #EAEDEF; color: #222; margin: 0; padding: 0; line-height: 1.65; }
+  header{display:flex;align-items:center;justify-content:space-between;max-width:980px;margin:0 auto;padding:20px 20px 0}
+  .brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+  .brand svg{height:30px;width:auto;display:block}
+  .brand span{font-family:"Dela Gothic One","Arial Black",sans-serif;font-size:17px;letter-spacing:.02em}
+  .lang{display:flex;gap:4px}
+  .lang button{border:1px solid #C9CED2;background:transparent;color:#555;padding:6px 14px;border-radius:999px;font-size:14px;cursor:pointer;font-family:inherit}
+  .lang button.on{background:#1c1e22;color:#fff;border-color:#1c1e22}
+  .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-family: "Dela Gothic One", "Arial Black", sans-serif; font-size: clamp(30px,6vw,52px); letter-spacing: .02em; margin: 0 0 10px; line-height: 1.15; }
   h2 { font-size: 19px; margin: 32px 0 8px; }
   p, li { font-size: 16px; }
   .meta { color: #555; font-size: 14px; }
@@ -23,38 +33,48 @@
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
+<header>
+  <a class="brand" href="/" aria-label="Mountain Grey Lab home"><svg viewBox="0 0 532 339" fill="currentColor" aria-hidden="true"><path d="M238.85,6.9c2.05,.03,4.1,.07,6.15,.1c1.68,3.79,2.48,7.3,3.09,11.39c3.27,20.21,8.63,39.41,14.97,58.86c.4,1.21,.79,2.42,1.19,3.66c6.8,20.82,6.8,20.82,10.81,30.95c3.21,8.35,5.42,16.93,7.75,25.56c3.59,13.25,7.73,26.31,11.94,39.37c1.08,3.37,2.16,6.75,3.23,10.12c1.34,4.18,2.68,8.37,4.01,12.55c4.3,13.42,8.55,26.85,12.78,40.29c1.49,4.72,2.98,9.44,4.47,14.16c.68,2.14,1.36,4.29,2.03,6.43c1.43,4.56,2.87,9.12,4.38,13.66c.24,.74,.48,1.49,.73,2.26c.63,1.92,1.27,3.83,1.91,5.75c.71,3.01,.57,4.13-.29,6.99c-.58,.01-1.16,.02-1.76,.03c-6.09,.11-12.17,.22-18.25,.34c-2.27,.05-4.54,.09-6.8,.13c-3.27,.06-6.54,.12-9.81,.18c-.5,.01-.5,.01-3.04,.05c-.96,.02-1.92,.04-2.91,.06c-.83,.02-1.67,.04-2.53,.05c-2.36,.13-4.65,.37-7,.67c-5.59,.64-11.14,.62-16.75,.6c-1.16,0-2.31,0-3.5,0c-3.78,0-7.56,0-11.34-.01c-2.63,0-5.27-.01-7.9-.01c-6.2,0-12.41-.01-18.61-.02c-7.07-.01-14.14-.01-21.21-.02c-14.53-.01-29.06-.03-43.59-.05c-.15,1.09-.3,2.17-.45,3.29c-.54,3.61-1.35,6.95-2.36,10.45c-.36,1.23-.71,2.46-1.07,3.73c-.19,.63-.37,1.26-.56,1.91c-.56,1.94-1.12,3.89-1.68,5.83c-2.73,9.5-2.73,9.5-3.88,11.79c62.33,0,124.67,0,187,0c.66-1.65,1.32-3.3,2-5c.96-1.84,1.94-3.67,2.95-5.48c.59-1.07,1.19-2.14,1.8-3.24c.64-1.14,1.28-2.29,1.94-3.47c.67-1.21,1.35-2.42,2.02-3.63c3.31-5.94,6.66-11.84,10.13-17.69c6.78-11.45,12.89-22.92,18.35-35.05c4.84-10.77,10.28-20.34,17.49-29.7c13.68-18.06,24.09-38.9,32.41-59.88c.46-1.13,.92-2.26,1.39-3.42c.39-1,.78-2.01,1.19-3.04c1.48-2.68,2.49-3.38,5.33-4.4c19.44,24.34,34.5,51.52,49,79c.39,.74,.78,1.47,1.18,2.23c3.27,6.24,6.33,12.5,9,19.02c4.8,11.64,10.28,22.16,17.13,32.74c6.11,9.48,11.37,19.33,16.39,29.43c.9,1.79,1.84,3.57,2.81,5.32c.24,.44,.24,.44,1.45,2.67c.44,.79,.88,1.58,1.33,2.39C526,329,526,329,524,333c-128.67,0-257.33,0-386,0c-1.04-5.2-.41-8.19,1.05-13.07c.23-.77,.45-1.53,.67-2.32c.71-2.44,1.43-4.87,2.16-7.3c.47-1.64,.95-3.29,1.43-4.94c3.48-11.95,3.48-11.95,4.69-14.37c-.59,.01-1.19,.01-1.8,.02c-14.55,.17-29.11,.33-43.66,.47c-7.04,.08-14.08,.15-21.11,.23c-6.81,.09-13.62,.15-20.43,.22c-2.58,.02-5.16,.05-7.74,.09C13.08,292.54,13.08,292.54,6,289c1.79-5.66,3.82-11.19,6-16.72c.27-.7,.55-1.41,.83-2.14c1.16-2.94,2.31-5.89,3.48-8.83c3.15-7.9,5.86-15.55,7.54-23.9c1.42-6.88,3.97-12.18,7.59-18.16c5.01-8.41,8.14-17.52,11.5-26.69c1.03-2.78,2.07-5.56,3.12-8.35c.68-1.83,1.36-3.66,2.05-5.49c2.85-7.66,5.83-15.26,8.89-22.84c.41-1.03,.83-2.06,1.26-3.12c.91-2.26,1.82-4.51,2.74-6.76c2.31,.18,2.31,.18,5,1c1.65,2.21,1.65,2.21,3.09,5.16c.53,1.09,1.07,2.18,1.62,3.31c.55,1.18,1.1,2.37,1.67,3.59c.28,.61,.57,1.22,.87,1.84c4.32,9.15,7.62,18.35,10.21,28.14c3.57,13.3,8.92,26.07,14.64,38.58c2.06,4.58,3.58,9.28,5.09,14.07c2.54,7.83,5.37,15.5,8.5,23.12c.37,.9,.73,1.8,1.11,2.73c1.7,4.07,3.46,8.05,5.47,11.97C120,283,120,283,120,285c10,0,20,0,30,0c.33-2.31,.66-4.62,1-7c.78-2.48,1.59-4.92,2.45-7.37c1.86-5.65,3.05-11.05,3.6-16.98c.07-.7,.14-1.4,.2-2.13c.14-1.44,.27-2.89,.41-4.34c1.8-18.42,7.75-32.67,16.54-48.76c5.39-10.24,9.19-20.97,12.49-32.04c.21-.69,.41-1.38,.63-2.09c3.76-12.52,6.99-25.16,10.12-37.85c7.54-30.58,15.05-60.7,27.09-89.86c1.5-3.66,2.96-7.33,4.42-11.01c3.58-9.07,3.58-9.07,5.19-13.09c.33-.85,.67-1.69,1.02-2.56c1.27-2.89,1.27-2.89,3.69-3.02Z"/></svg><span>Mountain Grey Lab</span></a>
+  <div class="lang"><button id="langEn">EN</button><button id="langZh">繁中</button></div>
+</header>
 <div class="wrap">
-  <h1>Refund Policy</h1>
-  <p class="meta">Last updated: 17 November 2026</p>
-  <p>Mountain Grey Lab (openx-mo.vercel.app) is operated by <strong>Mountain Grey Design LTD.</strong> All purchases are processed by <strong>Paddle</strong>, who acts as the merchant of record (reseller) for your order and handles refunds.</p>
-
-  <h2>1. 30-day money-back guarantee</h2>
-  <p>If you are not happy with MGL Pro, you can ask for a full refund within <strong>30 days</strong> of your purchase. No questions asked.</p>
-
-  <h2>2. How to request a refund</h2>
-  <p>Email us <a class="mail-ic" href="mailto:mountain.grey.design@gmail.com" title="Email us" aria-label="Email us"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8a867e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a> with the email address you used at checkout and, if you have it, your order number. We will confirm your request and arrange the refund through Paddle.</p>
-
-  <h2>3. How refunds are paid</h2>
-  <p>Refunds are issued by Paddle to your original payment method. Once approved, the refund is usually processed within 5–10 business days, depending on your bank or card provider. Your Pro licence will be deactivated when a refund is issued.</p>
-
-  <h2>4. After 30 days</h2>
-  <p>After the 30-day period, purchases are generally non-refundable, except where required by applicable consumer protection law.</p>
-
-  <h2>5. Your statutory rights</h2>
-  <p>Nothing in this policy affects your statutory rights. Buyers in the European Union and the United Kingdom have a 14-day cooling-off right for distance purchases, as provided by law.</p>
-
-  <h2>6. Subscriptions</h2>
-  <p>If you cancel a Monthly subscription, Pro stays active until the end of the billing period you have already paid for. The current month is not refunded on cancellation alone — use the 30-day guarantee above if you want a refund instead.</p>
-
-  <h2>7. Contact</h2>
-  <p>Mountain Grey Design LTD. · <a class="mail-ic" href="mailto:mountain.grey.design@gmail.com" title="Email us" aria-label="Email us"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8a867e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a></p>
-
+  <h1 data-en="Refund Policy" data-zh="退款政策">Refund Policy</h1>
+  <p class="meta" data-en="Last updated: 17 November 2026" data-zh="最後更新：2026年11月17日">Last updated: 17 November 2026</p>
+  <p data-en-html="Mountain Grey Lab (mountaingrey.org) is operated by &lt;strong&gt;Mountain Grey Design LTD.&lt;/strong&gt; All purchases are processed by &lt;strong&gt;Paddle&lt;/strong&gt;, who acts as the merchant of record (reseller) for your order and handles refunds." data-zh-html="Mountain Grey Lab（mountaingrey.org）由 &lt;strong&gt;Mountain Grey Design LTD.&lt;/strong&gt; 營運。所有購買均由 &lt;strong&gt;Paddle&lt;/strong&gt; 處理，Paddle 係你訂單嘅法定賣家（Merchant of Record／轉售商），並負責處理退款。">Mountain Grey Lab (mountaingrey.org) is operated by <strong>Mountain Grey Design LTD.</strong> All purchases are processed by <strong>Paddle</strong>, who acts as the merchant of record (reseller) for your order and handles refunds.</p>
+  <h2 data-en="1. 30-day money-back guarantee" data-zh="1. 30 日退款保證">1. 30-day money-back guarantee</h2>
+  <p data-en-html="If you are not happy with MGL Pro, you can ask for a full refund within &lt;strong&gt;30 days&lt;/strong&gt; of your purchase. No questions asked." data-zh-html="如你對 MGL Pro 唔滿意，可喺購買後 &lt;strong&gt;30 日&lt;/strong&gt;內要求全額退款，唔使任何理由。">If you are not happy with MGL Pro, you can ask for a full refund within <strong>30 days</strong> of your purchase. No questions asked.</p>
+  <h2 data-en="2. How to request a refund" data-zh="2. 點樣申請退款">2. How to request a refund</h2>
+  <p data-en-html="Email us &lt;a class=&quot;mail-ic&quot; href=&quot;mailto:mountain.grey.design@gmail.com&quot; title=&quot;Email us&quot; aria-label=&quot;Email us&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;16&quot; height=&quot;16&quot; fill=&quot;none&quot; stroke=&quot;#8a867e&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;14&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M3 7l9 6 9-6&quot;/&gt;&lt;/svg&gt;&lt;/a&gt; with the email address you used at checkout and, if you have it, your order number. We will confirm your request and arrange the refund through Paddle." data-zh-html="請電郵聯絡我哋 &lt;a class=&quot;mail-ic&quot; href=&quot;mailto:mountain.grey.design@gmail.com&quot; title=&quot;Email us&quot; aria-label=&quot;Email us&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;16&quot; height=&quot;16&quot; fill=&quot;none&quot; stroke=&quot;#8a867e&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;14&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M3 7l9 6 9-6&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;，提供你結帳時使用嘅電郵地址，如有訂單編號亦請一併提供。我哋會確認你嘅申請，並經 Paddle 安排退款。">Email us <a class="mail-ic" href="mailto:mountain.grey.design@gmail.com" title="Email us" aria-label="Email us"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8a867e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a> with the email address you used at checkout and, if you have it, your order number. We will confirm your request and arrange the refund through Paddle.</p>
+  <h2 data-en="3. How refunds are paid" data-zh="3. 退款點樣發放">3. How refunds are paid</h2>
+  <p data-en="Refunds are issued by Paddle to your original payment method. Once approved, the refund is usually processed within 5–10 business days, depending on your bank or card provider. Your Pro licence will be deactivated when a refund is issued." data-zh="退款由 Paddle 退回你原本嘅付款方式。批核後，退款通常會喺 5–10 個工作日內處理，視乎你嘅銀行或信用卡供應商而定。退款發出時，你嘅 Pro 授權會被停用。">Refunds are issued by Paddle to your original payment method. Once approved, the refund is usually processed within 5–10 business days, depending on your bank or card provider. Your Pro licence will be deactivated when a refund is issued.</p>
+  <h2 data-en="4. After 30 days" data-zh="4. 30 日之後">4. After 30 days</h2>
+  <p data-en="After the 30-day period, purchases are generally non-refundable, except where required by applicable consumer protection law." data-zh="30 日期限過後，購買一般唔可退款，適用消費者保護法律要求退款嘅情況除外。">After the 30-day period, purchases are generally non-refundable, except where required by applicable consumer protection law.</p>
+  <h2 data-en="5. Your statutory rights" data-zh="5. 你嘅法定權利">5. Your statutory rights</h2>
+  <p data-en="Nothing in this policy affects your statutory rights. Buyers in the European Union and the United Kingdom have a 14-day cooling-off right for distance purchases, as provided by law." data-zh="本政策唔影響你嘅法定權利。歐盟及英國買家按法律享有遙距購買 14 日冷靜期權利。">Nothing in this policy affects your statutory rights. Buyers in the European Union and the United Kingdom have a 14-day cooling-off right for distance purchases, as provided by law.</p>
+  <h2 data-en="6. Subscriptions" data-zh="6. 訂閱">6. Subscriptions</h2>
+  <p data-en="If you cancel a Monthly subscription, Pro stays active until the end of the billing period you have already paid for. The current month is not refunded on cancellation alone — use the 30-day guarantee above if you want a refund instead." data-zh="如你取消月費訂閱，Pro 會用到你已付款嘅當期完結為止。取消本身唔會退回當月費用——如想退款，請改用上方嘅 30 日退款保證。">If you cancel a Monthly subscription, Pro stays active until the end of the billing period you have already paid for. The current month is not refunded on cancellation alone — use the 30-day guarantee above if you want a refund instead.</p>
+  <h2 data-en="7. Contact" data-zh="7. 聯絡">7. Contact</h2>
+  <p data-en-html="Mountain Grey Design LTD. · &lt;a class=&quot;mail-ic&quot; href=&quot;mailto:mountain.grey.design@gmail.com&quot; title=&quot;Email us&quot; aria-label=&quot;Email us&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;16&quot; height=&quot;16&quot; fill=&quot;none&quot; stroke=&quot;#8a867e&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;14&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M3 7l9 6 9-6&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;" data-zh-html="Mountain Grey Design LTD. · &lt;a class=&quot;mail-ic&quot; href=&quot;mailto:mountain.grey.design@gmail.com&quot; title=&quot;Email us&quot; aria-label=&quot;Email us&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;16&quot; height=&quot;16&quot; fill=&quot;none&quot; stroke=&quot;#8a867e&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;14&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M3 7l9 6 9-6&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;">Mountain Grey Design LTD. · <a class="mail-ic" href="mailto:mountain.grey.design@gmail.com" title="Email us" aria-label="Email us"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8a867e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a></p>
   <nav>
-    <a href="pricing.html">Pricing</a>
-    <a href="terms.html">Terms and Conditions</a>
-    <a href="privacy.html">Privacy Policy</a>
+    <a href="pricing.html" data-en="Pricing" data-zh="定價">Pricing</a>
+    <a href="terms.html" data-en="Terms and Conditions" data-zh="條款及細則">Terms and Conditions</a>
+    <a href="privacy.html" data-en="Privacy Policy" data-zh="私隱政策">Privacy Policy</a>
   </nav>
-  <footer>Operated by Mountain Grey Design LTD. · <a class="mail-ic" href="mailto:mountain.grey.design@gmail.com" title="Email us" aria-label="Email us"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8a867e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a></footer>
+  <footer data-en-html="Operated by Mountain Grey Design LTD. · &lt;a class=&quot;mail-ic&quot; href=&quot;mailto:mountain.grey.design@gmail.com&quot; title=&quot;Email us&quot; aria-label=&quot;Email us&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;16&quot; height=&quot;16&quot; fill=&quot;none&quot; stroke=&quot;#8a867e&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;14&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M3 7l9 6 9-6&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;" data-zh-html="由 Mountain Grey Design LTD. 營運 · &lt;a class=&quot;mail-ic&quot; href=&quot;mailto:mountain.grey.design@gmail.com&quot; title=&quot;Email us&quot; aria-label=&quot;Email us&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;16&quot; height=&quot;16&quot; fill=&quot;none&quot; stroke=&quot;#8a867e&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;5&quot; width=&quot;18&quot; height=&quot;14&quot; rx=&quot;2&quot;/&gt;&lt;path d=&quot;M3 7l9 6 9-6&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;">Operated by Mountain Grey Design LTD. · <a class="mail-ic" href="mailto:mountain.grey.design@gmail.com" title="Email us" aria-label="Email us"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8a867e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a></footer>
 </div>
+<script>
+  var lang = localStorage.getItem('openx-lang') || 'en';
+  function applyLang(l){
+    lang = l; localStorage.setItem('openx-lang', l);
+    document.documentElement.lang = l === 'zh' ? 'zh-Hant' : 'en';
+    document.querySelectorAll('[data-en]').forEach(function(el){ el.textContent = el.dataset[l]; });
+    document.querySelectorAll('[data-en-html]').forEach(function(el){ el.innerHTML = el.dataset[l + 'Html']; });
+    document.getElementById('langEn').classList.toggle('on', l === 'en');
+    document.getElementById('langZh').classList.toggle('on', l === 'zh');
+  }
+  document.getElementById('langEn').addEventListener('click', function(){ applyLang('en'); });
+  document.getElementById('langZh').addEventListener('click', function(){ applyLang('zh'); });
+  applyLang(lang === 'zh' ? 'zh' : 'en');
+</script>
 </body>
 </html>
