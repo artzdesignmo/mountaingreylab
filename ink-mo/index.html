@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Ink — Generative Ink Wash Painting Studio</title>
-<meta name="description" content="Ink is a generative ink wash painting studio. Watch a mountains-and-water landscape, bamboo grove, plum blossom or moonlit pine paint itself stroke by stroke — then paint your own. Single HTML file, zero dependencies, local-first.">
+<title>Ink — Procedural Ink Wash Painting Studio</title>
+<meta name="description" content="Ink is a procedural ink wash painting studio. Watch a mountains-and-water landscape, bamboo grove, plum blossom or moonlit pine paint itself stroke by stroke — then paint your own. Single HTML file, zero dependencies, local-first.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -206,7 +206,7 @@ body[data-mode="vector"] #vecSection{display:block}
   <h2 data-i18n="secExport">Export &amp; share</h2>
   <button class="widebtn primary" id="pngBtn">⬇️ <span data-i18n="png">Save PNG</span> <span id="pngSize">1024px</span></button>
   <button class="widebtn" id="shareBtn">🔗 <span data-i18n="share">Share painting link</span><span class="protag">PRO</span></button>
-  <p class="hint" data-i18n="honest">A generative art toy: the ink, bleed and brushwork are simulated with code. It does not teach real brushwork — enjoy the mood.</p>
+  <p class="hint" data-i18n="honest">A procedural art toy: the ink, bleed and brushwork are simulated with code. It does not teach real brushwork — enjoy the mood.</p>
   <p class="foot">Ink · Mountain Grey Lab · <span data-i18n="foot">Single HTML file, zero dependencies, local-first. Your painting never leaves this browser.</span><br>© 2026 Mountain Grey Lab. All rights reserved.</p>
 </aside>
 <div id="caption"><b id="capTitle">Mountains &amp; Water</b> · <span id="capMeta"></span></div>
@@ -225,7 +225,7 @@ body[data-mode="vector"] #vecSection{display:block}
 <input type="file" id="vecFile" accept=".svg,image/svg+xml" hidden>
 <script>
 "use strict";
-/* Ink — generative ink wash painting studio. Single file, zero dependencies. */
+/* Ink — procedural ink wash painting studio. Single file, zero dependencies. */
 const $=id=>document.getElementById(id);
 const cv=$("cv"),ctx=cv.getContext("2d");
 /* ---------- Pro (MGL Pro standard module, pasted before </body>) ---------- */
@@ -236,7 +236,7 @@ function openProModal(){if(window.MGLPro)MGLPro.open();}
 function closeProModal(){var o=document.getElementById("mglProOverlay");if(o)o.classList.remove("open");}
 /* ---------- i18n ---------- */
 const I18N={
-en:{tagline:"Ink wash painting studio",secScene:"Composition",secPaper:"Rice paper",secInk:"Ink & brush",secSeal:"Seal stamp",secExport:"Export & share",replay:"Replay painting",regen:"New variation",brushSize:"Brush size",wetness:"Wetness (bleed)",dryness:"Dry brush",paintMode:"Paint freely",paintOff:"Stop painting",clearPaint:"Clear my strokes",png:"Save PNG",share:"Share painting link",honest:"A generative art toy: the ink, bleed and brushwork are simulated with code. It does not teach real brushwork — enjoy the mood.",foot:"Single HTML file, zero dependencies, local-first. Your painting never leaves this browser.",paintHintOn:"Painting mode — drag on the paper to paint",sealHint:"Tap a character, then tap the painting to stamp it. Drag the seal to move it.",paper_white:"Bright white",paper_warm:"Warm",paper_aged:"Aged",proOnly:"Pro feature — unlock with a Pro key.",copied:"Link copied to clipboard.",painted:"painted",strokes:"strokes",seed:"seed",
+en:{tagline:"Ink wash painting studio",secScene:"Composition",secPaper:"Rice paper",secInk:"Ink & brush",secSeal:"Seal stamp",secExport:"Export & share",replay:"Replay painting",regen:"New variation",brushSize:"Brush size",wetness:"Wetness (bleed)",dryness:"Dry brush",paintMode:"Paint freely",paintOff:"Stop painting",clearPaint:"Clear my strokes",png:"Save PNG",share:"Share painting link",honest:"A procedural art toy: the ink, bleed and brushwork are simulated with code. It does not teach real brushwork — enjoy the mood.",foot:"Single HTML file, zero dependencies, local-first. Your painting never leaves this browser.",paintHintOn:"Painting mode — drag on the paper to paint",sealHint:"Tap a character, then tap the painting to stamp it. Drag the seal to move it.",paper_white:"Bright white",paper_warm:"Warm",paper_aged:"Aged",proOnly:"Pro feature — unlock with a Pro key.",copied:"Link copied to clipboard.",painted:"painted",strokes:"strokes",seed:"seed",
 secMode:"Mode",modeInk:"Ink painting",modeVec:"Vector",secVec:"Vector tools",toolSelect:"Select",toolRect:"Rectangle",toolEllipse:"Ellipse",toolLine:"Line",toolPen:"Pen",toolText:"Text",toolNode:"Nodes",toolPan:"Pan",
 vecHint:"Vector mode — drag to draw, click a shape to select it.",vecHintPen:"Pen: click to add points, drag to curve, double-click to finish.",vecHintNode:"Nodes: click a path to edit its points. Double-click a path to add a node.",vecHintText:"Text: click the paper to place your text.",
 vecFill:"Fill",vecNoFill:"No fill",vecStroke:"Stroke",vecStrokeW:"Stroke width",vecOpacity:"Opacity",vecGrad:"Linear gradient",vecGradH:"Horizontal",vecGradV:"Vertical",vecGradD:"Diagonal",vecTextPh:"Text to place…",
