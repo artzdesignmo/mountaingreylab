@@ -2,8 +2,13 @@
 // Vercel serverless function. Deploy with the showcase repo (api/paddle-webhook.js).
 //
 // Env vars (set in the Vercel dashboard, never in code):
-//   PADDLE_WEBHOOK_SECRET - notification destination secret (pdl_ntfset_...)
-//   PADDLE_API_KEY        - server-side API key (resolves customer email from customer_id)
+//   PADDLE_WEBHOOK_SECRET - LIVE notification destination secret (pdl_ntfset_...)
+//   PADDLE_API_KEY        - LIVE server-side API key (resolves customer email)
+//   PADDLE_SANDBOX_WEBHOOK_SECRET - optional SANDBOX destination secret; sandbox and
+//                           live are separate Paddle accounts with separate secrets,
+//                           API keys, products and prices, so one endpoint must be
+//                           able to tell them apart (it does, by which secret verifies).
+//   PADDLE_SANDBOX_API_KEY - optional SANDBOX server-side API key
 //   PRO_SECRET            - same HMAC secret as api/pro/validate.js (already set)
 //   RESEND_API_KEY        - Resend API key for sending the key email (free tier is fine)
 //   KEY_FROM_EMAIL        - sender, e.g. "OpenX Pro <pro@openx-mo.vercel.app>" (optional)
@@ -60,8 +65,9 @@ function verifySignature(rawBody, header, secret) {
   } catch (e) { return false; }
 }
 
-async function paddleGet(path, apiKey) {
-  const r = await fetch(`https://api.paddle.com${path}`, {
+async function paddleGet(path, apiKey, env) {
+  const base = env === 'sandbox' ? 'https://sandbox-api.paddle.com' : 'https://api.paddle.com';
+  const r = await fetch(`${base}${path}`, {
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
   });
   if (!r.ok) throw new Error(`Paddle API ${r.status} on ${path}`);
@@ -75,22 +81,22 @@ async function sendKeyEmail(to, key, planLabel, resendKey, from) {
     body: JSON.stringify({
       from: from || 'OpenX Pro <pro@openx-mo.vercel.app>',
       to: [to],
-      subject: 'Your OpenX Pro licence key',
+      subject: 'Your MGL Pro licence key',
       text:
-        `Thanks for buying OpenX Pro (${planLabel})!\n\n` +
+        `Thanks for buying MGL Pro (${planLabel})!\n\n` +
         `Your licence key:\n\n${key}\n\n` +
-        `Open any OpenX tool, open the Pro dialog and enter the key to unlock Pro on that device.\n\n` +
+        `Open any Mountain Grey Lab tool, open the Pro dialog and enter the key to unlock Pro on that device.\n\n` +
         `Keep this key safe — it is your proof of purchase. If you did not make this purchase, reply to this email.\n\n` +
-        `— OpenX (Mountain Grey Design LTD.)`,
+        `— Mountain Grey Lab (Mountain Grey Design LTD.)`,
     }),
   });
   if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
 }
 
 // Is this the first transaction for the subscription? Renewals must not re-email.
-async function isFirstSubscriptionTransaction(subscriptionId, apiKey) {
+async function isFirstSubscriptionTransaction(subscriptionId, apiKey, env) {
   try {
-    const j = await paddleGet(`/transactions?subscription_id=${encodeURIComponent(subscriptionId)}&per_page=2`, apiKey);
+    const j = await paddleGet(`/transactions?subscription_id=${encodeURIComponent(subscriptionId)}&per_page=2`, apiKey, env);
     const list = (j && j.data) || [];
     return list.length <= 1;
   } catch (e) {
@@ -107,7 +113,7 @@ function readRawBody(req) {
   });
 }
 
-async function handleEvent(event) {
+async function handleEvent(event, env) {
   const type = event.event_type;
   const data = event.data || {};
   const log = (...a) => console.log('[paddle-webhook]', ...a);
@@ -121,19 +127,20 @@ async function handleEvent(event) {
     const key = mintKeyFor(ref, secret);
     const priceId = (data.items && data.items[0] && data.items[0].price && data.items[0].price.id) || '';
     const planLabel = subId ? 'subscription' : 'Lifetime';
-    log(`transaction.completed price=${priceId} sub=${subId || '-'} txn=${txnId} key=${key}`);
+    const apiKey = (env === 'sandbox' ? process.env.PADDLE_SANDBOX_API_KEY : process.env.PADDLE_API_KEY) || '';
+    log(`transaction.completed env=${env} price=${priceId} sub=${subId || '-'} txn=${txnId} key=${key}`);
 
     // Renewals: same key, no new email.
-    if (subId && process.env.PADDLE_API_KEY) {
-      const first = await isFirstSubscriptionTransaction(subId, process.env.PADDLE_API_KEY);
+    if (subId && apiKey) {
+      const first = await isFirstSubscriptionTransaction(subId, apiKey, env);
       if (!first) { log('renewal, key unchanged, no email'); return { ok: true, emailed: false, renewal: true }; }
     }
 
     // Resolve buyer email via Paddle API (webhooks carry customer_id, not email).
     let email = null;
-    if (process.env.PADDLE_API_KEY && data.customer_id) {
+    if (apiKey && data.customer_id) {
       try {
-        const c = await paddleGet(`/customers/${encodeURIComponent(data.customer_id)}`, process.env.PADDLE_API_KEY);
+        const c = await paddleGet(`/customers/${encodeURIComponent(data.customer_id)}`, apiKey, env);
         email = c && c.data && c.data.email;
       } catch (e) { log('customer lookup failed:', e.message); }
     }
@@ -163,13 +170,17 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.status(405).json({ ok: false, error: 'POST only' }); return; }
   try {
     const raw = await readRawBody(req);
-    if (!verifySignature(raw, req.headers['paddle-signature'], (process.env.PADDLE_WEBHOOK_SECRET || '').trim())) {
+    const sig = req.headers['paddle-signature'];
+    let env = null;
+    if (verifySignature(raw, sig, (process.env.PADDLE_WEBHOOK_SECRET || '').trim())) env = 'live';
+    else if (verifySignature(raw, sig, (process.env.PADDLE_SANDBOX_WEBHOOK_SECRET || '').trim())) env = 'sandbox';
+    if (!env) {
       res.status(401).json({ ok: false, error: 'bad signature' });
       return;
     }
     let event;
     try { event = JSON.parse(raw); } catch (e) { res.status(400).json({ ok: false, error: 'bad json' }); return; }
-    const result = await handleEvent(event);
+    const result = await handleEvent(event, env);
     res.status(200).json({ ok: true, ...result });
   } catch (e) {
     console.error('[paddle-webhook] error:', e);
@@ -178,4 +189,4 @@ module.exports = async (req, res) => {
 };
 
 // Exported for local testing.
-module.exports._test = { verifySignature, mintKeyFor, b32enc };
+module.exports._test = { verifySignature, mintKeyFor, b32enc, handleEvent };
