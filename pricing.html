@@ -4,109 +4,125 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pricing — MGL Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; background: #EAEDEF; color: #222; margin: 0; padding: 0; line-height: 1.6; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
-  h1 { font-family: "Dela Gothic One", "Arial Black", sans-serif; font-size: 34px; letter-spacing: .02em; margin: 0 0 8px; }
-  h2 { font-size: 20px; margin: 36px 0 10px; }
-  p, li { font-size: 16px; }
-  .sub { color: #555; margin-top: 0; }
-  .plans { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin: 28px 0; }
-  .plan { background: #F6F8F9; border: 1px solid #D5D9DC; border-radius: 12px; padding: 24px; }
-  .plan h3 { margin: 0 0 4px; font-size: 18px; }
-  .price { font-size: 34px; font-weight: 800; margin: 8px 0 2px; }
-  .price span { font-size: 15px; font-weight: 400; color: #555; }
-  .plan ul { padding-left: 18px; margin: 14px 0 0; }
-  .plan li { margin-bottom: 6px; }
-  .note { background: #F6F8F9; border: 1px solid #D5D9DC; border-radius: 8px; padding: 14px 18px; font-size: 15px; }
-  nav { margin-top: 44px; border-top: 1px solid #D5D9DC; padding-top: 16px; font-size: 14px; }
-  nav a { color: #555; margin-right: 18px; }
-  footer { margin-top: 24px; font-size: 13px; color: #777; }
-  .mail-ic{display:inline-flex;vertical-align:-3px}
-  .buy{display:block;width:100%;margin-top:18px;padding:12px;border:0;border-radius:10px;background:#1c1e22;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Helvetica Neue","Noto Sans TC",Arial,sans-serif;background:#EAEDEF;color:#222;margin:0;line-height:1.6}
+  header{display:flex;align-items:center;justify-content:space-between;max-width:980px;margin:0 auto;padding:20px 20px 0}
+  .brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+  .brand svg{height:30px;width:auto;display:block}
+  .brand span{font-family:"Dela Gothic One","Arial Black",sans-serif;font-size:17px;letter-spacing:.02em}
+  .lang{display:flex;gap:4px}
+  .lang button{border:1px solid #C9CED2;background:transparent;color:#555;padding:6px 14px;border-radius:999px;font-size:14px;cursor:pointer;font-family:inherit}
+  .lang button.on{background:#1c1e22;color:#fff;border-color:#1c1e22}
+  .wrap{max-width:980px;margin:0 auto;padding:40px 20px 64px}
+  h1{font-family:"Dela Gothic One","Arial Black",sans-serif;font-size:clamp(30px,6vw,52px);letter-spacing:.02em;margin:0 0 10px;line-height:1.15}
+  h2{font-size:20px;margin:36px 0 10px}
+  p,li{font-size:16px}
+  .sub{color:#555;margin-top:0;max-width:720px}
+  .plans{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:28px 0}
+  .plan{background:#F6F8F9;border:1px solid #D5D9DC;border-radius:12px;padding:24px;display:flex;flex-direction:column}
+  .plan h3{margin:0 0 4px;font-size:18px}
+  .price{font-size:34px;font-weight:800;margin:8px 0 2px}
+  .price span{font-size:15px;font-weight:400;color:#555}
+  .plan ul{padding-left:18px;margin:14px 0 0;flex:1}
+  .plan li{margin-bottom:6px}
+  .buy{display:block;width:100%;margin-top:18px;padding:12px;border:0;border-radius:10px;background:#1c1e22;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
   .buy:hover{background:#33373d}
+  .note{background:#F6F8F9;border:1px solid #D5D9DC;border-radius:8px;padding:14px 18px;font-size:15px}
   #done{display:none;background:#e8f3e8;border:1px solid #b9d8b9;border-radius:8px;padding:14px 18px;margin:0 0 20px;font-size:15px}
-  @media (max-width: 600px) { .plans { grid-template-columns: 1fr; } }
+  nav{margin-top:44px;border-top:1px solid #D5D9DC;padding-top:16px;font-size:14px}
+  nav a{color:#555;margin-right:18px}
+  footer{margin-top:24px;font-size:13px;color:#777}
+  .mail-ic{display:inline-flex;vertical-align:-3px}
+  @media(max-width:700px){.plans{grid-template-columns:1fr}}
 </style>
-<!-- Vercel Web Analytics -->
-<script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
+<header>
+  <a class="brand" href="/" aria-label="Mountain Grey Lab home"><svg viewBox="0 0 532 339" fill="currentColor" aria-hidden="true"><path d="M238.85,6.9c2.05,.03,4.1,.07,6.15,.1c1.68,3.79,2.48,7.3,3.09,11.39c3.27,20.21,8.63,39.41,14.97,58.86c.4,1.21,.79,2.42,1.19,3.66c6.8,20.82,6.8,20.82,10.81,30.95c3.21,8.35,5.42,16.93,7.75,25.56c3.59,13.25,7.73,26.31,11.94,39.37c1.08,3.37,2.16,6.75,3.23,10.12c1.34,4.18,2.68,8.37,4.01,12.55c4.3,13.42,8.55,26.85,12.78,40.29c1.49,4.72,2.98,9.44,4.47,14.16c.68,2.14,1.36,4.29,2.03,6.43c1.43,4.56,2.87,9.12,4.38,13.66c.24,.74,.48,1.49,.73,2.26c.63,1.92,1.27,3.83,1.91,5.75c.71,3.01,.57,4.13-.29,6.99c-.58,.01-1.16,.02-1.76,.03c-6.09,.11-12.17,.22-18.25,.34c-2.27,.05-4.54,.09-6.8,.13c-3.27,.06-6.54,.12-9.81,.18c-.5,.01-.5,.01-3.04,.05c-.96,.02-1.92,.04-2.91,.06c-.83,.02-1.67,.04-2.53,.05c-2.36,.13-4.65,.37-7,.67c-5.59,.64-11.14,.62-16.75,.6c-1.16,0-2.31,0-3.5,0c-3.78,0-7.56,0-11.34-.01c-2.63,0-5.27-.01-7.9-.01c-6.2,0-12.41-.01-18.61-.02c-7.07-.01-14.14-.01-21.21-.02c-14.53-.01-29.06-.03-43.59-.05c-.15,1.09-.3,2.17-.45,3.29c-.54,3.61-1.35,6.95-2.36,10.45c-.36,1.23-.71,2.46-1.07,3.73c-.19,.63-.37,1.26-.56,1.91c-.56,1.94-1.12,3.89-1.68,5.83c-2.73,9.5-2.73,9.5-3.88,11.79c62.33,0,124.67,0,187,0c.66-1.65,1.32-3.3,2-5c.96-1.84,1.94-3.67,2.95-5.48c.59-1.07,1.19-2.14,1.8-3.24c.64-1.14,1.28-2.29,1.94-3.47c.67-1.21,1.35-2.42,2.02-3.63c3.31-5.94,6.66-11.84,10.13-17.69c6.78-11.45,12.89-22.92,18.35-35.05c4.84-10.77,10.28-20.34,17.49-29.7c13.68-18.06,24.09-38.9,32.41-59.88c.46-1.13,.92-2.26,1.39-3.42c.39-1,.78-2.01,1.19-3.04c1.48-2.68,2.49-3.38,5.33-4.4c19.44,24.34,34.5,51.52,49,79c.39,.74,.78,1.47,1.18,2.23c3.27,6.24,6.33,12.5,9,19.02c4.8,11.64,10.28,22.16,17.13,32.74c6.11,9.48,11.37,19.33,16.39,29.43c.9,1.79,1.84,3.57,2.81,5.32c.24,.44,.24,.44,1.45,2.67c.44,.79,.88,1.58,1.33,2.39C526,329,526,329,524,333c-128.67,0-257.33,0-386,0c-1.04-5.2-.41-8.19,1.05-13.07c.23-.77,.45-1.53,.67-2.32c.71-2.44,1.43-4.87,2.16-7.3c.47-1.64,.95-3.29,1.43-4.94c3.48-11.95,3.48-11.95,4.69-14.37c-.59,.01-1.19,.01-1.8,.02c-14.55,.17-29.11,.33-43.66,.47c-7.04,.08-14.08,.15-21.11,.23c-6.81,.09-13.62,.15-20.43,.22c-2.58,.02-5.16,.05-7.74,.09C13.08,292.54,13.08,292.54,6,289c1.79-5.66,3.82-11.19,6-16.72c.27-.7,.55-1.41,.83-2.14c1.16-2.94,2.31-5.89,3.48-8.83c3.15-7.9,5.86-15.55,7.54-23.9c1.42-6.88,3.97-12.18,7.59-18.16c5.01-8.41,8.14-17.52,11.5-26.69c1.03-2.78,2.07-5.56,3.12-8.35c.68-1.83,1.36-3.66,2.05-5.49c2.85-7.66,5.83-15.26,8.89-22.84c.41-1.03,.83-2.06,1.26-3.12c.91-2.26,1.82-4.51,2.74-6.76c2.31,.18,2.31,.18,5,1c1.65,2.21,1.65,2.21,3.09,5.16c.53,1.09,1.07,2.18,1.62,3.31c.55,1.18,1.1,2.37,1.67,3.59c.28,.61,.57,1.22,.87,1.84c4.32,9.15,7.62,18.35,10.21,28.14c3.57,13.3,8.92,26.07,14.64,38.58c2.06,4.58,3.58,9.28,5.09,14.07c2.54,7.83,5.37,15.5,8.5,23.12c.37,.9,.73,1.8,1.11,2.73c1.7,4.07,3.46,8.05,5.47,11.97C120,283,120,283,120,285c10,0,20,0,30,0c.33-2.31,.66-4.62,1-7c.78-2.48,1.59-4.92,2.45-7.37c1.86-5.65,3.05-11.05,3.6-16.98c.07-.7,.14-1.4,.2-2.13c.14-1.44,.27-2.89,.41-4.34c1.8-18.42,7.75-32.67,16.54-48.76c5.39-10.24,9.19-20.97,12.49-32.04c.21-.69,.41-1.38,.63-2.09c3.76-12.52,6.99-25.16,10.12-37.85c7.54-30.58,15.05-60.7,27.09-89.86c1.5-3.66,2.96-7.33,4.42-11.01c3.58-9.07,3.58-9.07,5.19-13.09c.33-.85,.67-1.69,1.02-2.56c1.27-2.89,1.27-2.89,3.69-3.02Z"/></svg><span>Mountain Grey Lab</span></a>
+  <div class="lang"><button id="langEn">EN</button><button id="langZh">繁中</button></div>
+</header>
 <div class="wrap">
-  <h1>MGL Pro — Pricing</h1>
-  <p class="sub">Mountain Grey Lab is a growing collection of pocket creative tools — small, focused web apps for design, productivity, art and play. Every tool is free to try. <strong>MGL Pro</strong> unlocks the full version of every tool.</p>
-
-  <div id="done"><strong>Thank you!</strong> Your payment is complete. Your MGL Pro licence key is on its way to your email — enter it in any Mountain Grey Lab tool to unlock Pro.</div>
+  <h1 data-en="MGL Pro — Pricing" data-zh="MGL Pro — 定價">MGL Pro — Pricing</h1>
+  <p class="sub" data-en="Mountain Grey Lab is a growing collection of pocket creative tools — small, focused web apps for design, productivity, art and play. Every tool is free to try. MGL Pro unlocks the full version of every tool." data-zh="Mountain Grey Lab 係一系列口袋創意工具——為設計、效率、藝術同玩樂而設嘅小型網頁應用。每個工具都可以免費試用，MGL Pro 解鎖全部工具嘅完整版。"></p>
+  <div id="done"></div>
   <div class="plans">
     <div class="plan">
-      <h3>Monthly</h3>
-      <div class="price">US$9.99 <span>/ month</span></div>
-      <p>Billed monthly. Cancel anytime — Pro stays active until the end of your billing period.</p>
+      <h3 data-en="Monthly" data-zh="月費"></h3>
+      <div class="price">US$9.99 <span data-en="/ month" data-zh="/ 月"></span></div>
+      <p data-en="Billed monthly. Cancel anytime — Pro stays active until the end of your billing period." data-zh="每月收費，隨時取消——Pro 會用到當期完結為止。"></p>
       <ul>
-        <li>Pro features in all current Mountain Grey Lab tools</li>
-        <li>Pro features in all future Mountain Grey Lab tools, while subscribed</li>
-        <li>HD exports (2048&nbsp;PNG) where available</li>
-        <li>Batch tools, extra content and share links</li>
+        <li data-en="Pro features in all current Mountain Grey Lab tools" data-zh="現有全部工具嘅 Pro 功能"></li>
+        <li data-en="Pro features in all future tools, while subscribed" data-zh="訂閱期間，未來新工具嘅 Pro 功能"></li>
+        <li data-en="HD exports where available" data-zh="高清輸出（如適用）"></li>
+        <li data-en="Batch tools, extra content and share links" data-zh="批次工具、額外內容同分享連結"></li>
       </ul>
-      <button class="buy" data-price="pri_01ma1g086arz5nm6qbssbwe8r3">Get MGL Pro — Monthly</button>
+      <button class="buy" data-price="pri_01ma1g086arz5nm6qbssbwe8r3" data-en="Get MGL Pro — Monthly" data-zh="購買 MGL Pro — 月費"></button>
     </div>
     <div class="plan">
-      <h3>Yearly</h3>
-      <div class="price">US$88 <span>/ year</span></div>
-      <p>Billed once a year — about 27% off the monthly rate. Cancel anytime — Pro stays active until the end of your billing period.</p>
+      <h3 data-en="Yearly" data-zh="年費"></h3>
+      <div class="price">US$88 <span data-en="/ year" data-zh="/ 年"></span></div>
+      <p data-en="Billed once a year — about 27% off the monthly rate. Cancel anytime — Pro stays active until the end of your billing period." data-zh="每年收費一次，比月費平約 27%。隨時取消——Pro 會用到當期完結為止。"></p>
       <ul>
-        <li>Pro features in all current Mountain Grey Lab tools</li>
-        <li>Pro features in all future Mountain Grey Lab tools, while subscribed</li>
-        <li>HD exports (2048&nbsp;PNG) where available</li>
-        <li>Batch tools, extra content and share links</li>
+        <li data-en="Pro features in all current Mountain Grey Lab tools" data-zh="現有全部工具嘅 Pro 功能"></li>
+        <li data-en="Pro features in all future tools, while subscribed" data-zh="訂閱期間，未來新工具嘅 Pro 功能"></li>
+        <li data-en="HD exports where available" data-zh="高清輸出（如適用）"></li>
+        <li data-en="Batch tools, extra content and share links" data-zh="批次工具、額外內容同分享連結"></li>
       </ul>
-      <button class="buy" data-price="pri_01ma1g1bnpba5r0zb3af065v0j">Get MGL Pro — Yearly</button>
+      <button class="buy" data-price="pri_01ma1g1bnpba5r0zb3af065v0j" data-en="Get MGL Pro — Yearly" data-zh="購買 MGL Pro — 年費"></button>
     </div>
     <div class="plan">
-      <h3>Lifetime</h3>
-      <div class="price">US$166 <span>one-time</span></div>
-      <p>One single payment. No subscription, no renewal.</p>
+      <h3 data-en="Lifetime" data-zh="終身"></h3>
+      <div class="price">US$166 <span data-en="one-time" data-zh="一次性"></span></div>
+      <p data-en="One single payment. No subscription, no renewal." data-zh="一次付款，唔使訂閱，唔使續費。"></p>
       <ul>
-        <li>Pro features in all current Mountain Grey Lab tools</li>
-        <li>Pro features in all future Mountain Grey Lab tools, for the life of the product</li>
-        <li>HD exports (2048&nbsp;PNG) where available</li>
-        <li>Batch tools, extra content and share links</li>
+        <li data-en="Pro features in all current Mountain Grey Lab tools" data-zh="現有全部工具嘅 Pro 功能"></li>
+        <li data-en="Pro features in all future tools, for the life of the product" data-zh="未來全部新工具嘅 Pro 功能，終身有效"></li>
+        <li data-en="HD exports where available" data-zh="高清輸出（如適用）"></li>
+        <li data-en="Batch tools, extra content and share links" data-zh="批次工具、額外內容同分享連結"></li>
       </ul>
-      <button class="buy" data-price="pri_01ma1g28fx0mcyafj5v6a3e3vz">Get MGL Pro — Lifetime</button>
+      <button class="buy" data-price="pri_01ma1g28fx0mcyafj5v6a3e3vz" data-en="Get MGL Pro — Lifetime" data-zh="購買 MGL Pro — 終身"></button>
     </div>
   </div>
-
-  <h2>What you get with Pro</h2>
-  <p>Each Mountain Grey Lab tool opens with around half of its features free, so you can try it properly before paying. Pro unlocks the rest — for example high-resolution exports, batch processing, additional content packs, editable libraries, and export formats such as CSV, JSON and SVG, depending on the tool. One Pro licence covers every tool on this site.</p>
-
-  <h2>How payment works</h2>
-  <p>All prices are in US dollars (USD). Orders are processed by <strong>Paddle</strong>, who acts as the merchant of record (reseller) for your purchase. Paddle handles payment processing, sales tax and VAT, invoicing and refunds. We never see or store your card details.</p>
-  <p>After purchase you receive a Pro licence key by email. Enter it in any Mountain Grey Lab tool to unlock Pro on that device. Your licence is for your personal use and is non-transferable.</p>
-
-  <div class="note">Not happy? Every purchase comes with a <strong>30-day money-back guarantee</strong>. See our <a href="refund.html">Refund Policy</a> for details.</div>
-
+  <h2 data-en="What you get with Pro" data-zh="Pro 包括啲乜"></h2>
+  <p data-en="Each Mountain Grey Lab tool opens with around half of its features free, so you can try it properly before paying. Pro unlocks the rest — for example high-resolution exports, batch processing, additional content packs, editable libraries, and export formats such as CSV, JSON and SVG, depending on the tool. One Pro licence covers every tool on this site." data-zh="每個工具約一半功能免費開放，等你試清楚先俾錢。Pro 解鎖其餘功能——例如高清輸出、批次處理、額外內容包、可編輯資料庫，同 CSV、JSON、SVG 等輸出格式（視乎工具而定）。一個 Pro 授權涵蓋本站全部工具。"></p>
+  <h2 data-en="How payment works" data-zh="付款方式"></h2>
+  <p data-en="All prices are in US dollars (USD). Orders are processed by Paddle, who acts as the merchant of record (reseller) for your purchase. Paddle handles payment processing, sales tax and VAT, invoicing and refunds. We never see or store your card details." data-zh="所有價格以美元（USD）計算。訂單由 Paddle 處理，Paddle 係交易嘅法定賣家（Merchant of Record），負責收款、銷售稅同增值稅、發票同退款。我哋唔會接觸或儲存你嘅信用卡資料。"></p>
+  <p data-en="After purchase you receive a Pro licence key by email. Enter it in any Mountain Grey Lab tool to unlock Pro on that device. Your licence is for your personal use and is non-transferable." data-zh="購買後你會經電郵收到 Pro 授權 key，喺任何 Mountain Grey Lab 工具入面輸入即可解鎖該裝置嘅 Pro。授權只限個人使用，唔可以轉讓。"></p>
+  <div class="note" data-en="Not happy? Every purchase comes with a 30-day money-back guarantee. See our Refund Policy for details." data-zh="唔滿意？每筆購買都有 30 日退款保證，詳情見退款政策。"></div>
   <nav>
-    <a href="terms.html">Terms and Conditions</a>
-    <a href="privacy.html">Privacy Policy</a>
-    <a href="refund.html">Refund Policy</a>
+    <a href="terms.html" data-en="Terms and Conditions" data-zh="條款及細則"></a>
+    <a href="privacy.html" data-en="Privacy Policy" data-zh="私隱政策"></a>
+    <a href="refund.html" data-en="Refund Policy" data-zh="退款政策"></a>
   </nav>
   <footer>Operated by Mountain Grey Design LTD. · <a class="mail-ic" href="mailto:mountain.grey.design@gmail.com" title="Email us" aria-label="Email us"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8a867e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a></footer>
 </div>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
-  Paddle.Initialize({ token: 'live_084d3b8a691ccf4c470d1a84a6f', eventCallback: function (e) {
+  var lang = localStorage.getItem('openx-lang') || 'en';
+  function applyLang(l){
+    lang = l; localStorage.setItem('openx-lang', l);
+    document.documentElement.lang = l === 'zh' ? 'zh-Hant' : 'en';
+    document.querySelectorAll('[data-en]').forEach(function(el){ el.textContent = el.dataset[l]; });
+    document.getElementById('langEn').classList.toggle('on', l === 'en');
+    document.getElementById('langZh').classList.toggle('on', l === 'zh');
+  }
+  document.getElementById('langEn').addEventListener('click', function(){ applyLang('en'); });
+  document.getElementById('langZh').addEventListener('click', function(){ applyLang('zh'); });
+  applyLang(lang === 'zh' ? 'zh' : 'en');
+  Paddle.Initialize({ token: 'live_084d3b8a691ccf4c470d1a84a6f', eventCallback: function(e){
     if (e.name === 'checkout.completed') {
-      document.getElementById('done').style.display = 'block';
-      document.getElementById('done').scrollIntoView({ behavior: 'smooth' });
+      var d = document.getElementById('done');
+      d.textContent = lang === 'zh' ? '多謝你！付款完成，MGL Pro 授權 key 已寄去你電郵，喺任何工具輸入即可解鎖 Pro。' : 'Thank you! Your payment is complete. Your MGL Pro licence key is on its way to your email — enter it in any Mountain Grey Lab tool to unlock Pro.';
+      d.style.display = 'block'; d.scrollIntoView({ behavior: 'smooth' });
     }
   }});
-  document.querySelectorAll('.buy').forEach(function (b) {
-    b.addEventListener('click', function () {
-      Paddle.Checkout.open({ items: [{ priceId: b.dataset.price, quantity: 1 }] });
-    });
+  document.querySelectorAll('.buy').forEach(function(b){
+    b.addEventListener('click', function(){ Paddle.Checkout.open({ items: [{ priceId: b.dataset.price, quantity: 1 }] }); });
   });
 </script>
 </body>
