@@ -146,7 +146,14 @@ async function handleEvent(event, env) {
     }
     if (!email) { log('no buyer email resolved; key only in logs'); return { ok: true, emailed: false, keyLogged: true }; }
     if (!process.env.RESEND_API_KEY) { log('RESEND_API_KEY missing; key only in logs'); return { ok: true, emailed: false, keyLogged: true }; }
-    await sendKeyEmail(email, key, planLabel, process.env.RESEND_API_KEY, process.env.KEY_FROM_EMAIL);
+    try {
+      await sendKeyEmail(email, key, planLabel, process.env.RESEND_API_KEY, process.env.KEY_FROM_EMAIL);
+    } catch (e) {
+      // Email failure must not fail the webhook: Paddle would retry and mark
+      // the delivery failed even though the key was minted. Key stays in logs.
+      log('key email failed:', e.message);
+      return { ok: true, emailed: false, keyLogged: true };
+    }
     log(`key emailed to ${email}`);
     return { ok: true, emailed: true };
   }
