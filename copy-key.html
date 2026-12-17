@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Copy your MGL Pro key — Mountain Grey Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+  :root{--grey:#EAEDEF;--panel:#F6F8F9;--line:#D5D9DC;--silver:#8a867e;--ink:#111111}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--grey);color:var(--ink);
+    font-family:-apple-system,'Helvetica Neue','Segoe UI',Roboto,Arial,'PingFang TC','Microsoft JhengHei',sans-serif;
+    -webkit-font-smoothing:antialiased}
+  header{display:flex;align-items:center;gap:14px;padding:22px 28px;max-width:760px;margin:0 auto}
+  header img{width:58px;display:block}
+  .wordmark{font-family:'Dela Gothic One','Arial Black',sans-serif;font-size:14px;letter-spacing:2.5px;line-height:19px}
+  .spacer{flex:1}
+  .lang{display:flex;gap:8px}
+  .lang button{border:1px solid #c9ced4;background:#fff;border-radius:999px;padding:9px 18px;
+    font:inherit;font-size:13px;font-weight:700;letter-spacing:1px;cursor:pointer;color:#3c4147}
+  .lang button[aria-pressed="true"]{background:#111;border-color:#111;color:#fff}
+  main{max-width:640px;margin:8px auto 56px;padding:0 16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:44px 40px 40px;
+    box-shadow:0 24px 48px rgba(17,19,22,.10)}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:4px;color:var(--silver)}
+  h1{font-family:'Dela Gothic One','Arial Black',sans-serif;font-weight:400;font-size:36px;
+     line-height:44px;margin:16px 0 0;letter-spacing:.5px}
+  p.lede{font-size:16.5px;line-height:28px;color:#3c4147;margin:18px 0 0}
+  /* Metallic key block with sweeping iridescent sheen */
+  .keyblock{position:relative;overflow:hidden;margin-top:32px;border-radius:16px;
+    border:1px solid #4b525c;color:#fff;text-align:center;padding:30px 22px 32px;
+    background:
+      linear-gradient(115deg,rgba(130,190,255,.16),rgba(255,175,225,.10) 32%,rgba(165,255,225,.08) 58%,rgba(255,225,170,.06) 78%,rgba(130,190,255,0)),
+      linear-gradient(160deg,#050607,#1d2126 26%,#3d434c 41%,#12151a 54%,#2c313a 70%,#0a0c0e 88%,#050607);
+    background-size:220% 220%,100% 100%;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.85),
+      inset 1px 0 0 rgba(255,255,255,.07),inset -1px 0 0 rgba(0,0,0,.6),0 18px 34px rgba(17,19,22,.28);
+    animation:sheen 7s ease-in-out infinite alternate}
+  @keyframes sheen{from{background-position:0% 0%,0 0}to{background-position:100% 60%,0 0}}
+  @media (prefers-reduced-motion:reduce){.keyblock{animation:none}}
+  .keyblock .label{font-size:10px;font-weight:700;letter-spacing:4px;color:#aeb6c0}
+  .keyblock .rule{height:1px;background:rgba(255,255,255,.14);margin:16px 6px 0}
+  .key{font-family:'SF Mono',Consolas,'Roboto Mono',Menlo,monospace;font-size:26px;font-weight:700;
+    letter-spacing:2px;margin:20px 0 24px;word-break:break-all;user-select:all;-webkit-user-select:all;
+    text-shadow:0 1px 0 rgba(0,0,0,.9),0 0 18px rgba(170,205,255,.35)}
+  .copybtn{border:0;border-radius:999px;padding:15px 36px;font:inherit;font-size:15px;font-weight:700;
+    letter-spacing:1.5px;color:#14171b;cursor:pointer;
+    background:linear-gradient(180deg,#fff,#dfe4e9 45%,#b9c1ca);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6px 16px rgba(0,0,0,.45);
+    transition:transform .12s ease}
+  .copybtn:active{transform:scale(.97)}
+  .copybtn.copied{background:linear-gradient(180deg,#eafff2,#bfe9cf 55%,#93d3ab)}
+  .hint{font-size:12.5px;line-height:19px;color:var(--silver);text-align:center;margin-top:16px}
+  .steps{margin-top:36px}
+  .steps .eyebrow{margin-bottom:18px}
+  .step{display:flex;gap:14px;margin-bottom:18px;font-size:15.5px;line-height:26px;color:#3c4147}
+  .step .n{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);
+    background:var(--panel);font-size:13px;font-weight:700;line-height:26px;text-align:center;color:#111}
+  .openbtn{display:block;text-align:center;margin-top:34px;border-radius:999px;padding:16px 30px;
+    background:linear-gradient(180deg,#2b3038,#111 55%);color:#fff;text-decoration:none;
+    font-size:15px;font-weight:700;letter-spacing:1.5px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 22px rgba(17,19,22,.22)}
+  .privacy{margin-top:26px;background:var(--panel);border:1px solid #e3e7ea;border-radius:14px;
+    padding:18px 22px;font-size:13px;line-height:21px;color:#6b7078}
+  footer{text-align:center;color:var(--silver);font-size:12px;line-height:20px;margin-top:34px;letter-spacing:.5px}
+  footer img{width:40px;display:block;margin:0 auto 12px}
+  [hidden]{display:none!important}
+  @media (max-width:560px){
+    .card{padding:34px 24px 32px;border-radius:16px}
+    h1{font-size:30px;line-height:37px}
+    .key{font-size:19px;letter-spacing:1px}
+    header{padding:18px 18px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/mgl-logo.png" alt="Mountain Grey Lab" onerror="this.style.display='none'">
+  <div class="wordmark">MOUNTAIN GREY<br>LAB</div>
+  <div class="spacer"></div>
+  <nav class="lang" aria-label="Language">
+    <button id="btn-en" type="button" aria-pressed="true">ENGLISH</button>
+    <button id="btn-zh" type="button" aria-pressed="false">繁體中文</button>
+  </nav>
+</header>
+
+<main>
+  <section class="card">
+    <div class="eyebrow" data-en="LICENCE KEY" data-zh="授權碼">LICENCE KEY</div>
+    <h1 data-en="Copy your key." data-zh="複製你嘅授權碼。">Copy your key.</h1>
+    <p class="lede" data-en="One tap copies your MGL Pro licence key. Then open any Mountain Grey Lab tool, tap Pro, and paste."
+       data-zh="一撳就複製到你嘅 MGL Pro 授權碼。之後開任何一個 Mountain Grey Lab 工具，撳 Pro，貼上就得。">
+       One tap copies your MGL Pro licence key. Then open any Mountain Grey Lab tool, tap Pro, and paste.</p>
+
+    <div class="keyblock">
+      <div class="label" data-en="YOUR LICENCE KEY" data-zh="你嘅授權碼">YOUR LICENCE KEY</div>
+      <div class="rule"></div>
+      <div class="key" id="key" tabindex="0">—</div>
+      <button class="copybtn" id="copy" type="button">⧉&nbsp;&nbsp;<span data-en="COPY KEY" data-zh="複製授權碼">COPY KEY</span></button>
+    </div>
+    <div class="hint" id="hint"
+         data-en="The key travels in the part of the link after #, so it is never sent to a server."
+         data-zh="授權碼放喺連結 # 後面，唔會傳去任何伺服器。">
+         The key travels in the part of the link after #, so it is never sent to a server.</div>
+
+    <div class="steps">
+      <div class="eyebrow" data-en="HOW TO USE IT" data-zh="點用">HOW TO USE IT</div>
+      <div class="step"><div class="n">1</div><div data-en="Copy the key above." data-zh="複製上面條授權碼。">Copy the key above.</div></div>
+      <div class="step"><div class="n">2</div><div data-en="Open any tool at mountaingrey.org, tap Pro, paste the key." data-zh="去 mountaingrey.org 開任何一個工具，撳 Pro，貼上授權碼。">Open any tool at mountaingrey.org, tap Pro, paste the key.</div></div>
+      <div class="step"><div class="n">3</div><div data-en="Done — Pro is unlocked on that device, in every tool." data-zh="搞掂——嗰部裝置所有工具都解鎖 Pro。">Done — Pro is unlocked on that device, in every tool.</div></div>
+    </div>
+
+    <a class="openbtn" href="https://mountaingrey.org" data-en="OPEN MOUNTAIN GREY LAB →" data-zh="開 MOUNTAIN GREY LAB →">OPEN MOUNTAIN GREY LAB →</a>
+
+    <div class="privacy" id="nokey" hidden
+         data-en="No key found in this link. Please open the Copy Key button from your licence email, or write to mountain.grey.design@gmail.com."
+         data-zh="呢條連結入面搵唔到授權碼。請由授權電郵入面撳「複製授權碼」，或者寫信去 mountain.grey.design@gmail.com。">
+         No key found in this link. Please open the Copy Key button from your licence email, or write to mountain.grey.design@gmail.com.</div>
+  </section>
+
+  <footer>
+    <img src="assets/mgl-logo.png" alt="" onerror="this.style.display='none'">
+    Mountain Grey Lab · mountaingrey.org<br>Mountain Grey Design LTD.
+  </footer>
+</main>
+
+<script>
+(function(){
+  // Key lives ONLY in the URL fragment (#...): fragments are never sent to a server.
+  var raw = location.hash ? location.hash.slice(1) : '';
+  var key = '';
+  try { key = decodeURIComponent(raw).trim(); } catch(e) { key = raw.trim(); }
+  var keyEl = document.getElementById('key');
+  var btn = document.getElementById('copy');
+  var nokey = document.getElementById('nokey');
+  if (key) { keyEl.textContent = key; } else { nokey.hidden = false; btn.disabled = true; btn.style.opacity = .45; }
+
+  // Language: ?lang=zh wins, then saved choice, then browser language.
+  var lang = new URLSearchParams(location.search).get('lang')
+          || localStorage.getItem('mgl-lang')
+          || ((navigator.language || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+  function setLang(l){
+    lang = (l === 'zh') ? 'zh' : 'en';
+    document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      el.textContent = el.getAttribute(lang === 'zh' ? 'data-zh' : 'data-en');
+    });
+    document.getElementById('btn-en').setAttribute('aria-pressed', lang === 'en');
+    document.getElementById('btn-zh').setAttribute('aria-pressed', lang === 'zh');
+    try { localStorage.setItem('mgl-lang', lang); } catch(e){}
+    resetBtn();
+  }
+  document.getElementById('btn-en').addEventListener('click', function(){ setLang('en'); });
+  document.getElementById('btn-zh').addEventListener('click', function(){ setLang('zh'); });
+
+  var timer = null;
+  function resetBtn(){
+    btn.classList.remove('copied');
+    btn.querySelector('span').textContent = lang === 'zh' ? '複製授權碼' : 'COPY KEY';
+  }
+  function done(){
+    btn.classList.add('copied');
+    btn.querySelector('span').textContent = lang === 'zh' ? '已複製 ✓' : 'COPIED ✓';
+    clearTimeout(timer); timer = setTimeout(resetBtn, 2600);
+  }
+  function fallbackCopy(){
+    var ta = document.createElement('textarea');
+    ta.value = key; ta.setAttribute('readonly','');
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, key.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+    if (ok) done(); else { // last resort: select the key text for manual copy
+      var r = document.createRange(); r.selectNodeContents(keyEl);
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+  }
+  btn.addEventListener('click', function(){
+    if (!key) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(key).then(done, fallbackCopy);
+    } else fallbackCopy();
+  });
+
+  setLang(lang);
+})();
+</script>
+</body>
+</html>
