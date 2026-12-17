@@ -23,6 +23,9 @@
   nav a { color: #555; margin-right: 18px; }
   footer { margin-top: 24px; font-size: 13px; color: #777; }
   .mail-ic{display:inline-flex;vertical-align:-3px}
+  .buy{display:block;width:100%;margin-top:18px;padding:12px;border:0;border-radius:10px;background:#1c1e22;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  .buy:hover{background:#33373d}
+  #done{display:none;background:#e8f3e8;border:1px solid #b9d8b9;border-radius:8px;padding:14px 18px;margin:0 0 20px;font-size:15px}
   @media (max-width: 600px) { .plans { grid-template-columns: 1fr; } }
 </style>
 <!-- Vercel Web Analytics -->
@@ -36,6 +39,7 @@
   <h1>MGL Pro — Pricing</h1>
   <p class="sub">Mountain Grey Lab is a growing collection of pocket creative tools — small, focused web apps for design, productivity, art and play. Every tool is free to try. <strong>MGL Pro</strong> unlocks the full version of every tool.</p>
 
+  <div id="done"><strong>Thank you!</strong> Your payment is complete. Your MGL Pro licence key is on its way to your email — enter it in any Mountain Grey Lab tool to unlock Pro.</div>
   <div class="plans">
     <div class="plan">
       <h3>Monthly</h3>
@@ -47,6 +51,7 @@
         <li>HD exports (2048&nbsp;PNG) where available</li>
         <li>Batch tools, extra content and share links</li>
       </ul>
+      <button class="buy" data-price="pri_01ma1g086arz5nm6qbssbwe8r3">Get MGL Pro — Monthly</button>
     </div>
     <div class="plan">
       <h3>Yearly</h3>
@@ -58,6 +63,7 @@
         <li>HD exports (2048&nbsp;PNG) where available</li>
         <li>Batch tools, extra content and share links</li>
       </ul>
+      <button class="buy" data-price="pri_01ma1g1bnpba5r0zb3af065v0j">Get MGL Pro — Yearly</button>
     </div>
     <div class="plan">
       <h3>Lifetime</h3>
@@ -69,11 +75,12 @@
         <li>HD exports (2048&nbsp;PNG) where available</li>
         <li>Batch tools, extra content and share links</li>
       </ul>
+      <button class="buy" data-price="pri_01ma1g28fx0mcyafj5v6a3e3vz">Get MGL Pro — Lifetime</button>
     </div>
   </div>
 
   <h2>What you get with Pro</h2>
-  <p>Each Mountain Grey Lab tool opens with around 20% of its features free, so you can try it properly before paying. Pro unlocks the rest — for example high-resolution exports, batch processing, additional content packs, editable libraries, and export formats such as CSV, JSON and SVG, depending on the tool. One Pro licence covers every tool on this site.</p>
+  <p>Each Mountain Grey Lab tool opens with around half of its features free, so you can try it properly before paying. Pro unlocks the rest — for example high-resolution exports, batch processing, additional content packs, editable libraries, and export formats such as CSV, JSON and SVG, depending on the tool. One Pro licence covers every tool on this site.</p>
 
   <h2>How payment works</h2>
   <p>All prices are in US dollars (USD). Orders are processed by <strong>Paddle</strong>, who acts as the merchant of record (reseller) for your purchase. Paddle handles payment processing, sales tax and VAT, invoicing and refunds. We never see or store your card details.</p>
@@ -88,5 +95,19 @@
   </nav>
   <footer>Operated by Mountain Grey Design LTD. · <a class="mail-ic" href="mailto:mountain.grey.design@gmail.com" title="Email us" aria-label="Email us"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8a867e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a></footer>
 </div>
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+  Paddle.Initialize({ token: 'live_084d3b8a691ccf4c470d1a84a6f', eventCallback: function (e) {
+    if (e.name === 'checkout.completed') {
+      document.getElementById('done').style.display = 'block';
+      document.getElementById('done').scrollIntoView({ behavior: 'smooth' });
+    }
+  }});
+  document.querySelectorAll('.buy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      Paddle.Checkout.open({ items: [{ priceId: b.dataset.price, quantity: 1 }] });
+    });
+  });
+</script>
 </body>
 </html>
