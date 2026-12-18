@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aurora — Chase the northern lights.</title>
+<meta name="description" content="Aurora is a pocket northern-lights lab: pick a place, dial the Kp index and solar wind, and watch animated auroral curtains dance over fjords, lakes and pine forest — with a visibility estimate, camera settings and PNG export. Single HTML file, local-first, zero dependencies. A simulation for learning, not a forecast.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b1b1d;--muted:#6d6a63;--line:#c9cccf;--panel:#f6f8f9;--panel2:#eceeef;--accent:#1d9e6c;--accent2:#147a52;--topbar:58px}
+html[data-theme="white"]{--ink:#141414;--muted:#6f6c66;--line:#dcdcdc;--panel:#fbfbfb;--panel2:#f1f1f1}
+html[data-theme="black"]{--ink:#ececee;--muted:#9a978f;--line:#33363a;--panel:#1d1d20;--panel2:#26262a;--accent:#3ddc97;--accent2:#7ce8b8}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%}
+body{font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;background:#EAEDEF;color:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+html[data-theme="white"] body{background:#fff}html[data-theme="black"] body{background:#131315}
+button{font-family:inherit;cursor:pointer}input,select{font-family:inherit}
+.topbar{height:var(--topbar);flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand b{font-family:"Dela Gothic One","Noto Sans TC",sans-serif;font-size:19px;letter-spacing:.02em;white-space:nowrap}
+.brand span{color:var(--muted);font-size:13px;white-space:nowrap}
+.spacer{flex:1}
+.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:17px;display:grid;place-items:center}
+.pillbtn{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;font-size:13px}
+#proBtn{color:var(--accent2);border-color:var(--accent)}
+.coffee{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
+.coffee svg{width:21px;height:21px}
+.mgl-home{display:inline-flex;align-items:center;color:inherit;flex:none;line-height:0}.mgl-home svg{height:24px;width:auto;display:block}
+.stage{flex:1;position:relative;min-height:0;padding:14px}
+.skywrap{position:absolute;inset:14px;border-radius:18px;overflow:hidden;box-shadow:0 18px 44px rgba(10,20,30,.35);border:1px solid rgba(20,25,35,.35);background:#060b18}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.controls{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:0 14px 14px;flex-wrap:wrap}
+.btn{height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.btn.primary{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn.small{height:34px;padding:0 12px;font-size:13px;border-radius:10px}
+.protag{font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--accent2);border:1px solid var(--accent);border-radius:5px;padding:1px 4px}
+.kpwrap{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 14px;height:40px}
+.kpwrap label{font-size:13px;font-weight:700;color:var(--muted)}
+.kpwrap output{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;min-width:34px;text-align:center}
+.kpwrap input[type=range]{width:150px;accent-color:var(--accent)}
+.statline{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scrim{position:fixed;inset:0;background:rgba(10,10,14,.42);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(348px,88vw);background:var(--panel);border-right:1px solid var(--line);z-index:50;transform:translateX(-102%);transition:transform .28s ease;display:flex;flex-direction:column}
+.drawer.show{transform:translateX(0)}
+.drawerhead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.drawerhead b{font-family:"Dela Gothic One","Noto Sans TC",sans-serif;font-size:17px}
+.drawerbody{overflow-y:auto;padding:14px 16px 20px;display:flex;flex-direction:column;gap:18px}
+.dsec h3{margin:0 0 9px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.dsec p{margin:0;font-size:13.5px;line-height:1.65}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{min-height:34px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btnrow{display:flex;flex-wrap:wrap;gap:7px}
+.sliderrow{display:flex;align-items:center;gap:10px;margin-top:9px}
+.sliderrow label{font-size:12.5px;color:var(--muted);width:104px;flex:0 0 auto}
+.sliderrow output{font-family:"IBM Plex Mono",monospace;font-size:12px;width:74px;text-align:right;flex:0 0 auto}
+.sliderrow input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.readout div{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+.readout span{display:block;font-size:11px;color:var(--muted);letter-spacing:.06em}
+.readout b{font-family:"IBM Plex Mono",monospace;font-size:15px}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.foot{font-size:12px;color:var(--muted);line-height:1.6}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--ink);color:var(--panel);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:820px){
+  .brand span{display:none}.brand b{font-size:15px}.pillbtn{padding:0 10px}.topbar{gap:7px;padding:0 10px}
+  .stage{padding:10px}.skywrap{inset:10px;border-radius:14px}
+  .controls{padding:0 10px 10px;gap:8px}.kpwrap input[type=range]{width:104px}
+  .statline{flex-basis:100%;order:9}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Menu">☰</button>
+  <div class="brand"><a class="mgl-home" href="https://openx-mo.vercel.app/" aria-label="Mountain Grey Lab home"><svg viewBox="0 0 532 339" fill="currentColor" aria-hidden="true"><path d="M238.85,6.9c2.05,.03,4.1,.07,6.15,.1c1.68,3.79,2.48,7.3,3.09,11.39c3.27,20.21,8.63,39.41,14.97,58.86c.4,1.21,.79,2.42,1.19,3.66c6.8,20.82,6.8,20.82,10.81,30.95c3.21,8.35,5.42,16.93,7.75,25.56c3.59,13.25,7.73,26.31,11.94,39.37c1.08,3.37,2.16,6.75,3.23,10.12c1.34,4.18,2.68,8.37,4.01,12.55c4.3,13.42,8.55,26.85,12.78,40.29c1.49,4.72,2.98,9.44,4.47,14.16c.68,2.14,1.36,4.29,2.03,6.43c1.43,4.56,2.87,9.12,4.38,13.66c.24,.74,.48,1.49,.73,2.26c.63,1.92,1.27,3.83,1.91,5.75c.71,3.01,.57,4.13-.29,6.99c-.58,.01-1.16,.02-1.76,.03c-6.09,.11-12.17,.22-18.25,.34c-2.27,.05-4.54,.09-6.8,.13c-3.27,.06-6.54,.12-9.81,.18c-.5,.01-.5,.01-3.04,.05c-.96,.02-1.92,.04-2.91,.06c-.83,.02-1.67,.04-2.53,.05c-2.36,.13-4.65,.37-7,.67c-5.59,.64-11.14,.62-16.75,.6c-1.16,0-2.31,0-3.5,0c-3.78,0-7.56,0-11.34-.01c-2.63,0-5.27-.01-7.9-.01c-6.2,0-12.41-.01-18.61-.02c-7.07-.01-14.14-.01-21.21-.02c-14.53-.01-29.06-.03-43.59-.05c-.15,1.09-.3,2.17-.45,3.29c-.54,3.61-1.35,6.95-2.36,10.45c-.36,1.23-.71,2.46-1.07,3.73c-.19,.63-.37,1.26-.56,1.91c-.56,1.94-1.12,3.89-1.68,5.83c-2.73,9.5-2.73,9.5-3.88,11.79c62.33,0,124.67,0,187,0c.66-1.65,1.32-3.3,2-5c.96-1.84,1.94-3.67,2.95-5.48c.59-1.07,1.19-2.14,1.8-3.24c.64-1.14,1.28-2.29,1.94-3.47c.67-1.21,1.35-2.42,2.02-3.63c3.31-5.94,6.66-11.84,10.13-17.69c6.78-11.45,12.89-22.92,18.35-35.05c4.84-10.77,10.28-20.34,17.49-29.7c13.68-18.06,24.09-38.9,32.41-59.88c.46-1.13,.92-2.26,1.39-3.42c.39-1,.78-2.01,1.19-3.04c1.48-2.68,2.49-3.38,5.33-4.4c19.44,24.34,34.5,51.52,49,79c.39,.74,.78,1.47,1.18,2.23c3.27,6.24,6.33,12.5,9,19.02c4.8,11.64,10.28,22.16,17.13,32.74c6.11,9.48,11.37,19.33,16.39,29.43c.9,1.79,1.84,3.57,2.81,5.32c.24,.44,.24,.44,1.45,2.67c.44,.79,.88,1.58,1.33,2.39C526,329,526,329,524,333c-128.67,0-257.33,0-386,0c-1.04-5.2-.41-8.19,1.05-13.07c.23-.77,.45-1.53,.67-2.32c.71-2.44,1.43-4.87,2.16-7.3c.47-1.64,.95-3.29,1.43-4.94c3.48-11.95,3.48-11.95,4.69-14.37c-.59,.01-1.19,.01-1.8,.02c-14.55,.17-29.11,.33-43.66,.47c-7.04,.08-14.08,.15-21.11,.23c-6.81,.09-13.62,.15-20.43,.22c-2.58,.02-5.16,.05-7.74,.09C13.08,292.54,13.08,292.54,6,289c1.79-5.66,3.82-11.19,6-16.72c.27-.7,.55-1.41,.83-2.14c1.16-2.94,2.31-5.89,3.48-8.83c3.15-7.9,5.86-15.55,7.54-23.9c1.42-6.88,3.97-12.18,7.59-18.16c5.01-8.41,8.14-17.52,11.5-26.69c1.03-2.78,2.07-5.56,3.12-8.35c.68-1.83,1.36-3.66,2.05-5.49c2.85-7.66,5.83-15.26,8.89-22.84c.41-1.03,.83-2.06,1.26-3.12c.91-2.26,1.82-4.51,2.74-6.76c2.31,.18,2.31,.18,5,1c1.65,2.21,1.65,2.21,3.09,5.16c.53,1.09,1.07,2.18,1.62,3.31c.55,1.18,1.1,2.37,1.67,3.59c.28,.61,.57,1.22,.87,1.84c4.32,9.15,7.62,18.35,10.21,28.14c3.57,13.3,8.92,26.07,14.64,38.58c2.06,4.58,3.58,9.28,5.09,14.07c2.54,7.83,5.37,15.5,8.5,23.12c.37,.9,.73,1.8,1.11,2.73c1.7,4.07,3.46,8.05,5.47,11.97C120,283,120,283,120,285c10,0,20,0,30,0c.33-2.31,.66-4.62,1-7c.78-2.48,1.59-4.92,2.45-7.37c1.86-5.65,3.05-11.05,3.6-16.98c.07-.7,.14-1.4,.2-2.13c.14-1.44,.27-2.89,.41-4.34c1.8-18.42,7.75-32.67,16.54-48.76c5.39-10.24,9.19-20.97,12.49-32.04c.21-.69,.41-1.38,.63-2.09c3.76-12.52,6.99-25.16,10.12-37.85c7.54-30.58,15.05-60.7,27.09-89.86c1.5-3.66,2.96-7.33,4.42-11.01c3.58-9.07,3.58-9.07,5.19-13.09c.33-.85,.67-1.69,1.02-2.56c1.27-2.89,1.27-2.89,3.69-3.02Z"/></svg></a><b>Aurora</b><span id="brandSub">Chase the northern lights.</span></div>
+  <div class="spacer"></div>
+  <button class="pillbtn" id="proBtn">Pro</button>
+  <button class="pillbtn" id="langBtn">繁</button>
+  <button class="iconbtn" id="themeBtn" aria-label="Theme">◑</button>
+  <a class="coffee" href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener" aria-label="Buy Me a Coffee" title="Buy Me a Coffee">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#8a867e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M7.5 3.5c0 1 .8 1.2.8 2.2M11.5 3.5c0 1 .8 1.2.8 2.2"/></svg>
+  </a>
+</header>
+
+<main class="stage"><div class="skywrap"><canvas id="sky"></canvas></div></main>
+
+<div class="controls">
+  <div class="kpwrap"><label for="kpRange" data-i18n="kpLabel">Kp index</label><input type="range" id="kpRange" min="0" max="9" step="0.33" value="4"><output id="kpOut">4.0</output></div>
+  <button class="btn" id="playBtn"><span data-i18n="pauseBtn">Pause</span></button>
+  <button class="btn" id="substormBtn"><span data-i18n="substormBtn">Substorm burst</span></button>
+  <button class="btn primary" id="pngBtn"><span data-i18n="pngBtn">PNG 1024</span></button>
+  <span class="statline" id="statLine"></span>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Aurora drawer">
+  <div class="drawerhead"><b data-i18n="drawerTitle">Aurora lab</b><div class="spacer"></div>
+    <button class="iconbtn" id="drawerClose" aria-label="Close">✕</button></div>
+  <div class="drawerbody">
+    <div class="dsec"><h3 data-i18n="presetTitle">Presets</h3><div class="chips" id="presetChips"></div></div>
+    <div class="dsec"><h3 data-i18n="locTitle">Where are you standing?</h3><div class="chips" id="locChips"></div>
+      <p class="foot" id="locNote" style="margin-top:8px"></p></div>
+    <div class="dsec"><h3 data-i18n="readTitle">Tonight, in this simulation</h3>
+      <div class="readout">
+        <div><span data-i18n="rChance">Visibility chance</span><b id="rChance">–</b></div>
+        <div><span data-i18n="rBright">Brightness</span><b id="rBright">–</b></div>
+        <div><span data-i18n="rOval">Auroral oval edge</span><b id="rOval">–</b></div>
+        <div><span data-i18n="rWindow">Best window</span><b id="rWindow">–</b></div>
+        <div><span data-i18n="rCouple">Solar-wind coupling</span><b id="rCouple">–</b></div>
+        <div><span data-i18n="rCamera">Camera starting point</span><b id="rCamera">–</b></div>
+      </div></div>
+    <div class="dsec"><h3><span data-i18n="solarTitle">Solar wind</span> <span class="protag">PRO</span></h3>
+      <div class="sliderrow"><label data-i18n="sSpeed">Speed</label><input type="range" id="speedRange" min="250" max="800" step="10" value="450"><output id="speedOut"></output></div>
+      <div class="sliderrow"><label data-i18n="sDensity">Density</label><input type="range" id="densityRange" min="1" max="30" step="1" value="6"><output id="densityOut"></output></div>
+      <div class="sliderrow"><label data-i18n="sBz">IMF Bz</label><input type="range" id="bzRange" min="-20" max="10" step="1" value="-6"><output id="bzOut"></output></div>
+      <p class="foot" data-i18n="bzNote" style="margin-top:8px">Bz pointing south (negative) opens the door: solar-wind energy couples into the magnetosphere far more easily.</p></div>
+    <div class="dsec"><h3 data-i18n="moonTitle">Moonlight</h3>
+      <div class="sliderrow"><label data-i18n="sMoon">Moon lit</label><input type="range" id="moonRange" min="0" max="100" step="5" value="15"><output id="moonOut"></output></div></div>
+    <div class="dsec"><h3 data-i18n="colourTitle">Why those colours?</h3>
+      <div class="legend">
+        <div><i style="background:#3ddc97"></i><span data-i18n="cGreen">Green — oxygen, about 100–240 km up (557.7 nm)</span></div>
+        <div><i style="background:#b45cff"></i><span data-i18n="cPurple">Purple / pink — nitrogen at the lower edge</span></div>
+        <div><i style="background:#ff4d5e"></i><span data-i18n="cRed">Red — oxygen above ~240 km, strong storms</span></div>
+      </div></div>
+    <div class="dsec"><h3 data-i18n="exportTitle">Keep this sky</h3>
+      <div class="btnrow">
+        <button class="btn small" id="hdBtn"><span data-i18n="hdBtn">PNG 2048</span> <span class="protag">PRO</span></button>
+        <button class="btn small" id="shareBtn"><span data-i18n="shareBtn">Copy share link</span> <span class="protag">PRO</span></button>
+        <button class="btn small" id="jsonBtn"><span data-i18n="jsonBtn">Save JSON</span> <span class="protag">PRO</span></button>
+        <button class="btn small" id="loadBtn"><span data-i18n="loadBtn">Load JSON</span> <span class="protag">PRO</span></button>
+        <input type="file" id="jsonFile" accept="application/json" hidden>
+      </div></div>
+    <div class="dsec"><p class="foot" data-i18n="honest">Aurora is a learning simulation. The oval, chance and camera numbers are simplified estimates from the Kp index, magnetic latitude and solar-wind settings — not a forecast. For a real trip, check an official space-weather forecast and the local cloud cover, dress warmer than you think, and give your eyes 20 minutes in the dark.</p>
+      <p class="foot" style="margin-top:8px">Mountain Grey Lab · <span data-i18n="freeNote">Free: 3 places, Kp dial, substorm, moonlight, PNG 1024. Pro: every place, solar-wind controls, storm + corona presets, PNG 2048, share links, JSON.</span></p></div>
+  </div>
+</aside>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* Aurora — pocket northern-lights lab. Zero dependencies.
+   Model: auroral oval centre (magnetic latitude) slides equatorward as Kp
+   rises; visibility falls off with distance from the oval (Gaussian),
+   scaled by a simplified solar-wind coupling term (speed + southward Bz,
+   after Newell's coupling idea) and moonlight. Rendering: layered curtains
+   of vertical rays with altitude colour bands over seeded terrain. */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+function mulberry(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+const LOCS = [
+  {id:"tromso", en:"Tromsø, Norway", zh:"挪威特羅姆瑟", lat:69.65, mlat:66.7, terrain:"fjord", seed:11, window:"22:00–01:00", free:true},
+  {id:"reykjavik", en:"Reykjavík, Iceland", zh:"冰島雷克雅未克", lat:64.15, mlat:65.0, terrain:"coast", seed:23, window:"23:00–02:00", free:true},
+  {id:"fairbanks", en:"Fairbanks, Alaska", zh:"阿拉斯加費爾班克斯", lat:64.84, mlat:65.5, terrain:"forest", seed:37, window:"23:00–03:00", free:true},
+  {id:"abisko", en:"Abisko, Sweden", zh:"瑞典阿比斯庫", lat:68.35, mlat:65.9, terrain:"lake", seed:41, window:"22:00–01:00"},
+  {id:"rovaniemi", en:"Rovaniemi, Finland", zh:"芬蘭羅瓦涅米", lat:66.50, mlat:63.9, terrain:"forest", seed:53, window:"22:00–01:00"},
+  {id:"yellowknife", en:"Yellowknife, Canada", zh:"加拿大黃刀鎮", lat:62.45, mlat:68.9, terrain:"lake", seed:67, window:"23:00–03:00"},
+  {id:"churchill", en:"Churchill, Canada", zh:"加拿大邱吉爾", lat:58.77, mlat:68.5, terrain:"coast", seed:71, window:"22:00–02:00"},
+  {id:"queenstown", en:"Queenstown, NZ (australis)", zh:"紐西蘭皇后鎮（南極光）", lat:-45.03, mlat:-47.5, terrain:"lake", seed:83, window:"22:00–02:00"}
+];
+const PRESETS = [
+  {id:"quiet", en:"Quiet arc", zh:"寧靜弧光", kp:2, speed:350, density:4, bz:-2, moon:10, corona:false, free:true},
+  {id:"active", en:"Active curtains", zh:"活躍光簾", kp:4.7, speed:480, density:7, bz:-7, moon:15, corona:false, free:true},
+  {id:"storm", en:"Geomagnetic storm", zh:"地磁風暴", kp:7.7, speed:680, density:14, bz:-16, moon:5, corona:false},
+  {id:"corona", en:"Corona overhead", zh:"頭頂冕狀極光", kp:6, speed:560, density:9, bz:-11, moon:0, corona:true}
+];
+const I18N = {
+  en:{brandSub:"Chase the northern lights.",kpLabel:"Kp index",pauseBtn:"Pause",playBtn:"Play",substormBtn:"Substorm burst",pngBtn:"PNG 1024",
+    drawerTitle:"Aurora lab",presetTitle:"Presets",locTitle:"Where are you standing?",readTitle:"Tonight, in this simulation",
+    rChance:"Visibility chance",rBright:"Brightness",rOval:"Auroral oval edge",rWindow:"Best window",rCouple:"Solar-wind coupling",rCamera:"Camera starting point",
+    solarTitle:"Solar wind",sSpeed:"Speed",sDensity:"Density",sBz:"IMF Bz",bzNote:"Bz pointing south (negative) opens the door: solar-wind energy couples into the magnetosphere far more easily.",
+    moonTitle:"Moonlight",sMoon:"Moon lit",colourTitle:"Why those colours?",
+    cGreen:"Green — oxygen, about 100–240 km up (557.7 nm)",cPurple:"Purple / pink — nitrogen at the lower edge",cRed:"Red — oxygen above ~240 km, strong storms",
+    exportTitle:"Keep this sky",hdBtn:"PNG 2048",shareBtn:"Copy share link",jsonBtn:"Save JSON",loadBtn:"Load JSON",
+    honest:"Aurora is a learning simulation. The oval, chance and camera numbers are simplified estimates from the Kp index, magnetic latitude and solar-wind settings — not a forecast. For a real trip, check an official space-weather forecast and the local cloud cover, dress warmer than you think, and give your eyes 20 minutes in the dark.",
+    freeNote:"Free: 3 places, Kp dial, substorm, moonlight, PNG 1024. Pro: every place, solar-wind controls, storm + corona presets, PNG 2048, share links, JSON.",
+    bright:["Faint","Moderate","Bright","Very bright","Dazzling"], copied:"Share link copied.", saved:"Sky saved as JSON.", loaded:"Sky loaded.", badFile:"That file did not load.",
+    stat:(loc,kp,chance)=>`${loc} · Kp ${kp} · chance ${chance}%`,
+    locNote:(lat,mlat)=>`Geographic latitude ${lat}°, magnetic latitude ${mlat}°. The oval follows magnetic latitude — that is why some places see aurora far more often than their map position suggests.`},
+  zh:{brandSub:"追逐北極光。",kpLabel:"Kp 指數",pauseBtn:"暫停",playBtn:"播放",substormBtn:"亞暴爆發",pngBtn:"PNG 1024",
+    drawerTitle:"極光實驗室",presetTitle:"預設",locTitle:"你企喺邊度？",readTitle:"今晚（模擬）",
+    rChance:"見到機會",rBright:"光度",rOval:"極光橢圓邊緣",rWindow:"最佳時段",rCouple:"太陽風耦合",rCamera:"相機起步設定",
+    solarTitle:"太陽風",sSpeed:"速度",sDensity:"密度",sBz:"行星際磁場 Bz",bzNote:"Bz 向南（負數）等於開門：太陽風能量更容易注入磁層。",
+    moonTitle:"月光",sMoon:"月面受光",colourTitle:"點解係呢啲色？",
+    cGreen:"綠色——氧氣，約 100–240 公里高（557.7 nm）",cPurple:"紫／粉紅——下緣嘅氮氣",cRed:"紅色——240 公里以上嘅氧氣，強風暴先見",
+    exportTitle:"留住呢片天",hdBtn:"PNG 2048",shareBtn:"複製分享連結",jsonBtn:"儲存 JSON",loadBtn:"讀取 JSON",
+    honest:"Aurora 係學習模擬。橢圓位置、機會同相機數字都係由 Kp 指數、磁緯度同太陽風設定簡化估算，唔係預報。真去追光之前，請查官方太空天氣預報同當地雲量，著暖啲，同埋俾對眼 20 分鐘適應黑暗。",
+    freeNote:"免費：3 個地點、Kp 旋鈕、亞暴、月光、PNG 1024。Pro：全部地點、太陽風控制、風暴＋冕狀預設、PNG 2048、分享連結、JSON。",
+    bright:["微弱","中等","明亮","好光","耀眼"], copied:"分享連結已複製。", saved:"天空已儲存做 JSON。", loaded:"天空已載入。", badFile:"嗰個檔案讀唔到。",
+    stat:(loc,kp,chance)=>`${loc} · Kp ${kp} · 機會 ${chance}%`,
+    locNote:(lat,mlat)=>`地理緯度 ${lat}°，磁緯度 ${mlat}°。極光橢圓跟磁緯度行——所以有啲地方見極光嘅次數，遠多過佢喺地圖上嘅位置所暗示。`}
+};
+let lang = store.get("openx-lang","en"); if(lang!=="zh") lang="en";
+let theme = store.get("aurora-theme","silver");
+const state = { loc:"tromso", kp:4, speed:450, density:6, bz:-6, moon:15, corona:false, playing:true, substorm:0, preset:"active" };
+let tAnim = 0, lastTs = 0;
+const loc = ()=> LOCS.find(l=>l.id===state.loc) || LOCS[0];
+
+/* ---- model ---- */
+function model(){
+  const L = loc();
+  const south = clamp(-state.bz,0,20);
+  const coupling = Math.pow(state.speed/400,4/3) * (0.30 + south/11) * (0.72 + state.density/22);
+  const kpEff = clamp(state.kp + state.substorm*1.4 + (coupling-0.9)*0.7, 0, 9);
+  const ovalCentre = 69.5 - 1.55*kpEff;                 // magnetic latitude of oval centre
+  const ovalEdge = ovalCentre - (2.2 + 0.35*kpEff);   // equatorward edge
+  const dist = Math.abs(Math.abs(L.mlat) - ovalCentre);
+  const sigma = (3.1 + 0.38*kpEff) * (Math.abs(L.mlat) > ovalCentre ? 1.9 : 1.0);
+  const geom = Math.exp(-(dist*dist)/(2*sigma*sigma));
+  const activity = clamp(0.30 + kpEff/6.5, 0, 1);
+  const moonFactor = 1 - (state.moon/100)*0.45;
+  const chance = Math.round(clamp(100*geom*activity*moonFactor*clamp(coupling,0.5,1.12), 0, 98));
+  const intensity = clamp(0.10 + kpEff/9*0.78 + state.substorm*0.42 + (coupling-0.9)*0.10, 0.04, 1.35) * (0.35+0.65*geom);
+  const brightIdx = intensity<0.22?0:intensity<0.42?1:intensity<0.66?2:intensity<0.92?3:4;
+  const shutters=[25,20,15,13,10,8,6,5,4,3,2];
+  const shutter = shutters[clamp(Math.round(intensity*10),0,10)];
+  const iso = [6400,5000,4000,3200,2500,2000,1600,1250,1000,800,640][clamp(Math.round(intensity*10),0,10)];
+  return { coupling, kpEff, ovalCentre, ovalEdge, dist, geom, chance, intensity, brightIdx, shutter, iso };
+}
+
+/* ---- rendering ---- */
+const canvas = $("sky"), ctx = canvas.getContext("2d");
+function resize(){
+  const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio||1);
+  canvas.width = Math.max(320, Math.round(r.width*dpr)); canvas.height = Math.max(240, Math.round(r.height*dpr));
+}
+function ridgePoints(seed,w,horizon,amp){
+  const rnd = mulberry(seed), pts=[]; let y=0;
+  for(let x=0;x<=20;x++){ y = clamp(y+(rnd()-0.5)*amp*1.5, -amp, amp); pts.push([x/20, horizon + y - Math.abs(Math.sin(x*1.7+seed))*amp*0.7]); }
+  return pts;
+}
+function drawScene(c,w,h,t){
+  const m = model(), L = loc(), I = m.intensity;
+  const horizon = h*0.78;
+  // sky
+  const sky = c.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,"#04060f"); sky.addColorStop(0.45,"#071224"); sky.addColorStop(0.75,"#0a2130"); sky.addColorStop(1,"#0d2b33");
+  c.fillStyle=sky; c.fillRect(0,0,w,h);
+  // moonlight wash
+  if(state.moon>2){ const g=c.createRadialGradient(w*0.86,h*0.14,0,w*0.86,h*0.14,w*0.55);
+    g.addColorStop(0,`rgba(210,225,255,${0.16*state.moon/100})`); g.addColorStop(1,"rgba(210,225,255,0)");
+    c.fillStyle=g; c.fillRect(0,0,w,h); }
+  // milky way
+  const rndMW = mulberry(99);
+  c.save(); c.globalCompositeOperation="lighter";
+  for(let i=0;i<70;i++){ const u=rndMW(), x=w*(0.08+u*0.7)+(rndMW()-0.5)*w*0.09, y=h*(0.62-u*0.55)+(rndMW()-0.5)*h*0.09;
+    const r=(0.02+rndMW()*0.05)*w, g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,"rgba(170,190,230,0.045)"); g.addColorStop(1,"rgba(170,190,230,0)");
+    c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
+  c.restore();
+  // stars
+  const rndS = mulberry(7), starDim = 1-(state.moon/100)*0.55;
+  for(let i=0;i<320;i++){ const x=rndS()*w, y=Math.pow(rndS(),1.4)*horizon, r=rndS()*1.4+0.3;
+    const tw = 0.55+0.45*Math.sin(t*1.7+i*2.39);
+    c.fillStyle=`rgba(235,242,255,${(0.25+rndS()*0.7)*tw*starDim})`;
+    c.beginPath(); c.arc(x,y,r,0,7); c.fill(); }
+  // moon disc with phase shading
+  if(state.moon>1){ const mx=w*0.86,my=h*0.14,mr=Math.min(w,h)*0.032, lit=state.moon/100;
+    c.fillStyle="rgba(226,234,248,0.92)"; c.beginPath(); c.arc(mx,my,mr,0,7); c.fill();
+    c.fillStyle="rgba(6,12,26,0.88)"; c.beginPath(); c.arc(mx+mr*2*(1-lit)*0.82,my-mr*0.15,mr*0.96,0,7); c.fill(); }
+  // aurora curtains
+  const drawCurtains = (reflect)=>{
+    c.save(); c.globalCompositeOperation="lighter"; c.lineCap="round";
+    if(reflect){ c.translate(0,2*horizon); c.scale(1,-0.55); c.globalAlpha=0.16; }
+    const layers = state.corona ? 2 : 3;
+    for(let layer=0;layer<layers;layer++){
+      const base = h*(0.40-layer*0.085) - I*h*0.05;
+      const height = h*(0.30+0.30*I)*(1-layer*0.16);
+      const grad = c.createLinearGradient(0,base-height,0,base+height*0.12);
+      const a = clamp(0.16+0.62*I,0,0.9)*(1-layer*0.24);
+      grad.addColorStop(0,"rgba(120,40,200,0)");
+      grad.addColorStop(0.30,`rgba(255,77,94,${a*clamp(I-0.35,0,0.55)})`);
+      grad.addColorStop(0.52,`rgba(180,92,255,${a*0.42})`);
+      grad.addColorStop(0.78,`rgba(61,220,151,${a*0.85})`);
+      grad.addColorStop(0.96,`rgba(190,255,215,${a})`);
+      grad.addColorStop(1,"rgba(61,220,151,0)");
+      c.strokeStyle=grad;
+      const step = Math.max(3, w/260);
+      for(let x=-step;x<w+step;x+=step){
+        const u=x/w;
+        const wave = Math.sin(u*5.1 + t*0.35 + layer*1.7)*h*0.045
+                   + Math.sin(u*11.3 - t*0.55 + layer*3.1)*h*0.022
+                   + Math.sin(u*23.0 + t*0.9)*h*0.008*(0.5+I);
+        const fold = 0.72 + 0.28*Math.sin(u*17.0 - t*1.15 + layer*2.2 + Math.sin(u*4.0+t*0.4)*2.2);
+        const rayFlicker = 0.75+0.25*Math.sin(x*0.11 + t*2.6 + layer*5.0);
+        const bottom = base + wave, top = bottom - height*fold;
+        c.globalAlpha = (reflect?0.16:1) * clamp(fold*rayFlicker,0.15,1);
+        c.lineWidth = step*1.65;
+        c.beginPath();
+        if(state.corona){
+          const vx=w*0.52, vy=h*0.20;
+          const ang=-Math.PI+Math.PI*u, len=h*(0.42+0.34*I)*fold;
+          const ex=vx+Math.cos(ang)*len*1.7, ey=vy+Math.sin(ang)*len;
+          c.globalAlpha=(reflect?0.08:1)*clamp(fold*rayFlicker,0.15,1)*0.20;
+          c.strokeStyle=layer===0?"rgba(110,255,190,0.75)":"rgba(180,92,255,0.55)";
+          c.moveTo(vx+(ex-vx)*0.22, vy+(ey-vy)*0.22); c.lineTo(ex,ey);
+        } else {
+          const slant = Math.sin(u*3.0+t*0.3+layer)*w*0.018;
+          c.moveTo(x+slant, top); c.quadraticCurveTo(x+slant*0.4,(top+bottom)/2, x, bottom);
+        }
+        c.stroke();
+      }
+      // bright lower border
+      if(!state.corona){
+      c.globalAlpha = reflect?0.10:(layer===0?0.38:0.14); c.strokeStyle=`rgba(170,255,205,${clamp(0.18+0.45*I,0,0.65)})`;
+      c.lineWidth=Math.max(1.4,h*0.0035); c.shadowColor="rgba(61,220,151,0.9)"; c.shadowBlur=reflect?0:10;
+      c.beginPath();
+      for(let x=0;x<=w;x+=Math.max(4,w/180)){ const u=x/w;
+        const y=base + Math.sin(u*5.1+t*0.35+layer*1.7)*h*0.045 + Math.sin(u*11.3-t*0.55+layer*3.1)*h*0.022 + Math.sin(u*23.0+t*0.9)*h*0.008*(0.5+I);
+        x===0?c.moveTo(x,y):c.lineTo(x,y); }
+      c.stroke(); c.shadowBlur=0; }
+    }
+    c.restore();
+  };
+  drawCurtains(false);
+  // terrain
+  const far = ridgePoints(L.seed, w, horizon, h*0.075);
+  c.fillStyle="#0a1622"; c.beginPath(); c.moveTo(0,h);
+  far.forEach(p=>c.lineTo(p[0]*w, p[1]-h*0.05)); c.lineTo(w,h); c.closePath(); c.fill();
+  // snow caps hint
+  c.fillStyle="rgba(220,235,250,0.20)";
+  far.forEach((p,i)=>{ if(i%3===0){ c.beginPath(); c.moveTo(p[0]*w-14,p[1]-h*0.05+10); c.lineTo(p[0]*w,p[1]-h*0.05); c.lineTo(p[0]*w+14,p[1]-h*0.05+10); c.closePath(); c.fill(); } });
+  // water / ground
+  const water = (L.terrain==="lake"||L.terrain==="fjord"||L.terrain==="coast");
+  const gnd = c.createLinearGradient(0,horizon,0,h);
+  if(water){ gnd.addColorStop(0,"#0b2233"); gnd.addColorStop(1,"#050e18"); }
+  else { gnd.addColorStop(0,"#0a1a20"); gnd.addColorStop(1,"#04090e"); }
+  c.fillStyle=gnd; c.fillRect(0,horizon,w,h-horizon);
+  if(water && !state.corona) drawCurtains(true);
+  // ripples
+  if(water){ const rndR=mulberry(L.seed+5); c.strokeStyle="rgba(160,220,200,0.14)"; c.lineWidth=1;
+    for(let i=0;i<46;i++){ const y=horizon+6+rndR()*(h-horizon-14), x=rndR()*w, len=14+rndR()*70;
+      c.beginPath(); c.moveTo(x,y); c.lineTo(x+len,y); c.stroke(); } }
+  // near shore + pines
+  const near = ridgePoints(L.seed+31, w, h*0.90, h*0.028);
+  c.fillStyle="#050d14"; c.beginPath(); c.moveTo(0,h);
+  near.forEach(p=>c.lineTo(p[0]*w,p[1])); c.lineTo(w,h); c.closePath(); c.fill();
+  const rndT=mulberry(L.seed+47);
+  c.fillStyle="#03080d";
+  const treeCount = L.terrain==="forest"?70:34;
+  for(let i=0;i<treeCount;i++){ const x=rndT()*w, baseY=h*0.905+rndT()*h*0.075, th=h*(0.035+rndT()*0.055);
+    c.beginPath(); c.moveTo(x,baseY-th); c.lineTo(x-th*0.20,baseY); c.lineTo(x+th*0.20,baseY); c.closePath(); c.fill();
+    c.fillRect(x-1,baseY-2,2,4); }
+  // vignette
+  const vg=c.createRadialGradient(w/2,h/2,Math.min(w,h)*0.42,w/2,h/2,Math.max(w,h)*0.78);
+  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,0.38)");
+  c.fillStyle=vg; c.fillRect(0,0,w,h);
+}
+function frame(ts){
+  if(!lastTs) lastTs=ts;
+  const dt=Math.min(0.05,(ts-lastTs)/1000); lastTs=ts;
+  if(state.playing){ tAnim+=dt; if(state.substorm>0) state.substorm=Math.max(0,state.substorm-dt*0.055); }
+  drawScene(ctx,canvas.width,canvas.height,tAnim);
+  requestAnimationFrame(frame);
+}
+
+/* ---- UI ---- */
+function toast(msg){ const el=$("toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),2400); }
+function isPro(){ return !!(window.MGLPro && MGLPro.isPro()); }
+function needPro(fn){ if(window.MGLPro) return MGLPro.needPro(fn); if(fn)fn(); return true; }
+function syncControls(){
+  $("kpRange").value=state.kp; $("kpOut").textContent=(+state.kp).toFixed(1);
+  $("speedRange").value=state.speed; $("speedOut").textContent=state.speed+" km/s";
+  $("densityRange").value=state.density; $("densityOut").textContent=state.density+" /cm³";
+  $("bzRange").value=state.bz; $("bzOut").textContent=(state.bz>0?"+":"")+state.bz+" nT";
+  $("moonRange").value=state.moon; $("moonOut").textContent=state.moon+"%";
+  $("playBtn").querySelector("span").textContent = state.playing?I18N[lang].pauseBtn:I18N[lang].playBtn;
+  buildChips(); updateReadout();
+}
+function updateReadout(){
+  const m=model(), L=loc(), T=I18N[lang];
+  $("rChance").textContent=m.chance+"%";
+  $("rBright").textContent=T.bright[m.brightIdx];
+  $("rOval").textContent=Math.abs(m.ovalEdge).toFixed(0)+"° "+(L.mlat<0?"S":"N");
+  $("rWindow").textContent=L.window;
+  $("rCouple").textContent=m.coupling.toFixed(2);
+  $("rCamera").textContent=`f/2.8 · ${m.shutter}s · ISO ${m.iso}`;
+  $("locNote").textContent=T.locNote(L.lat.toFixed(1), L.mlat.toFixed(1));
+  $("statLine").textContent=T.stat(L[lang], (+state.kp).toFixed(1), m.chance);
+}
+function buildChips(){
+  const pc=$("presetChips"); pc.innerHTML="";
+  PRESETS.forEach(p=>{ const b=document.createElement("button"); b.className="chip"+(state.preset===p.id?" on":"");
+    b.innerHTML=p[lang]+(p.free?"":' <span class="protag">PRO</span>');
+    b.onclick=()=>{ const apply=()=>{ Object.assign(state,{kp:p.kp,speed:p.speed,density:p.density,bz:p.bz,moon:p.moon,corona:p.corona,preset:p.id,substorm:p.id==="storm"?0.7:state.substorm}); syncControls(); };
+      p.free?apply():needPro(apply); };
+    pc.appendChild(b); });
+  const lc=$("locChips"); lc.innerHTML="";
+  LOCS.forEach(L=>{ const b=document.createElement("button"); b.className="chip"+(state.loc===L.id?" on":"");
+    b.innerHTML=L[lang]+(L.free?"":' <span class="protag">PRO</span>');
+    b.onclick=()=>{ const apply=()=>{ state.loc=L.id; syncControls(); }; L.free?apply():needPro(apply); };
+    lc.appendChild(b); });
+}
+function applyLang(){
+  document.documentElement.lang = lang==="zh"?"zh-Hant":"en";
+  $("langBtn").textContent = lang==="zh"?"EN":"繁";
+  $("brandSub").textContent=I18N[lang].brandSub;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ const k=el.getAttribute("data-i18n"); if(I18N[lang][k]) el.textContent=I18N[lang][k]; });
+  store.set("openx-lang",lang); syncControls();
+}
+function applyTheme(){ document.documentElement.setAttribute("data-theme",theme); store.set("aurora-theme",theme); }
+
+/* events */
+$("menuBtn").onclick=()=>{ $("drawer").classList.add("show"); $("scrim").classList.add("show"); };
+const closeDrawer=()=>{ $("drawer").classList.remove("show"); $("scrim").classList.remove("show"); };
+$("drawerClose").onclick=closeDrawer; $("scrim").onclick=closeDrawer;
+$("langBtn").onclick=()=>{ lang=lang==="zh"?"en":"zh"; applyLang(); };
+$("themeBtn").onclick=()=>{ theme=theme==="silver"?"white":theme==="white"?"black":"silver"; applyTheme(); };
+$("proBtn").onclick=()=>{ if(window.MGLPro) MGLPro.open(); };
+$("kpRange").addEventListener("input",e=>{ state.kp=+e.target.value; state.preset=""; $("kpOut").textContent=state.kp.toFixed(1); buildChips(); updateReadout(); });
+$("moonRange").addEventListener("input",e=>{ state.moon=+e.target.value; $("moonOut").textContent=state.moon+"%"; updateReadout(); });
+[["speedRange","speed"],["densityRange","density"],["bzRange","bz"]].forEach(([id,key])=>{
+  $(id).addEventListener("input",e=>{
+    if(!isPro()){ e.target.value=state[key]; needPro(()=>{}); return; }
+    state[key]=+e.target.value; state.preset=""; syncControls();
+  });
+});
+$("playBtn").onclick=()=>{ state.playing=!state.playing; syncControls(); };
+$("substormBtn").onclick=()=>{ state.substorm=1; state.playing=true; syncControls(); };
+canvas.addEventListener("pointerdown",()=>{ state.substorm=Math.min(1,state.substorm+0.55); updateReadout(); });
+
+function exportPNG(size){
+  const c=document.createElement("canvas"); c.width=size; c.height=Math.round(size*0.72);
+  const x=c.getContext("2d"); drawScene(x,c.width,c.height-64,tAnim);
+  x.fillStyle="#0a0f16"; x.fillRect(0,c.height-64,c.width,64);
+  x.fillStyle="#eef3f6"; x.font=`${Math.round(size*0.026)}px "Dela Gothic One", sans-serif`;
+  x.fillText("AURORA", 26, c.height-24);
+  const m=model();
+  x.font=`${Math.round(size*0.016)}px monospace`; x.fillStyle="#9fb4ad";
+  x.fillText(`${loc().en} · Kp ${(+state.kp).toFixed(1)} · chance ${m.chance}% · Mountain Grey Lab`, 26+size*0.17, c.height-24);
+  const a=document.createElement("a"); a.download=`aurora-${state.loc}-kp${(+state.kp).toFixed(1)}.png`;
+  a.href=c.toDataURL("image/png"); a.click();
+}
+$("pngBtn").onclick=()=>exportPNG(1024);
+$("hdBtn").onclick=()=>needPro(()=>exportPNG(2048));
+function stateJSON(){ return {loc:state.loc,kp:state.kp,speed:state.speed,density:state.density,bz:state.bz,moon:state.moon,corona:state.corona}; }
+function loadState(s){ if(!s||typeof s!=="object") throw new Error("bad");
+  if(LOCS.some(l=>l.id===s.loc)) state.loc=s.loc;
+  ["kp","speed","density","bz","moon"].forEach(k=>{ if(isFinite(+s[k])) state[k]=+s[k]; });
+  state.kp=clamp(state.kp,0,9); state.speed=clamp(state.speed,250,800); state.density=clamp(state.density,1,30);
+  state.bz=clamp(state.bz,-20,10); state.moon=clamp(state.moon,0,100); state.corona=!!s.corona; state.preset=""; syncControls(); }
+$("shareBtn").onclick=()=>needPro(async()=>{
+  const hash="#aurora="+btoa(unescape(encodeURIComponent(JSON.stringify(stateJSON()))));
+  const url=location.origin+location.pathname+hash;
+  try{ await navigator.clipboard.writeText(url); }catch(e){ location.hash=hash; }
+  toast(I18N[lang].copied);
+});
+$("jsonBtn").onclick=()=>needPro(()=>{
+  const blob=new Blob([JSON.stringify(stateJSON(),null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.download="aurora-sky.json"; a.href=URL.createObjectURL(blob); a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast(I18N[lang].saved);
+});
+$("loadBtn").onclick=()=>needPro(()=>$("jsonFile").click());
+$("jsonFile").addEventListener("change",e=>{ const f=e.target.files[0]; if(!f)return;
+  f.text().then(txt=>{ loadState(JSON.parse(txt)); toast(I18N[lang].loaded); }).catch(()=>toast(I18N[lang].badFile)); });
+
+/* share hash in */
+if(location.hash.startsWith("#aurora=")){
+  try{ loadState(JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8)))))); }catch(e){}
+}
+if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) state.playing=false;
+applyTheme(); applyLang(); resize();
+window.addEventListener("resize",resize);
+requestAnimationFrame(frame);
+window.__aurora={state,model,loadState,LOCS,PRESETS,exportPNG};
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
+</script>
+
+<script>
+if(window.MGLPro){
+  MGLPro.setFeatures(
+    ["Every place — Abisko to Queenstown (southern lights)","Solar-wind controls: speed, density, IMF Bz","Geomagnetic storm + corona-overhead presets","PNG 2048 poster export","Share links + JSON save / load"],
+    ["全部地點——阿比斯庫到皇后鎮（南極光）","太陽風控制：速度、密度、IMF Bz","地磁風暴＋頭頂冕狀預設","PNG 2048 海報匯出","分享連結＋JSON 存取"]);
+  MGLPro.init();
+}
+</script>
+</body>
+</html>
