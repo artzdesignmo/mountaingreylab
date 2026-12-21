@@ -289,7 +289,7 @@ const I18N={
   freeNote:"Free: 2 sizes, 2 carving algorithms, 2 palettes, daily maze, hint, BFS solve, PNG 1024. Pro: 2 bigger sizes, Kruskal + Wilson, 3 more palettes, solver race, fog of war, your own seed, PNG 2048, share links, JSON.",
   diff:["Stroll","Gentle","Tricky","Fiendish","Legendary"],
   copied:"Share link copied.",saved:"Maze saved as JSON.",loaded:"Maze loaded.",badFile:"That file did not load.",
-  win:(t,m)=>`Out! ${t} · ${m} steps.`, daily:(d)=>`Daily maze · ${d}`,
+  daily:(d)=>`Daily maze · ${d}`,
   stat:(size,gen,time,moves)=>`${size} · ${gen} · ${time} · ${moves} steps`,
   checked:(n)=>`${n} cells`},
  zh:{brandSub:"每個迷宮，即場雕刻。",newBtn:"新迷宮",dailyBtn:"每日迷宮",solveBtn:"睇答案",hintBtn:"提示",pngBtn:"PNG 1024",
@@ -307,7 +307,7 @@ const I18N={
   freeNote:"免費：2 個大小、2 種雕刻算法、2 套配色、每日迷宮、提示、BFS 答案、PNG 1024。Pro：2 個更大大小、Kruskal＋Wilson、另外 3 套配色、解法競賽、戰爭迷霧、自己種子、PNG 2048、分享連結、JSON。",
   diff:["散步","輕鬆","棘手","惡毒","傳說級"],
   copied:"分享連結已複製。",saved:"迷宮已儲存做 JSON。",loaded:"迷宮已載入。",badFile:"嗰個檔案讀唔到。",
-  win:(t,m)=>`出到嚟喇！${t} · ${m} 步。`, daily:(d)=>`每日迷宮 · ${d}`,
+  daily:(d)=>`每日迷宮 · ${d}`,
   stat:(size,gen,time,moves)=>`${size} · ${gen} · ${time} · ${moves} 步`,
   checked:(n)=>`${n} 格`}
 };
@@ -460,6 +460,33 @@ function newMaze(seed,animate=true){
 function finishCarve(){ if(carveProgress<1){ carveProgress=1; displayWalls=maze.walls.map(w=>w.slice()); } }
 function fmtTime(ms){ const s=Math.floor(ms/1000); return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
 function bestKey(){ return "labyrinth-best-"+state.size; }
+/* Win celebration: twin confetti cannons + firework bursts.
+   Paper rectangles / streamers / sparks in the house palette only.
+   Visual only — no text. Non-blocking (drawn on the maze canvas). */
+function launchCelebration(){
+  const rnd=mulberry(state.seed+moves*7+13);
+  const cols=["#e2001a","#e2001a","#111110","#111110","#f4f1e9","#ffb400","#002fa7"];
+  const pick=()=>cols[(rnd()*cols.length)|0];
+  confetti=[];
+  // cannons at both bottom corners, angled inward
+  for(const side of [0,1]) for(let i=0;i<85;i++){
+    confetti.push({kind:rnd()<0.72?"paper":"streamer",
+      x:side?1.02:-0.02, y:1.03,
+      vx:(side?-1:1)*(0.38+rnd()*0.72), vy:-(0.95+rnd()*0.85),
+      r:4+rnd()*7, col:pick(), rot:rnd()*6.28, vr:(rnd()-0.5)*14,
+      delay:rnd()*0.18, life:2.1+rnd()*0.8});
+  }
+  // three firework bursts across the upper field, staggered
+  [[0.38,0.30,0.15],[0.62,0.24,0.45],[0.50,0.40,0.75]].forEach(([bx,by,delay])=>{
+    for(let i=0;i<42;i++){
+      const ang=rnd()*6.283, sp=0.16+rnd()*0.34;
+      confetti.push({kind:rnd()<0.6?"spark":"paper", x:bx, y:by,
+        vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp-0.06,
+        r:2.5+rnd()*4.5, col:pick(), rot:ang, vr:(rnd()-0.5)*10,
+        delay:delay+rnd()*0.06, life:1.5+rnd()*0.7});
+    }
+  });
+}
 function tryMove(dir){
   if(!maze||finished) return false;
   finishCarve();
@@ -473,9 +500,8 @@ function tryMove(dir){
     finished=true; elapsed=performance.now()-startedAt; winAt=performance.now();
     const prev=store.get(bestKey(),0);
     if(!prev||elapsed<prev) store.set(bestKey(),Math.round(elapsed));
-    if(!reduced){ const rnd=mulberry(state.seed+moves);
-      confetti=Array.from({length:90},()=>({x:rnd(),y:-0.05-rnd()*0.3,vx:(rnd()-0.5)*0.12,vy:0.25+rnd()*0.35,r:3+rnd()*5,hue:(rnd()*360)|0,rot:rnd()*6.28})); }
-    toast(I18N[lang].win(fmtTime(elapsed),moves));
+    if(!reduced) launchCelebration();
+    // celebration is visual only — no congratulatory text
     updateReadout();
   }
   updateStat();
@@ -594,14 +620,36 @@ function drawMaze(c,w,h,now,forExport=false){
     g.addColorStop(0,"rgba(5,6,10,0)"); g.addColorStop(0.75,"rgba(5,6,10,.55)"); g.addColorStop(1,"rgba(5,6,10,.96)");
     c.fillStyle=g; c.fillRect(0,0,w,h);
   }
-  // confetti
+  // win celebration: cannons + fireworks (visual only, never blocks input)
   if(confetti.length&&!forExport){
-    const dt=(now-winAt)/1000;
-    confetti.forEach(p=>{ const x=(p.x+p.vx*dt)*w, y=(p.y+p.vy*dt+0.12*dt*dt)*h;
-      if(y>h+20) return;
-      c.save(); c.translate(x,y); c.rotate(p.rot+dt*3);
-      c.fillStyle=["#e2001a","#111110","#f4f1e9","#ffb400"][p.hue%4]; c.fillRect(-p.r/2,-p.r/3,p.r,p.r*0.66); c.restore(); });
-    if(dt>4) confetti=[];
+    const dt=(now-winAt)/1000, unit=Math.min(w,h)/700;
+    let alive=false;
+    for(const p of confetti){
+      const t=dt-p.delay;
+      if(t<0){ alive=true; continue; }
+      if(t>p.life) continue;
+      alive=true;
+      const drag=Math.exp(-1.15*t);                       // air resistance
+      const x=(p.x+p.vx*(1-drag)/1.15)*w;
+      const y=(p.y+p.vy*(1-drag)/1.15+0.42*t*t)*h;        // gravity pulls paper down
+      if(y>h+30) continue;
+      const fade=t>p.life-0.45?Math.max(0,(p.life-t)/0.45):1;
+      c.save(); c.translate(x,y); c.globalAlpha=fade;
+      if(p.kind==="spark"){
+        const vx=p.vx*drag*w, vy=(p.vy*drag+0.84*t)*h, m=Math.hypot(vx,vy)||1, len=p.r*3.2*unit;
+        c.strokeStyle=p.col; c.lineWidth=Math.max(1.4,p.r*0.42*unit); c.lineCap="square";
+        c.beginPath(); c.moveTo(0,0); c.lineTo(-vx/m*len,-vy/m*len); c.stroke();
+      }else{
+        c.rotate(p.rot+p.vr*t);
+        const flutter=Math.abs(Math.sin(t*7+p.rot));      // paper flips as it falls
+        c.fillStyle=p.col;
+        if(p.kind==="streamer") c.fillRect(-p.r*0.16*unit,-p.r*1.5*unit,p.r*0.32*unit,p.r*3*unit);
+        else c.fillRect(-p.r*unit,-p.r*0.62*unit*flutter-0.6,p.r*2*unit,p.r*1.24*unit*flutter+1.2);
+      }
+      c.restore();
+    }
+    c.globalAlpha=1;
+    if(!alive||dt>3.4) confetti=[];
   }
 }
 function frame(now){
@@ -825,6 +873,7 @@ requestAnimationFrame(frame);
 window.__labyrinth={state,generate,solve,validateMaze,newMaze,tryMove,loadState,
   get maze(){return maze;}, get player(){return player;},
   get moves(){return moves;}, get finished(){return finished;}, get trail(){return trail;},
+  get confetti(){return confetti.length;},
   SIZES,GENS,PALS,exportPNG};
 </script>
 <!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
