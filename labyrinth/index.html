@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Labyrinth — Every maze, carved live.</title>
-<meta name="description" content="Labyrinth is a pocket maze studio in one HTML file: watch four classic algorithms carve a perfect maze, race three solvers through it, then walk it yourself with keyboard, swipe or tap — with difficulty metrics, fog mode, seeded daily mazes and PNG export. Local-first, zero dependencies.">
+<meta name="description" content="Labyrinth is a pocket maze studio in one HTML file: watch four classic algorithms carve a perfect maze, race three solvers through it, then walk it yourself with the on-screen direction pad, keyboard, swipe or tap — with difficulty metrics, fog mode, seeded daily mazes and PNG export. Local-first, zero dependencies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -65,7 +65,7 @@ html[data-theme="black"] .mast-title .dot{color:var(--accent);-webkit-text-strok
 .caption b{color:var(--ink);font-weight:600}
 .caption .fig i{font-style:normal;color:var(--accent)}
 /* controls — specimen buttons */
-.controls{flex:0 0 auto;display:flex;align-items:stretch;gap:0;padding:12px 18px 16px;flex-wrap:wrap}
+.controls{flex:0 0 auto;display:flex;align-items:center;gap:0;padding:12px 18px 16px;flex-wrap:wrap}
 .btn{min-height:44px;padding:0 20px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;margin:0 -1px -1px 0;transition:background .15s,color .15s,transform .15s}
 .btn:hover{background:var(--ink);color:var(--paper)}
 .btn:active{transform:translate(2px,2px)}
@@ -74,6 +74,17 @@ html[data-theme="black"] .mast-title .dot{color:var(--accent);-webkit-text-strok
 .btn.small{min-height:38px;padding:0 14px;font-size:11px}
 .protag{font-size:9px;font-weight:900;letter-spacing:.14em;color:#fff;background:var(--accent);padding:2px 5px}
 .statline{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.08em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center;margin-left:auto;padding-left:18px;text-transform:uppercase}
+/* d-pad — specimen control block, square keys, red when held */
+.dpad-wrap{flex:0 0 auto;display:flex;align-items:center;gap:12px;margin-left:22px}
+.dpad-label{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.dpad-label i{font-style:normal;color:var(--accent)}
+.dpad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);grid-template-areas:". u ." "l c r" ". d ."}
+.dkey{border:1px solid var(--line);background:transparent;color:var(--ink);font-size:17px;line-height:1;display:grid;place-items:center;margin:0 -1px -1px 0;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .1s,color .1s}
+.dkey:hover{background:var(--panel2)}
+.dkey.held,.dkey:active{background:var(--accent);border-color:var(--accent);color:#fff}
+.dkey:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dkey[data-dir="0"]{grid-area:u}.dkey[data-dir="1"]{grid-area:r}.dkey[data-dir="2"]{grid-area:d}.dkey[data-dir="3"]{grid-area:l}
+.dcentre{grid-area:c;border:1px solid var(--line);background:var(--ink);color:var(--accent);display:grid;place-items:center;font-size:11px;margin:0 -1px -1px 0;pointer-events:none}
 /* drawer — index panel */
 .scrim{position:fixed;inset:0;background:rgba(10,10,10,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 .scrim.show{opacity:1;pointer-events:auto}
@@ -111,8 +122,11 @@ html[data-theme="black"] .mast-title .dot{color:var(--accent);-webkit-text-strok
   .mast-spec{display:none}.mast-no{font-size:22px}
   .stage{padding:12px 12px 6px}
   .caption{font-size:9.5px}
-  .controls{padding:10px 12px 12px}.btn{padding:0 13px;min-height:42px;font-size:11px}
+  .controls{padding:10px 12px 12px;align-items:center}.btn{padding:0 13px;min-height:42px;font-size:11px}
   .btn.primary{padding:0 18px}
+  .dpad-wrap{order:8;margin:10px 0 0 auto}
+  .dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
+  .dkey{font-size:19px}
   .statline{flex-basis:100%;order:9;margin:8px 0 0;padding:0}
 }
 </style>
@@ -154,6 +168,16 @@ html[data-theme="black"] .mast-title .dot{color:var(--accent);-webkit-text-strok
   <button class="btn" id="hintBtn"><span data-i18n="hintBtn">Hint</span></button>
   <button class="btn" id="pngBtn"><span data-i18n="pngBtn">PNG 1024</span></button>
   <span class="statline" id="statLine"></span>
+  <div class="dpad-wrap">
+    <span class="dpad-label"><span data-i18n="controlLabel">Control</span> <i>■</i> <span data-i18n="holdLabel">Hold to walk</span></span>
+    <div class="dpad" role="group" aria-label="Direction control">
+      <button class="dkey" data-dir="0" aria-label="Walk up">▲</button>
+      <button class="dkey" data-dir="3" aria-label="Walk left">◀</button>
+      <span class="dcentre" aria-hidden="true">■</span>
+      <button class="dkey" data-dir="1" aria-label="Walk right">▶</button>
+      <button class="dkey" data-dir="2" aria-label="Walk down">▼</button>
+    </div>
+  </div>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -256,7 +280,8 @@ const I18N={
   raceTitle:"Solver race",raceBtn:"Race BFS · DFS · A*",rWinner:"Fewest cells checked",
   raceNote:"All three find the same shortest path in a perfect maze — they differ in how much of the maze they bother to look at. A* aims; BFS floods evenly; DFS dives down corridors first.",
   playTitle:"Walk it",fogBtn:"Fog of war",restartBtn:"Back to start",
-  playNote:"Arrow keys or WASD, swipe, or tap a neighbouring cell. Reach the red target. The timer starts on your first step.",
+  playNote:"Hold the direction pad to walk, or use arrow keys / WASD, swipe, or tap a neighbouring cell. Reach the red target. The timer starts on your first step.",
+  controlLabel:"Control",holdLabel:"Hold to walk",
   seedTitle:"Your own seed",seedBtn:"Carve it",
   seedNote:"Same seed + size + algorithm = the same maze, every time, on every device. That is how the daily maze works.",
   exportTitle:"Keep this maze",hdBtn:"PNG 2048",shareBtn:"Copy share link",jsonBtn:"Save JSON",loadBtn:"Load JSON",
@@ -273,7 +298,8 @@ const I18N={
   raceTitle:"解法競賽",raceBtn:"BFS · DFS · A* 比賽",rWinner:"檢查最少格",
   raceNote:"三種方法喺完美迷宮都搵到同一條最短路——分別在於佢哋要睇幾多格。A* 有目標咁行；BFS 均勻咁淹；DFS 先一頭鑽入走廊。",
   playTitle:"行入去",fogBtn:"戰爭迷霧",restartBtn:"返去起點",
-  playNote:"方向鍵或 WASD、滑動，或者撳相鄰一格。行去紅色靶心度。第一步開始計時。",
+  playNote:"按住方向搖控行，或者用方向鍵／WASD、滑動、撳相鄰一格。行去紅色靶心度。第一步開始計時。",
+  controlLabel:"方向搖控",holdLabel:"按住行",
   seedTitle:"你自己嘅種子",seedBtn:"雕刻",
   seedNote:"同一個種子＋大小＋算法＝同一個迷宮，次次一樣，邊部機都一樣。每日迷宮就係咁運作。",
   exportTitle:"留住呢個迷宮",hdBtn:"PNG 2048",shareBtn:"複製分享連結",jsonBtn:"儲存 JSON",loadBtn:"讀取 JSON",
@@ -495,7 +521,7 @@ function drawMaze(c,w,h,now,forExport=false){
   }
   // trail
   if(trail.length>1&&!forExport){
-    c.strokeStyle=pal.player; c.globalAlpha=0.30; c.lineWidth=Math.max(2,cell*0.16);
+    c.strokeStyle=pal.player; c.globalAlpha=0.38; c.lineWidth=Math.max(2,cell*0.18);
     c.lineJoin="miter"; c.lineCap="square"; c.beginPath();
     trail.forEach((idx,i)=> i?c.lineTo(cx(idx),cy(idx)):c.moveTo(cx(idx),cy(idx)));
     c.stroke(); c.globalAlpha=1;
@@ -688,6 +714,42 @@ document.addEventListener("keydown",e=>{
     if(tryMove(dir)) e.preventDefault();
   }
 });
+/* direction pad — press to step, hold to keep walking.
+   Screen direction maps to maze direction; on portrait phones the maze
+   view is transposed, so right on screen is south in the maze, etc. */
+function screenDirToMaze(dir){
+  const transposed=canvas.height>canvas.width&&maze&&maze.cols>maze.rows;
+  return transposed?[3,2,1,0][dir]:dir;
+}
+const dpadHolds=new Map();   // pointerId -> {btn,delay,repeat}
+function dpadStop(id){
+  const h=dpadHolds.get(id); if(!h) return;
+  clearTimeout(h.delay); clearInterval(h.repeat);
+  h.btn.classList.remove("held"); dpadHolds.delete(id);
+}
+document.querySelectorAll(".dkey").forEach(btn=>{
+  const dir=+btn.dataset.dir;
+  btn.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    if(dpadHolds.has(e.pointerId)) return;
+    try{ btn.setPointerCapture(e.pointerId); }catch(err){}
+    btn.classList.add("held");
+    tryMove(screenDirToMaze(dir));
+    const hold={btn,delay:0,repeat:0};
+    hold.delay=setTimeout(()=>{
+      hold.repeat=setInterval(()=>{
+        if(finished){ dpadStop(e.pointerId); return; }
+        tryMove(screenDirToMaze(dir));
+      },150);
+    },300);
+    dpadHolds.set(e.pointerId,hold);
+  });
+  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>
+    btn.addEventListener(ev,e=>dpadStop(e.pointerId),{passive:true}));
+  btn.addEventListener("contextmenu",e=>e.preventDefault());
+  btn.addEventListener("click",e=>{ if(e.detail===0) tryMove(screenDirToMaze(dir)); }); // keyboard Enter/Space
+});
+window.addEventListener("blur",()=>{ [...dpadHolds.keys()].forEach(dpadStop); });
 let pointerStart=null;
 canvas.addEventListener("pointerdown",e=>{ pointerStart={x:e.clientX,y:e.clientY,t:performance.now()}; finishCarve(); canvas.focus(); });
 canvas.addEventListener("pointerup",e=>{
@@ -762,7 +824,7 @@ window.addEventListener("resize",resize);
 requestAnimationFrame(frame);
 window.__labyrinth={state,generate,solve,validateMaze,newMaze,tryMove,loadState,
   get maze(){return maze;}, get player(){return player;},
-  get moves(){return moves;}, get finished(){return finished;},
+  get moves(){return moves;}, get finished(){return finished;}, get trail(){return trail;},
   SIZES,GENS,PALS,exportPNG};
 </script>
 <!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
