@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ma — Animated Poster Studio</title>
-<meta name="description" content="Ma is a flat-design animated poster and ad studio in one HTML file: Japanese design sensibility — negative space, light-dark balance, reduction, asymmetry — mixed with Euro-American 2D poster traditions: Swiss grid, Bauhaus geometry, De Stijl colour fields, billboard type and editorial layout. Preview seekable animation, export PNG and WebM, or export a HyperFrames HTML composition and render MP4. Local-first, zero dependencies.">
+<meta name="description" content="Ma is a flat-design animated poster and ad studio in one HTML file: Japanese design sensibility — negative space, light-dark balance, reduction, asymmetry — mixed with Euro-American 2D poster traditions and Kandinsky-inspired dynamic abstraction. Compose floating geometry and adjustable straight, bent and jointed lines, preview seekable animation, export PNG and WebM, or export a HyperFrames HTML composition and render MP4. Local-first, zero dependencies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Archivo:wght@500;700;800;900&family=Archivo+Black&family=Noto+Sans+TC:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -42,7 +42,8 @@ input,select,textarea{font-family:inherit}
 .sidemark.l{left:8px;top:50%;transform:translateY(-50%) rotate(180deg)}
 .sidemark.r{right:8px;top:50%;transform:translateY(-50%)}
 #posterWrap{position:relative;box-shadow:0 18px 50px rgba(20,20,25,.28),0 2px 8px rgba(20,20,25,.18);line-height:0}
-#poster{display:block;background:#F2EEE3}
+#poster{display:block;background:#F2EEE3;touch-action:none;cursor:crosshair}
+#poster.dragging{cursor:grabbing}
 .regmark{position:absolute;font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--muted);line-height:1;pointer-events:none}
 /* drawer */
 .drawer{width:330px;flex:0 0 auto;border-left:2px solid var(--line);background:var(--panel);overflow-y:auto;overscroll-behavior:contain;transition:margin-right .25s ease}
@@ -84,6 +85,18 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .note{font-size:12px;line-height:1.65;color:var(--muted)}
 .note code{font-family:"IBM Plex Mono",monospace;font-size:11px;background:var(--panel2);padding:1px 5px;color:var(--ink)}
 .msg{font-size:12.5px;min-height:18px;color:var(--accent);font-weight:700}
+.lineSlots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}
+.lineSlot{border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 2px;font-weight:800;font-size:12px;position:relative}
+.lineSlot.on{background:var(--ink);color:var(--panel)}
+.lineSlot.hiddenLine{opacity:.38}
+.lineSlot i{display:block;width:18px;height:4px;margin:5px auto 0;border-radius:2px}
+.lineActions{display:flex;gap:6px;margin-bottom:12px}
+.lineActions button{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 4px;font-weight:700;font-size:12px}
+.lineActions button:disabled{opacity:.35;cursor:not-allowed}
+.lineGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.lineSwatches{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.lineSwatches .sw{height:26px}
+.rangeVal{float:right;color:var(--ink);font-family:"IBM Plex Mono",monospace;letter-spacing:0}
 /* transport */
 .transport{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:2px solid var(--line)}
 #playBtn{width:42px;height:42px;border:1.5px solid var(--line);background:var(--ink);color:var(--panel);font-size:15px;display:grid;place-items:center;flex:none}
@@ -140,6 +153,38 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="sec"><h3 data-i18n="sElements">Elements</h3>
         <div class="toggles" id="elementToggles"></div>
       </div>
+      <div class="sec"><h3 data-i18n="sComposition">Composition layer</h3>
+        <div class="chips" id="densityChips"></div>
+        <p class="note" data-i18n="densityNote" style="margin:9px 0 0"></p>
+      </div>
+      <div class="sec"><h3 data-i18n="sLines">Lines</h3>
+        <div class="lineSlots" id="lineSlots"></div>
+        <div class="lineActions">
+          <button id="btnAddLine" type="button" data-i18n="addLine">Add line</button>
+          <button id="btnRemoveLine" type="button" data-i18n="removeLine">Remove line</button>
+        </div>
+        <div class="chips" id="lineTypeChips" style="margin-bottom:12px"></div>
+        <label class="switch" style="margin-bottom:12px"><input type="checkbox" id="inLineVisible"><span data-i18n="lineVisible">Show selected line</span></label>
+        <div class="field"><label><span data-i18n="lineLength">Length</span><span class="rangeVal" id="lineLengthVal"></span></label>
+          <input type="range" id="inLineLength" min="8" max="140" step="1"></div>
+        <div class="field"><label><span data-i18n="lineAngle">Angle</span><span class="rangeVal" id="lineAngleVal"></span></label>
+          <input type="range" id="inLineAngle" min="-180" max="180" step="1"></div>
+        <div class="field"><label><span id="lineBendLabel">Bend</span><span class="rangeVal" id="lineBendVal"></span></label>
+          <input type="range" id="inLineBend" min="-100" max="100" step="1"></div>
+        <div class="lineGrid">
+          <div class="field"><label><span data-i18n="lineThickness">Thickness</span><span class="rangeVal" id="lineThicknessVal"></span></label>
+            <input type="range" id="inLineThickness" min="1" max="16" step="0.5"></div>
+          <div class="field"><label><span data-i18n="lineX">Position X</span><span class="rangeVal" id="lineXVal"></span></label>
+            <input type="range" id="inLineX" min="0" max="100" step="1"></div>
+          <div class="field"><label><span data-i18n="lineY">Position Y</span><span class="rangeVal" id="lineYVal"></span></label>
+            <input type="range" id="inLineY" min="0" max="100" step="1"></div>
+        </div>
+        <div class="field"><label data-i18n="lineColour">Line colour</label>
+          <div class="lineSwatches" id="lineSwatches"></div>
+          <div class="swname" id="lineColourName"></div>
+        </div>
+        <p class="note" data-i18n="lineNote"></p>
+      </div>
       <div class="sec"><h3 data-i18n="sAnim">Animation</h3>
         <div class="chips" id="animChips"></div>
         <div class="field" style="margin-top:12px"><label><span data-i18n="fDuration">Duration</span> · <span id="durVal">4.0s</span></label>
@@ -186,7 +231,7 @@ const ANIMS=[
  {id:'block',en:'Block slide',zh:'色塊滑入',pro:false},
  {id:'fade',en:'Slow fade',zh:'緩慢淡入',pro:false},
  {id:'pop',en:'Shape pop',zh:'圖形彈出',pro:true},
- {id:'linedraw',en:'Line draw',zh:'線條描繪',pro:true}
+ {id:'linedraw',en:'Line draw',zh:'線條描繪',pro:false}
 ];
 
 /* ---------- presets: Japanese sensibility x Euro-American flat design.
@@ -194,37 +239,50 @@ const ANIMS=[
 const PRESETS=[
  {id:'ma',en:'Ma',zh:'留白',pro:false,anim:'fade',font:'grot',
   note:{en:'Negative space as active material. One small shape, one headline anchored low, room to breathe.',zh:'留白即材料。一個小圖形、一句沉底標題，留足呼吸位。'},
-  pal:{bg:'#F2EEE3',ink:'#1E1E20',accent:'#002FA7',sub:'#6E7683'},
+  pal:{bg:'#F2EEE3',ink:'#1E1E20',accent:'#002FA7',sub:'#6E7683'},density:'light',
+  lines:[{type:'arc',visible:true,x:56,y:35,length:58,angle:-18,bend:38,thickness:5,color:'#002FA7'},{type:'joint',visible:true,x:34,y:46,length:38,angle:24,bend:-30,thickness:3,color:'#1E1E20'},{type:'straight',visible:false,x:72,y:68,length:48,angle:-42,bend:0,thickness:4,color:'#DA291C'},{type:'arc',visible:false,x:24,y:24,length:38,angle:36,bend:-46,thickness:3,color:'#C98A1B'},{type:'joint',visible:false,x:78,y:30,length:40,angle:58,bend:32,thickness:3,color:'#177E7A'},{type:'straight',visible:false,x:50,y:82,length:52,angle:8,bend:0,thickness:3,color:'#1E1E20'}],
   show:{disc:true,triangle:false,square:true,bars:false,ring:true,line:true},
   copy:{headline:'SPACE',sub:'NEGATIVE SPACE AS MATERIAL',body:'Flat colour, honest type, and the silence between them. An exhibition of posters that say less.',footer:'STUDIO NORTH · SPRING EXHIBITION'}},
  {id:'swiss',en:'Swiss',zh:'瑞士格線',pro:false,anim:'linedraw',font:'grot',
   note:{en:'Swiss International Style — flush-left grotesque type, hairline rules, index numbers, one deliberate break.',zh:'瑞士國際主義——齊左粗黑體、髮線、編號，同一個刻意嘅突破位。'},
-  pal:{bg:'#FFFFFF',ink:'#1E1E20',accent:'#DA291C',sub:'#6E7683'},
+  pal:{bg:'#FFFFFF',ink:'#1E1E20',accent:'#DA291C',sub:'#6E7683'},density:'light',
+  lines:[{type:'straight',visible:true,x:68,y:33,length:50,angle:-30,bend:0,thickness:5,color:'#DA291C'},{type:'arc',visible:true,x:74,y:74,length:40,angle:15,bend:44,thickness:4,color:'#1E1E20'},{type:'joint',visible:true,x:28,y:68,length:30,angle:-8,bend:34,thickness:3,color:'#002FA7'},{type:'arc',visible:false,x:24,y:28,length:40,angle:42,bend:-38,thickness:3,color:'#C98A1B'},{type:'straight',visible:false,x:82,y:22,length:36,angle:64,bend:0,thickness:3,color:'#177E7A'},{type:'joint',visible:false,x:52,y:86,length:48,angle:6,bend:-28,thickness:3,color:'#1E1E20'}],
   show:{disc:false,triangle:false,square:true,bars:true,ring:false,line:true},
   copy:{headline:'GRID',sub:'ORDER, RHYTHM, ONE BREAK',body:'Rules first, then the freedom inside them. A lecture series on systems that hold a page together.',footer:'GRID SYSTEMS · LECTURE SERIES'}},
  {id:'bauhaus',en:'Bauhaus',zh:'包浩斯幾何',pro:false,anim:'block',font:'black',
   note:{en:'Bauhaus geometry — circle, triangle and square in flat primaries, balanced off-centre.',zh:'包浩斯幾何——圓、三角、方塊平塗三原色，偏心平衡。'},
-  pal:{bg:'#F2EEE3',ink:'#1E1E20',accent:'#DA291C',sub:'#4A4A4E'},
+  pal:{bg:'#F2EEE3',ink:'#1E1E20',accent:'#DA291C',sub:'#4A4A4E'},density:'rich',
+  lines:[{type:'joint',visible:true,x:52,y:34,length:70,angle:-24,bend:30,thickness:5,color:'#1E1E20'},{type:'arc',visible:true,x:30,y:50,length:44,angle:18,bend:-48,thickness:5,color:'#DA291C'},{type:'straight',visible:true,x:76,y:58,length:46,angle:-52,bend:0,thickness:4,color:'#002FA7'},{type:'arc',visible:false,x:24,y:24,length:38,angle:36,bend:42,thickness:3,color:'#177E7A'},{type:'joint',visible:false,x:80,y:34,length:42,angle:58,bend:-34,thickness:3,color:'#C98A1B'},{type:'straight',visible:false,x:50,y:86,length:56,angle:4,bend:0,thickness:3,color:'#1E1E20'}],
   show:{disc:true,triangle:true,square:true,bars:true,ring:true,line:false},
   copy:{headline:'FORM',sub:'CIRCLE · TRIANGLE · SQUARE',body:'Three shapes, three colours, nothing else. Building pictures from pure geometry.',footer:'FORM WORKSHOP · OPEN STUDIO'}},
  {id:'contrast',en:'Contrast',zh:'光暗',pro:false,anim:'block',font:'grot',
   note:{en:'Light against dark — the headline crosses the divide and inverts as it goes.',zh:'光暗對置——標題跨過分界，顏色隨之反轉。'},
-  pal:{bg:'#F2EEE3',ink:'#1E1E20',accent:'#C98A1B',sub:'#6E7683'},
+  pal:{bg:'#F2EEE3',ink:'#1E1E20',accent:'#C98A1B',sub:'#6E7683'},density:'light',
+  lines:[{type:'arc',visible:true,x:52,y:42,length:68,angle:-28,bend:38,thickness:6,color:'#C98A1B'},{type:'joint',visible:true,x:34,y:72,length:42,angle:22,bend:-34,thickness:4,color:'#F2EEE3'},{type:'straight',visible:true,x:80,y:74,length:40,angle:-46,bend:0,thickness:4,color:'#DA291C'},{type:'arc',visible:false,x:24,y:26,length:40,angle:38,bend:-42,thickness:3,color:'#002FA7'},{type:'joint',visible:false,x:80,y:28,length:42,angle:56,bend:30,thickness:3,color:'#177E7A'},{type:'straight',visible:false,x:52,y:88,length:54,angle:2,bend:0,thickness:3,color:'#1E1E20'}],
   show:{disc:true,triangle:false,square:true,bars:false,ring:true,line:false},
   copy:{headline:'LIGHT',sub:'LIGHT AGAINST DARK',body:'Balance is not symmetry. It is the weight of black answered by the weight of white.',footer:'CONTRAST STUDIES · VOL. 1'}},
+ {id:'kandinsky',en:'Kandinsky',zh:'康丁斯基',pro:false,anim:'kinetic',font:'black',
+  note:{en:'Point, line and plane in motion — floating geometry, arcs, checkerboard and diagonal tension. Drag the line handles to bend the rhythm.',zh:'點、線、面一齊郁——浮動幾何、弧線、棋盤格同斜線張力。拖線條把手，親手拗出節奏。'},
+  pal:{bg:'#F2EEE3',ink:'#1E1E20',accent:'#DA291C',sub:'#002FA7'},density:'rich',
+  lines:[{type:'arc',visible:true,x:52,y:32,length:84,angle:-24,bend:34,thickness:6,color:'#1E1E20'},{type:'joint',visible:true,x:42,y:45,length:68,angle:18,bend:-38,thickness:5,color:'#002FA7'},{type:'straight',visible:true,x:68,y:54,length:58,angle:-48,bend:0,thickness:7,color:'#DA291C'},{type:'arc',visible:true,x:25,y:60,length:42,angle:32,bend:52,thickness:4,color:'#C98A1B'},{type:'joint',visible:true,x:78,y:27,length:40,angle:64,bend:-32,thickness:4,color:'#177E7A'},{type:'straight',visible:false,x:50,y:84,length:58,angle:-8,bend:0,thickness:4,color:'#1E1E20'}],
+  show:{disc:true,triangle:true,square:true,bars:true,ring:true,line:true},
+  copy:{headline:'RHYTHM',sub:'POINT · LINE · PLANE',body:'Floating geometry, diagonal tension and colour in motion.',footer:'ABSTRACT STUDIES · OPEN CALL'}},
  {id:'blocks',en:'Blocks',zh:'色塊',pro:true,anim:'block',font:'grot',
   note:{en:'De Stijl fields — asymmetric colour blocks held apart by black rules.',zh:'風格派色塊——不對稱色面，用黑線分隔。'},
-  pal:{bg:'#FFFFFF',ink:'#1E1E20',accent:'#DA291C',sub:'#002FA7'},
+  pal:{bg:'#FFFFFF',ink:'#1E1E20',accent:'#DA291C',sub:'#002FA7'},density:'light',
+  lines:[{type:'arc',visible:true,x:50,y:38,length:66,angle:-22,bend:40,thickness:5,color:'#1E1E20'},{type:'joint',visible:true,x:72,y:58,length:42,angle:28,bend:-36,thickness:4,color:'#002FA7'},{type:'straight',visible:true,x:24,y:58,length:34,angle:-42,bend:0,thickness:4,color:'#DA291C'},{type:'arc',visible:false,x:24,y:26,length:38,angle:38,bend:-42,thickness:3,color:'#177E7A'},{type:'joint',visible:false,x:82,y:30,length:40,angle:58,bend:30,thickness:3,color:'#C98A1B'},{type:'straight',visible:false,x:52,y:88,length:54,angle:4,bend:0,thickness:3,color:'#1E1E20'}],
   show:{disc:false,triangle:false,square:true,bars:true,ring:false,line:true},
   copy:{headline:'BLOCKS',sub:'FIELDS OF FLAT COLOUR',body:'No gradients, no shadows. Colour as architecture, arranged until the page stands up.',footer:'COLOUR FIELDS · GALLERY WEST'}},
  {id:'editorial',en:'Editorial',zh:'編輯排版',pro:true,anim:'kinetic',font:'grot',
   note:{en:'Contemporary editorial — oversized numeral, caption blocks, crop-mark details.',zh:'當代編輯排版——巨型數字、說明欄、裁切標記細節。'},
-  pal:{bg:'#E7DFCE',ink:'#1E1E20',accent:'#E4572E',sub:'#6E7683'},
+  pal:{bg:'#E7DFCE',ink:'#1E1E20',accent:'#E4572E',sub:'#6E7683'},density:'light',
+  lines:[{type:'arc',visible:true,x:56,y:34,length:64,angle:-20,bend:42,thickness:5,color:'#1E1E20'},{type:'joint',visible:true,x:30,y:60,length:36,angle:24,bend:-32,thickness:4,color:'#E4572E'},{type:'straight',visible:true,x:78,y:62,length:44,angle:-50,bend:0,thickness:4,color:'#002FA7'},{type:'arc',visible:false,x:24,y:26,length:38,angle:36,bend:-44,thickness:3,color:'#177E7A'},{type:'joint',visible:false,x:82,y:30,length:40,angle:56,bend:30,thickness:3,color:'#C98A1B'},{type:'straight',visible:false,x:52,y:88,length:54,angle:2,bend:0,thickness:3,color:'#1E1E20'}],
   show:{disc:true,triangle:false,square:false,bars:false,ring:false,line:true},
   copy:{headline:'INDEX',sub:'ISSUE 07 — THE POSTER ISSUE',body:'Forty pages of flat design, grids and big type. Printed in two colours, bound to be kept.',footer:'INDEX MAGAZINE · OUT NOW'}},
  {id:'billboard',en:'Billboard',zh:'海報牆',pro:true,anim:'pop',font:'black',
   note:{en:'Mid-century billboard — one flat field, one huge headline, read at fifty paces.',zh:'世紀中海報牆——一面平色、一句巨字，五十步外都讀到。'},
-  pal:{bg:'#E4572E',ink:'#F7F2E7',accent:'#1E1E20',sub:'#F7F2E7'},
+  pal:{bg:'#E4572E',ink:'#F7F2E7',accent:'#1E1E20',sub:'#F7F2E7'},density:'light',
+  lines:[{type:'arc',visible:true,x:52,y:36,length:70,angle:-24,bend:40,thickness:6,color:'#1E1E20'},{type:'joint',visible:true,x:28,y:54,length:36,angle:24,bend:-34,thickness:5,color:'#F7F2E7'},{type:'straight',visible:true,x:78,y:60,length:48,angle:-50,bend:0,thickness:5,color:'#002FA7'},{type:'arc',visible:false,x:24,y:26,length:38,angle:36,bend:-44,thickness:3,color:'#F5C400'},{type:'joint',visible:false,x:82,y:30,length:40,angle:56,bend:30,thickness:3,color:'#177E7A'},{type:'straight',visible:false,x:52,y:88,length:54,angle:2,bend:0,thickness:3,color:'#1E1E20'}],
   show:{disc:false,triangle:true,square:true,bars:true,ring:false,line:false},
   copy:{headline:'LOUD',sub:'SUMMER FESTIVAL — THREE DAYS',body:'Music, print and street food in the old harbour square. Early tickets until Friday.',footer:'HARBOUR FEST · AUG 14–16'}}
 ];
@@ -238,13 +296,20 @@ const I18N={
   sAbout:'About Ma',
   role_bg:'Ground',role_ink:'Ink',role_accent:'Accent',role_sub:'Secondary',
   el_disc:'Disc',el_triangle:'Triangle',el_square:'Square',el_bars:'Bars',el_ring:'Ring',el_line:'Rules',
+  sComposition:'Composition layer',density_off:'Off',density_light:'Light',density_rich:'Rich',
+  densityNote:'Floating dots, arcs, semicircles, checkerboard and accent marks behind the type. Rich adds the full rhythmic layer.',
+  sLines:'Lines',addLine:'Add line',removeLine:'Remove line',lineVisible:'Show selected line',
+  line_straight:'Straight',line_arc:'Arc / bent',line_joint:'Joint / zigzag',
+  lineLength:'Length',lineAngle:'Angle',lineBend:'Bend',lineJoint:'Joint offset',lineThickness:'Thickness',
+  lineX:'Position X',lineY:'Position Y',lineColour:'Line colour',
+  lineNote:'Drag the round handles on the poster to move, lengthen, rotate or bend the selected line. Drag a straight line centre handle sideways to turn it into an arc.',
   pngFree:'1080px · current frame',pngPro:'2160px HD · current frame',
   webmFree:'Standard · renders in real time',webmPro:'HD · renders in real time',
   hfSub:'Pro · seekable composition for MP4 rendering',
   hfNote:'Export gives a standalone HTML composition. Put it in a folder as <code>index.html</code>, then run <code>npx hyperframes render</code> (Node.js 22+ and FFmpeg) to render an MP4. Animation is seekable frame by frame — the same timing you scrub here.',
-  about:'<b>Ma</b> is a flat-design poster studio mixing Japanese design sensibility — negative space, light–dark balance, reduction, asymmetry — with Euro-American 2D poster traditions: Swiss grid, Bauhaus geometry, De Stijl colour fields, mid-century billboard type and contemporary editorial layout. Every preset is an original composition. Free: 4 presets, 4:5 + 1:1, 3 animations, PNG 1080, standard WebM. Pro: all 7 presets, 9:16 + 16:9, shape-pop and line-draw animation, PNG 2160, HD WebM and HyperFrames HTML export. Single HTML file, local-first.',
+  about:'<b>Ma</b> is a flat-design poster studio mixing Japanese design sensibility — negative space, light–dark balance, reduction, asymmetry — with Euro-American 2D poster traditions and Kandinsky-inspired dynamic abstraction: Swiss grid, Bauhaus geometry, De Stijl colour fields, billboard type, editorial layout, floating points, arcs, checkerboard and diagonal tension. Six adjustable line slots can be straight, bent or jointed, with drag handles for length, angle and curvature. Every preset is an original composition. Free: 5 presets including Kandinsky, composition layer, line system, 4:5 + 1:1, 4 animations, PNG 1080, standard WebM. Pro: all 8 presets, 9:16 + 16:9, shape-pop animation, PNG 2160, HD WebM and HyperFrames HTML export. Single HTML file, local-first.',
   rendering:'Rendering…',saved:'Saved.',webmFail:'WebM recording is not supported in this browser. Try Chrome, or export the HyperFrames HTML instead.',
-  proFeatures:['All 7 presets — Blocks, Editorial, Billboard','9:16 story + 16:9 formats','Shape-pop & line-draw animation','PNG 2160 HD + HD WebM','HyperFrames HTML export for MP4 rendering']},
+  proFeatures:['All 8 presets — Blocks, Editorial, Billboard','9:16 story + 16:9 formats','Shape-pop animation','PNG 2160 HD + HD WebM','HyperFrames HTML export for MP4 rendering']},
  zh:{tagline:'動態海報工作室',sideL:'Ma——留白、平衡、刪減',sPreset:'預設版式',sFormat:'尺寸',sText:'文字',
   fHeadline:'標題',fSub:'副標題',fBody:'內文',fFooter:'頁尾',
   fSize:'標題大小',fWeight:'標題粗幼',sPalette:'色板',sElements:'圖形元素',sAnim:'動畫',
@@ -252,32 +317,88 @@ const I18N={
   sAbout:'關於 Ma',
   role_bg:'底色',role_ink:'墨色',role_accent:'強調色',role_sub:'次色',
   el_disc:'圓',el_triangle:'三角',el_square:'方塊',el_bars:'色條',el_ring:'圓環',el_line:'線條',
+  sComposition:'構圖層',density_off:'關閉',density_light:'輕量',density_rich:'豐富',
+  densityNote:'浮動圓點、弧線、半圓、棋盤格同強調記號，喺文字後面做節奏。豐富模式加足成層。',
+  sLines:'線條',addLine:'加線',removeLine:'移除線',lineVisible:'顯示已選線條',
+  line_straight:'直線',line_arc:'弧線／彎線',line_joint:'折線／轉彎',
+  lineLength:'長度',lineAngle:'角度',lineBend:'彎曲',lineJoint:'轉折偏移',lineThickness:'粗幼',
+  lineX:'位置 X',lineY:'位置 Y',lineColour:'線條顏色',
+  lineNote:'直接拖海報上面嘅圓形把手，可以移動、拉長、旋轉或者拗彎已選線條。將直線中間把手打橫拖，會變成弧線。',
   pngFree:'1080px · 目前畫格',pngPro:'2160px 高清 · 目前畫格',
   webmFree:'標準畫質 · 即時渲染',webmPro:'高清 · 即時渲染',
   hfSub:'Pro · 可逐格定位嘅 composition，渲染 MP4 用',
   hfNote:'匯出係一個獨立 HTML composition。放入資料夾改名做 <code>index.html</code>，再行 <code>npx hyperframes render</code>（要 Node.js 22+ 同 FFmpeg）就渲染到 MP4。動畫可以逐格定位，同你喺度拖嘅時間軸一致。',
-  about:'<b>Ma</b> 係平面設計海報工作室，混合日式設計感——留白、光暗平衡、刪減、不對稱——同歐美 2D 海報傳統：瑞士格線、包浩斯幾何、風格派色塊、世紀中海報牆大字同當代編輯排版。每個預設都係原創構圖。免費：4 個預設、4:5＋1:1、3 種動畫、PNG 1080、標準 WebM。Pro：全部 7 個預設、9:16＋16:9、圖形彈出同線條描繪動畫、PNG 2160、高清 WebM 同 HyperFrames HTML 匯出。單一 HTML，本地優先。',
+  about:'<b>Ma</b> 係平面設計海報工作室，混合日式設計感——留白、光暗平衡、刪減、不對稱——同歐美 2D 海報傳統及康丁斯基式動態抽象：瑞士格線、包浩斯幾何、風格派色塊、海報牆大字、編輯排版、浮動圓點、弧線、棋盤格同斜線張力。六條線可以係直線、彎線或者折線，拖把手調長度、角度同彎曲。每個預設都係原創構圖。免費：5 個預設（包括康丁斯基）、構圖層、線條系統、4:5＋1:1、4 種動畫、PNG 1080、標準 WebM。Pro：全部 8 個預設、9:16＋16:9、圖形彈出動畫、PNG 2160、高清 WebM 同 HyperFrames HTML 匯出。單一 HTML，本地優先。',
   rendering:'渲染中…',saved:'已儲存。',webmFail:'呢個瀏覽器唔支援 WebM 錄製。試吓 Chrome，或者匯出 HyperFrames HTML。',
-  proFeatures:['全部 7 個預設——色塊、編輯排版、海報牆','9:16 限時動態＋16:9 尺寸','圖形彈出＋線條描繪動畫','PNG 2160 高清＋高清 WebM','HyperFrames HTML 匯出，渲染 MP4']}
+  proFeatures:['全部 8 個預設——色塊、編輯排版、海報牆','9:16 限時動態＋16:9 尺寸','圖形彈出動畫','PNG 2160 高清＋高清 WebM','HyperFrames HTML 匯出，渲染 MP4']}
 };
 let lang='en';
 try{const l=localStorage.getItem('openx-lang');if(l==='zh'||l==='en')lang=l;}catch(e){}
 const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
 
 /* ---------- state ---------- */
-const S={preset:'ma',format:'4:5',size:1,weight:900,font:'grot',
+const S={preset:'kandinsky',format:'4:5',size:1,weight:900,font:'black',
  headline:'',sub:'',body:'',footer:'',
- pal:{bg:'#F2EEE3',ink:'#1E1E20',accent:'#002FA7',sub:'#6E7683'},
- show:{disc:true,triangle:false,square:true,bars:false,ring:true,line:true},
- anim:'fade',duration:4,loop:true};
+ pal:{bg:'#F2EEE3',ink:'#1E1E20',accent:'#DA291C',sub:'#002FA7'},
+ show:{disc:true,triangle:true,square:true,bars:true,ring:true,line:true},
+ density:'rich',lines:[],selectedLine:0,
+ anim:'kinetic',duration:4,loop:true};
 let playT=1,playing=false,roleSel='accent';
 function presetById(id){return PRESETS.find(p=>p.id===id)||PRESETS[0];}
 function applyPreset(id,keepText){
   const p=presetById(id);S.preset=id;S.anim=p.anim;S.font=p.font;
-  S.pal={...p.pal};S.show={...p.show};
+  S.pal={...p.pal};S.show={...p.show};S.density=p.density||'light';
+  S.lines=(p.lines||[]).map(l=>({...l}));
+  S.selectedLine=Math.max(0,S.lines.findIndex(l=>l.visible));
   if(!keepText){S.headline=p.copy.headline;S.sub=p.copy.sub;S.body=p.copy.body;S.footer=p.copy.footer;}
 }
-applyPreset('ma');
+applyPreset('kandinsky');
+
+/* ---------- adjustable line geometry ---------- */
+function lineGeometry(line,W,H){
+  const u=Math.min(W,H)/100;
+  const cx=line.x/100*W,cy=line.y/100*H;
+  const len=line.length*u,rad=line.angle*Math.PI/180;
+  const dx=Math.cos(rad),dy=Math.sin(rad),px=-dy,py=dx;
+  const a={x:cx-dx*len/2,y:cy-dy*len/2};
+  const b={x:cx+dx*len/2,y:cy+dy*len/2};
+  const bendPx=(line.bend||0)/100*len*0.45;
+  const control={x:cx+px*bendPx,y:cy+py*bendPx};
+  let points,pathD;
+  const n=v=>Math.round(v*10)/10;
+  if(line.type==='arc'){
+    points=[];
+    for(let i=0;i<=28;i++){
+      const q=i/28,r=1-q;
+      points.push({x:r*r*a.x+2*r*q*control.x+q*q*b.x,y:r*r*a.y+2*r*q*control.y+q*q*b.y});
+    }
+    pathD='M '+n(a.x)+' '+n(a.y)+' Q '+n(control.x)+' '+n(control.y)+' '+n(b.x)+' '+n(b.y);
+  }else if(line.type==='joint'){
+    points=[a,control,b];
+    pathD='M '+n(a.x)+' '+n(a.y)+' L '+n(control.x)+' '+n(control.y)+' L '+n(b.x)+' '+n(b.y);
+  }else{
+    points=[a,b];
+    pathD='M '+n(a.x)+' '+n(a.y)+' L '+n(b.x)+' '+n(b.y);
+  }
+  let pathLength=0;
+  for(let i=1;i<points.length;i++)pathLength+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);
+  const bendHandle=line.type==='arc'
+    ? {x:(a.x+2*control.x+b.x)/4,y:(a.y+2*control.y+b.y)/4}
+    : control;
+  return {cx,cy,u,len,rad,dx,dy,px,py,a,b,control,bendHandle,points,pathD,pathLength,
+    handles:{a,b,bend:bendHandle,center:{x:cx,y:cy}}};
+}
+function distanceToSegment(pt,a,b){
+  const vx=b.x-a.x,vy=b.y-a.y,wx=pt.x-a.x,wy=pt.y-a.y;
+  const c1=vx*wx+vy*wy,c2=vx*vx+vy*vy;
+  const q=c2?clamp(c1/c2,0,1):0;
+  return Math.hypot(pt.x-(a.x+vx*q),pt.y-(a.y+vy*q));
+}
+function distanceToLine(pt,geom){
+  let d=Infinity;
+  for(let i=1;i<geom.points.length;i++)d=Math.min(d,distanceToSegment(pt,geom.points[i-1],geom.points[i]));
+  return d;
+}
 
 /* ---------- scene layout engine ----------
    Element: {kind,x,y,w,h,cx,cy,r,fill,fill2,splitX,text,font,size,weight,align,ls,lh,rotate,role,stroke,sw,alpha}
@@ -296,6 +417,55 @@ function buildScene(){
   const body=(x,y,w,align,fill)=>push({kind:'text',x,y,w,text:S.body,font:'sans',size:2.9*u,weight:400,align:align||'left',lh:1.65,fill:fill||pal.sub,role:'body',wrap:true});
   const footer=(x,y,align,fill)=>push({kind:'text',x,y,text:S.footer,font:'mono',size:2.15*u,weight:400,align:align||'left',ls:0.22,fill:fill||pal.sub,role:'footer',maxW:W-2*m});
   const index=(x,y,text,align,fill)=>push({kind:'text',x,y,text,font:'mono',size:2.3*u,weight:600,align:align||'left',ls:0.24,fill:fill||pal.sub,role:'index',maxW:W-2*m});
+  const driftFor=(seed,amp,rot)=>({x:Math.sin(seed*2.7)*amp*u,y:Math.cos(seed*3.1)*amp*0.72*u,rot:Math.sin(seed*1.9)*(rot||3)});
+  const aDot=(x,y,r,fill,seed,alpha)=>push({kind:'circle',cx:x,cy:y,r,fill,role:'accent',alpha:alpha===undefined?1:alpha,drift:driftFor(seed,0.55,0)});
+  const aRing=(x,y,r,stroke,seed)=>push({kind:'ring',cx:x,cy:y,r,stroke,sw:Math.max(2,0.34*u),role:'accent',drift:driftFor(seed,0.45,0)});
+  const aArc=(x,y,r,start,end,stroke,seed,sw)=>push({kind:'arc',cx:x,cy:y,r,start,end,stroke,sw:sw||Math.max(2,0.42*u),role:'accent',drift:driftFor(seed,0.5,4)});
+  const aSemi=(x,y,r,fill,rot,seed)=>push({kind:'semicircle',cx:x,cy:y,r,fill,rotate:rot||0,role:'accent',drift:driftFor(seed,0.5,3)});
+  const aChecker=(x,y,w,h,cell,fill,fill2,rot,seed)=>push({kind:'checker',x,y,w,h,cx:x+w/2,cy:y+h/2,cell,fill,fill2,rotate:rot||0,role:'accent',drift:driftFor(seed,0.35,2)});
+  const aPlus=(x,y,size,stroke,seed)=>push({kind:'plus',cx:x,cy:y,w:size,h:size,stroke,sw:Math.max(2,0.38*u),role:'accent',drift:driftFor(seed,0.6,5)});
+  const aTri=(x,y,size,fill,rot,seed)=>push({kind:'triangle',cx:x,cy:y,w:size,h:size*0.92,fill,rotate:rot||0,role:'accent',drift:driftFor(seed,0.55,4)});
+  const aSquare=(x,y,size,fill,rot,seed)=>push({kind:'rect',x:x-size/2,y:y-size/2,w:size,h:size,cx:x,cy:y,fill,rotate:rot||0,role:'accent',drift:driftFor(seed,0.5,4)});
+  const aDots=(x,y,fill,seed,scale)=>{
+    const q=scale||1;
+    [[0,0,1.05],[3.2,-1.4,0.72],[6.1,0.8,1.35],[2.2,3.1,0.58],[5.4,4.2,0.9]].forEach((d,i)=>aDot(x+d[0]*u*q,y+d[1]*u*q,d[2]*u*q,fill,seed+i*0.37));
+  };
+  function compositionAccents(){
+    if(S.density==='off')return [];
+    const start=els.length;
+    const presetIndex=Math.max(0,PRESETS.findIndex(p=>p.id===S.preset));
+    const flip=presetIndex%2===1;
+    const X=v=>(flip?1-v:v)*W;
+    const cols=['#DA291C','#002FA7','#F5C400','#177E7A','#E4572E','#C98A1B'];
+    const ink=S.preset==='billboard'?'#1E1E20':pal.ink;
+    const paper=S.preset==='contrast'?'#F2EEE3':pal.bg;
+    /* light layer */
+    aDots(X(0.13),H*0.16,cols[presetIndex%cols.length],1+presetIndex,0.92);
+    aArc(X(0.84),H*0.20,10.5*u,-28,196,ink,2+presetIndex,Math.max(2,0.48*u));
+    aSemi(X(0.16),H*0.43,7.5*u,cols[(presetIndex+2)%cols.length],flip?24:-18,3+presetIndex);
+    aChecker(X(0.84)-5*u,H*0.74,10*u,6.5*u,2.5*u,ink,paper,flip?-4:3,4+presetIndex);
+    aPlus(X(0.88),H*0.50,5.5*u,cols[(presetIndex+4)%cols.length],5+presetIndex);
+    aTri(X(0.34),H*0.86,5.5*u,cols[(presetIndex+1)%cols.length],flip?-16:18,6+presetIndex);
+    aRing(X(0.62),H*0.16,5.8*u,cols[(presetIndex+3)%cols.length],7+presetIndex);
+    if(S.density==='rich'){
+      aDots(X(0.76),H*0.82,ink,11+presetIndex,0.68);
+      aArc(X(0.16),H*0.97,8*u,154,382,cols[(presetIndex+5)%cols.length],12+presetIndex,Math.max(2,0.42*u));
+      aSemi(X(0.66),H*0.34,6.2*u,cols[(presetIndex+4)%cols.length],flip?-32:28,13+presetIndex);
+      aChecker(X(0.10),H*0.56,9*u,6*u,3*u,cols[(presetIndex+1)%cols.length],paper,flip?5:-4,14+presetIndex);
+      aPlus(X(0.38),H*0.20,4.6*u,ink,15+presetIndex);
+      aPlus(X(0.64),H*0.88,4.2*u,cols[(presetIndex+2)%cols.length],16+presetIndex);
+      aSquare(X(0.90),H*0.34,5.2*u,cols[(presetIndex+5)%cols.length],14,17+presetIndex);
+      aTri(X(0.60),H*0.85,5*u,cols[(presetIndex+3)%cols.length],-22,18+presetIndex);
+      aRing(X(0.30),H*0.30,8.5*u,ink,19+presetIndex);
+      aDot(X(0.52),H*0.12,1.7*u,cols[(presetIndex+2)%cols.length],20+presetIndex);
+      aDot(X(0.08),H*0.34,2.3*u,ink,21+presetIndex);
+      aDot(X(0.94),H*0.66,1.5*u,cols[(presetIndex+1)%cols.length],22+presetIndex);
+      /* long diagonal hairline, part of the floating layer */
+      const hx=X(0.50),hy=H*0.46,hw=72*u;
+      push({kind:'rect',x:hx-hw/2,y:hy-0.16*u,w:hw,h:0.32*u,cx:hx,cy:hy,fill:ink,alpha:0.72,rotate:flip?24:-24,role:'accent',drift:driftFor(23+presetIndex,0.3,1.5)});
+    }
+    return els.splice(start);
+  }
   const id=S.preset;
   if(id==='ma'){
     index(m,m,'N°01');
@@ -341,6 +511,29 @@ function buildScene(){
     footer(splitX+4.5*u,H-m-2.2*u,'left');
     square(m+3.5*u,H-m-3.5*u,7*u,pal.bg);
     index(m,m,'N°03', 'left', pal.bg);
+  }else if(id==='kandinsky'){
+    index(m,m,'N°05 — POINT / LINE');
+    index(W-m,m,'ABSTRACT / RHYTHM','right');
+    aChecker(m,H*0.13,17.5*u,10.5*u,3.5*u,pal.ink,pal.bg,-3,31);
+    disc(W*0.69,H*0.29,15*u,'#F5C400');
+    ring(W*0.69,H*0.29,19*u,pal.ink);
+    aSemi(W*0.29,H*0.36,13*u,'#002FA7',-18,32);
+    tri(W*0.79,H*0.52,17*u,pal.accent,14);
+    aArc(W*0.50,H*0.41,24*u,196,438,pal.ink,33,Math.max(2,0.5*u));
+    aArc(W*0.24,H*0.55,13*u,-24,205,'#177E7A',34,Math.max(2,0.44*u));
+    aDots(W*0.12,H*0.51,'#DA291C',35,1.05);
+    aDots(W*0.82,H*0.14,pal.ink,36,0.82);
+    square(W*0.16,H*0.62,7*u,pal.ink,16);
+    aPlus(W*0.91,H*0.68,6*u,'#002FA7',37);
+    if(S.show.bars)for(let i=0;i<3;i++)bar(W*0.58,H*0.55+i*3.4*u,(18-i*4)*u,1.35*u,pal.ink);
+    const hy=H*0.615;
+    headline(m,hy,15.5*u);
+    sub(m,hy+17*u);
+    body(m,hy+22.5*u,Math.min(W*0.62,68*u));
+    footer(m,H-m-2.2*u);
+    index(W-m,H-m-2.2*u,'N°05','right');
+    aDot(W*0.88,H*0.86,2.2*u,'#F5C400',38);
+    aPlus(W*0.72,H*0.78,4.4*u,pal.accent,39);
   }else if(id==='blocks'){
     /* asymmetric colour fields + black rules */
     push({kind:'rect',x:W*0.62,y:0,w:W*0.38,h:H*0.46,fill:pal.accent,role:'band'});
@@ -388,6 +581,20 @@ function buildScene(){
     body(m,hy+29*u,Math.min(W*0.60,66*u),'left',pal.ink);
     footer(m,H-m-2.2*u,'left',pal.ink);
   }
+  const accents=compositionAccents();
+  const userLines=[];
+  S.lines.forEach((line,lineIndex)=>{
+    if(!line.visible)return;
+    const g=lineGeometry(line,W,H);
+    userLines.push({kind:'pathline',role:'userline',lineIndex,lineType:line.type,
+      x:Math.min(g.a.x,g.b.x,g.control.x),y:Math.min(g.a.y,g.b.y,g.control.y),
+      w:Math.abs(g.b.x-g.a.x),h:Math.abs(g.b.y-g.a.y),cx:g.cx,cy:g.cy,
+      stroke:line.color,sw:Math.max(1.5,line.thickness*u/2.4),
+      points:g.points,control:g.control,handles:g.handles,pathD:g.pathD,pathLength:g.pathLength});
+  });
+  const firstText=els.findIndex(e=>e.kind==='text');
+  const insertAt=firstText<0?els.length:firstText;
+  els.splice(insertAt,0,...accents,...userLines);
   return {W,H,u,els};
 }
 </script>
@@ -405,7 +612,15 @@ const GSAP_EASE={expoOut:'expo.out',quartOut:'power3.out',cubicOut:'power2.out',
 function animSpec(el,idx,u){
   const st=S.anim,role=el.role;
   const base={t0:0,t1:0.4,dx:0,dy:0,scale:1,rot:0,op:0,ease:'quartOut',originLeft:false};
-  const order={bghalf:0,band:1,bars:1,disc:2,triangle:2,square:2,ring:2,line:3,headline:4,sub:5,body:6,footer:7,index:7};
+  if(role==='userline'){
+    base.t0=0.05+(el.lineIndex||0)*0.065;base.t1=Math.min(0.94,base.t0+0.58);
+    base.op=1;base.ease='cubicOut';return base;
+  }
+  if(role==='accent'){
+    base.t0=0.03+(idx%9)*0.032;base.t1=Math.min(0.9,base.t0+0.5);
+    base.scale=0.45;base.ease='backOut';return base;
+  }
+  const order={bghalf:0,band:1,bars:1,disc:2,triangle:2,square:2,ring:2,accent:2,line:3,userline:3,headline:4,sub:5,body:6,footer:7,index:7};
   const o=order[role]!==undefined?order[role]:4;
   if(st==='fade'){
     const starts=[0,0.05,0.1,0.15,0.2,0.45,0.55,0.65,0.7];
@@ -413,7 +628,7 @@ function animSpec(el,idx,u){
     if(role==='square'||role==='disc'||role==='triangle'){base.scale=0.96;}
   }else if(st==='block'){
     if(role==='bghalf'){base.t0=0;base.t1=0.45;base.dx=-30*u;base.op=1;base.ease='expoOut';}
-    else if(role==='band'){base.t0=idx*0.07;base.t1=base.t0+0.45;base.dx=(idx%2?-1:1)*26*u;base.op=1;base.ease='expoOut';}
+    else if(role==='band'){base.t0=Math.min(0.28,idx*0.035);base.t1=base.t0+0.45;base.dx=(idx%2?-1:1)*26*u;base.op=1;base.ease='expoOut';}
     else if(role==='disc'||role==='ring'||role==='triangle'||role==='square'){base.t0=0.08;base.t1=0.55;base.scale=0.55;base.ease='expoOut';}
     else if(role==='square'){base.t0=0.72;base.t1=0.92;base.scale=1.5;base.rot=4;base.ease='backOut';}
     else{base.t0=0.18+o*0.07;base.t1=base.t0+0.42;base.dy=7*u;base.ease='expoOut';}
@@ -423,13 +638,13 @@ function animSpec(el,idx,u){
     else if(role==='headline'){base.t0=0.08;base.t1=0.45;base.dy=4*u;}
     else{base.t0=0.05+o*0.05;base.t1=base.t0+0.4;base.dy=3*u;}
   }else if(st==='linedraw'){
-    if(role==='line'||role==='bars'){base.t0=0.02+idx*0.05;base.t1=base.t0+0.4;base.op=1;base.originLeft=true;base.ease='cubicOut';}
+    if(role==='line'||role==='bars'){base.t0=0.02+Math.min(0.28,idx*0.025);base.t1=base.t0+0.4;base.op=1;base.originLeft=true;base.ease='cubicOut';}
     else if(role==='disc'||role==='ring'||role==='triangle'){base.t0=0.25;base.t1=0.6;base.scale=0.6;base.ease='expoOut';}
     else if(role==='square'){base.t0=0.75;base.t1=0.93;base.scale=1.5;base.rot=4;base.ease='backOut';}
     else{base.t0=0.3+o*0.06;base.t1=base.t0+0.38;base.dy=4*u;}
   }else{ /* kinetic */
     if(role==='disc'||role==='ring'||role==='triangle'){base.t0=0.02;base.t1=0.4;base.scale=0.7;base.ease='expoOut';}
-    else if(role==='band'||role==='bars'||role==='bghalf'){base.t0=idx*0.05;base.t1=base.t0+0.4;base.dy=-6*u;base.ease='expoOut';}
+    else if(role==='band'||role==='bars'||role==='bghalf'){base.t0=Math.min(0.28,idx*0.025);base.t1=base.t0+0.4;base.dy=-6*u;base.ease='expoOut';}
     else if(role==='square'){base.t0=0.78;base.t1=0.95;base.scale=1.45;base.rot=4;base.ease='backOut';}
     else{base.t0=0.35+o*0.06;base.t1=base.t0+0.35;base.dy=4.5*u;}
   }
@@ -516,7 +731,7 @@ function drawTextEl(ctx,el,scene,p){
   try{ctx.letterSpacing='0px';}catch(e){}
 }
 let playTGlobal=1;
-function drawScene(ctx,scene,t01){
+function drawScene(ctx,scene,t01,opts){
   playTGlobal=t01;
   const {W,H,u,els}=scene;
   ctx.save();
@@ -529,10 +744,16 @@ function drawScene(ctx,scene,t01){
     if(alpha<=0.001)return;
     ctx.save();
     ctx.globalAlpha=alpha;
-    const dx=sp.dx*(1-p),dy=sp.dy*(1-p);
+    let dx=sp.dx*(1-p),dy=sp.dy*(1-p);
     const cx=el.cx!==undefined?el.cx:(el.x+(el.w||0)/2);
     const cy=el.cy!==undefined?el.cy:(el.y+(el.h||el.size||0)/2);
-    const sc=lerp(sp.scale,1,p),rot=((el.rotate||0)+sp.rot*(1-p))*Math.PI/180;
+    const sc=lerp(sp.scale,1,p);
+    let rot=((el.rotate||0)+sp.rot*(1-p))*Math.PI/180;
+    if(el.drift){
+      const driftP=Math.sin(Math.PI*clamp(t01,0,1));
+      dx+=el.drift.x*driftP;dy+=el.drift.y*driftP;
+      rot+=el.drift.rot*driftP*Math.PI/180;
+    }
     ctx.translate(cx+dx,cy+dy);ctx.rotate(rot);ctx.scale(sc,sc);ctx.translate(-cx,-cy);
     if(el.kind==='rect'){
       ctx.fillStyle=el.fill;
@@ -549,6 +770,35 @@ function drawScene(ctx,scene,t01){
       ctx.lineTo(el.cx+el.w/2,el.cy+el.h/2);
       ctx.lineTo(el.cx-el.w/2,el.cy+el.h/2);
       ctx.closePath();ctx.fill();
+    }else if(el.kind==='arc'){
+      ctx.strokeStyle=el.stroke;ctx.lineWidth=el.sw;ctx.lineCap='round';
+      ctx.beginPath();ctx.arc(el.cx,el.cy,el.r,el.start*Math.PI/180,el.end*Math.PI/180);ctx.stroke();
+    }else if(el.kind==='semicircle'){
+      ctx.fillStyle=el.fill;ctx.beginPath();
+      ctx.arc(el.cx,el.cy,el.r,Math.PI,0);ctx.closePath();ctx.fill();
+    }else if(el.kind==='checker'){
+      ctx.save();ctx.beginPath();ctx.rect(el.x,el.y,el.w,el.h);ctx.clip();
+      ctx.fillStyle=el.fill2;ctx.fillRect(el.x,el.y,el.w,el.h);
+      ctx.fillStyle=el.fill;
+      const cols=Math.ceil(el.w/el.cell),rows=Math.ceil(el.h/el.cell);
+      for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+        if((r+c)%2===0)ctx.fillRect(el.x+c*el.cell,el.y+r*el.cell,el.cell,el.cell);
+      }
+      ctx.restore();
+    }else if(el.kind==='plus'){
+      ctx.strokeStyle=el.stroke;ctx.lineWidth=el.sw;ctx.lineCap='square';
+      ctx.beginPath();
+      ctx.moveTo(el.cx-el.w/2,el.cy);ctx.lineTo(el.cx+el.w/2,el.cy);
+      ctx.moveTo(el.cx,el.cy-el.h/2);ctx.lineTo(el.cx,el.cy+el.h/2);
+      ctx.stroke();
+    }else if(el.kind==='pathline'){
+      ctx.strokeStyle=el.stroke;ctx.lineWidth=el.sw;
+      ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.setLineDash([el.pathLength,el.pathLength]);
+      ctx.lineDashOffset=el.pathLength*(1-p);
+      ctx.beginPath();
+      el.points.forEach((pt,i)=>{if(i===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y);});
+      ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
     }else if(el.kind==='text'){
       drawTextEl(ctx,el,scene,p);
     }
@@ -562,6 +812,29 @@ function drawScene(ctx,scene,t01){
       ctx.restore();
     }
   });
+  if(opts&&opts.handles){
+    const sel=els.find(e=>e.kind==='pathline'&&e.lineIndex===S.selectedLine);
+    if(sel){
+      ctx.save();
+      ctx.strokeStyle='#DA291C';ctx.globalAlpha=0.28;ctx.lineWidth=sel.sw+9;
+      ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([10,8]);
+      ctx.beginPath();
+      sel.points.forEach((pt,i)=>{if(i===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y);});
+      ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      const handle=(pt,r,fill)=>{
+        ctx.beginPath();ctx.arc(pt.x,pt.y,r,0,Math.PI*2);
+        ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#DA291C';ctx.stroke();
+      };
+      handle(sel.handles.a,11,'#FFFFFF');
+      handle(sel.handles.b,11,'#FFFFFF');
+      const bp=sel.handles.bend;
+      ctx.save();ctx.translate(bp.x,bp.y);ctx.rotate(Math.PI/4);
+      ctx.fillStyle='#F5C400';ctx.strokeStyle='#DA291C';ctx.lineWidth=3;
+      ctx.fillRect(-10,-10,20,20);ctx.strokeRect(-10,-10,20,20);ctx.restore();
+      handle(sel.handles.center,7,'#DA291C');
+      ctx.restore();
+    }
+  }
   ctx.restore();
 }
 </script>
@@ -640,10 +913,43 @@ function buildHyperFramesHTML(){
     };
     const stdFrom={x:px(sp.dx),y:px(sp.dy),scale:px(lerp(sp.scale,1,0)),rotation:px((el.rotate||0)+sp.rot),opacity:sp.op*alpha};
     const stdTo={x:0,y:0,scale:1,rotation:el.rotate||0,opacity:alpha};
+    const shapeTween=target=>{
+      if(el.role==='accent'){
+        const cx=el.cx!==undefined?el.cx:el.x+(el.w||0)/2;
+        const cy=el.cy!==undefined?el.cy:el.y+(el.h||0)/2;
+        const origin=px(cx)+'px '+px(cy)+'px';
+        const drift=el.drift||{x:0,y:0,rot:0};
+        const times=[...new Set([0,sp.t0*dur,sp.t1*dur,dur/2,dur].map(v=>px(clamp(v,0,dur))))]
+          .sort((a,b)=>a-b);
+        const valueAt=time=>{
+          const q=clamp(time/dur,0,1);
+          const enter=clamp((q-sp.t0)/Math.max(0.0001,sp.t1-sp.t0),0,1);
+          const driftP=Math.sin(Math.PI*q);
+          return {x:px(drift.x*driftP),y:px(drift.y*driftP),
+            scale:px(lerp(sp.scale,1,enter)),
+            rotation:px((el.rotate||0)+drift.rot*driftP),
+            opacity:px(alpha*enter)};
+        };
+        const frames=[];
+        for(let i=1;i<times.length;i++){
+          const frame=valueAt(times[i]);
+          frame.duration=px(Math.max(0.01,times[i]-times[i-1]));
+          frame.ease=(times[i-1]>=sp.t0*dur-0.01&&times[i]<=sp.t1*dur+0.01)
+            ? GSAP_EASE[sp.ease] : 'sine.inOut';
+          frames.push(frame);
+        }
+        tweens.push('tl.fromTo("'+target+'",'+JSON.stringify(Object.assign(valueAt(0),{transformOrigin:origin}))
+          +',{keyframes:'+JSON.stringify(frames)+',transformOrigin:"'+origin+'"},0);');
+      }else tween(target,stdFrom,stdTo);
+    };
+    const svgWrap=(inner,extra)=>{
+      return '<svg id="'+id+'" '+clip+' '+(extra||'')+' viewBox="0 0 '+W+' '+H+'" '
+        +'style="position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px;overflow:visible">'+inner+'</svg>';
+    };
     if(el.kind==='rect'){
       divs.push('<div id="'+id+'" '+clip+' style="position:absolute;left:'+px(el.x)+'px;top:'+px(el.y)+'px;width:'+px(el.w)+'px;height:'+px(el.h)+'px;background:'+el.fill+';transform-origin:'+(sp.originLeft?'left center':'center')+'"></div>');
       if(sp.originLeft)tween('#'+id,{scaleX:0,opacity:alpha},{scaleX:1,opacity:alpha});
-      else tween('#'+id,stdFrom,stdTo);
+      else shapeTween('#'+id);
       if(S.anim==='pop'&&el.role==='square'&&!divs.some(d=>d.includes('id="shock"'))){
         const r=el.w*0.72;
         divs.push('<div id="shock" class="clip" data-start="0" data-duration="'+dur+'" data-track-index="99" style="position:absolute;left:'+px(el.cx-r)+'px;top:'+px(el.cy-r)+'px;width:'+px(r*2)+'px;height:'+px(r*2)+'px;border-radius:50%;border:'+px(Math.max(2,0.5*u))+'px solid '+el.fill+';box-sizing:border-box;opacity:0"></div>');
@@ -651,13 +957,44 @@ function buildHyperFramesHTML(){
       }
     }else if(el.kind==='circle'){
       divs.push('<div id="'+id+'" '+clip+' style="position:absolute;left:'+px(el.cx-el.r)+'px;top:'+px(el.cy-el.r)+'px;width:'+px(el.r*2)+'px;height:'+px(el.r*2)+'px;border-radius:50%;background:'+el.fill+'"></div>');
-      tween('#'+id,stdFrom,stdTo);
+      shapeTween('#'+id);
     }else if(el.kind==='ring'){
       divs.push('<div id="'+id+'" '+clip+' style="position:absolute;left:'+px(el.cx-el.r)+'px;top:'+px(el.cy-el.r)+'px;width:'+px(el.r*2)+'px;height:'+px(el.r*2)+'px;border-radius:50%;border:'+px(el.sw)+'px solid '+el.stroke+';box-sizing:border-box"></div>');
-      tween('#'+id,stdFrom,stdTo);
+      shapeTween('#'+id);
     }else if(el.kind==='triangle'){
       divs.push('<div id="'+id+'" '+clip+' style="position:absolute;left:'+px(el.cx-el.w/2)+'px;top:'+px(el.cy-el.h/2)+'px;width:'+px(el.w)+'px;height:'+px(el.h)+'px;background:'+el.fill+';clip-path:polygon(50% 0,100% 100%,0 100%)"></div>');
-      tween('#'+id,stdFrom,stdTo);
+      shapeTween('#'+id);
+    }else if(el.kind==='arc'){
+      const a0=el.start*Math.PI/180,a1=el.end*Math.PI/180;
+      const sx=el.cx+Math.cos(a0)*el.r,sy=el.cy+Math.sin(a0)*el.r;
+      const ex=el.cx+Math.cos(a1)*el.r,ey=el.cy+Math.sin(a1)*el.r;
+      const large=Math.abs(el.end-el.start)>180?1:0;
+      divs.push(svgWrap('<path d="M '+px(sx)+' '+px(sy)+' A '+px(el.r)+' '+px(el.r)+' 0 '+large+' 1 '+px(ex)+' '+px(ey)+'" fill="none" stroke="'+el.stroke+'" stroke-width="'+px(el.sw)+'" stroke-linecap="round"/>'));
+      shapeTween('#'+id);
+    }else if(el.kind==='semicircle'){
+      divs.push(svgWrap('<path d="M '+px(el.cx-el.r)+' '+px(el.cy)+' A '+px(el.r)+' '+px(el.r)+' 0 0 1 '+px(el.cx+el.r)+' '+px(el.cy)+' Z" fill="'+el.fill+'"/>'));
+      shapeTween('#'+id);
+    }else if(el.kind==='checker'){
+      let cells='';
+      const cols=Math.ceil(el.w/el.cell),rows=Math.ceil(el.h/el.cell);
+      for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+        if((r+c)%2===0)cells+='<rect x="'+px(el.x+c*el.cell)+'" y="'+px(el.y+r*el.cell)+'" width="'+px(el.cell)+'" height="'+px(el.cell)+'" fill="'+el.fill+'"/>';
+      }
+      divs.push(svgWrap('<defs><clipPath id="clip'+idx+'"><rect x="'+px(el.x)+'" y="'+px(el.y)+'" width="'+px(el.w)+'" height="'+px(el.h)+'"/></clipPath></defs>'
+        +'<g clip-path="url(#clip'+idx+')"><rect x="'+px(el.x)+'" y="'+px(el.y)+'" width="'+px(el.w)+'" height="'+px(el.h)+'" fill="'+el.fill2+'"/>'+cells+'</g>'));
+      shapeTween('#'+id);
+    }else if(el.kind==='plus'){
+      divs.push(svgWrap('<path d="M '+px(el.cx-el.w/2)+' '+px(el.cy)+' L '+px(el.cx+el.w/2)+' '+px(el.cy)
+        +' M '+px(el.cx)+' '+px(el.cy-el.h/2)+' L '+px(el.cx)+' '+px(el.cy+el.h/2)
+        +'" fill="none" stroke="'+el.stroke+'" stroke-width="'+px(el.sw)+'" stroke-linecap="square"/>'));
+      shapeTween('#'+id);
+    }else if(el.kind==='pathline'){
+      divs.push(svgWrap('<path d="'+el.pathD+'" fill="none" stroke="'+el.stroke+'" stroke-width="'+px(el.sw)
+        +'" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+px(el.pathLength)
+        +'" stroke-dashoffset="'+px(el.pathLength)+'"/>',
+        'data-line-index="'+el.lineIndex+'" data-line-type="'+el.lineType+'"'));
+      tweens.push('tl.fromTo("#'+id+' path",{strokeDashoffset:'+px(el.pathLength)+',opacity:'+alpha+'},'
+        +'{strokeDashoffset:0,opacity:'+alpha+',duration:'+td+',ease:"'+GSAP_EASE[sp.ease]+'"},'+t0+');');
     }else if(el.kind==='text'){
       const size=fitSize(measureCtx,el,scene);
       const fam=FONTS[el.font||'sans'].replace(/"/g,"'");
@@ -728,11 +1065,12 @@ function setMsg(m){$('exportMsg').textContent=m||'';}
 'use strict';
 /* ---------- UI ---------- */
 const canvas=$('poster'),ctx=canvas.getContext('2d');
+let lastScene=null;
 function isPro(){return !!(window.MGLPro&&MGLPro.isPro());}
 function render(){
-  const scene=buildScene();
+  const scene=buildScene();lastScene=scene;
   if(canvas.width!==scene.W||canvas.height!==scene.H){canvas.width=scene.W;canvas.height=scene.H;fitCanvas();}
-  drawScene(ctx,scene,playT);
+  drawScene(ctx,scene,playT,{handles:true});
   $('scrub').value=Math.round(playT*1000);
   $('timeRead').textContent=(playT*S.duration).toFixed(1)+'s / '+S.duration.toFixed(1)+'s';
   $('sideR').textContent=S.format+' · '+scene.W+' × '+scene.H;
@@ -799,6 +1137,60 @@ function buildChips(){
     lab.querySelector('input').onchange=e=>{S.show[k]=e.target.checked;render();};
     et.appendChild(lab);
   });
+  const dc=$('densityChips');dc.innerHTML='';
+  ['off','light','rich'].forEach(d=>{
+    dc.appendChild(chipBtn(t('density_'+d),S.density===d,false,()=>{
+      S.density=d;buildChips();render();
+    }));
+  });
+  buildLineControls();
+}
+function selectedLine(){return S.lines[S.selectedLine];}
+function buildLineControls(){
+  const slots=$('lineSlots');if(!slots)return;slots.innerHTML='';
+  S.lines.forEach((line,i)=>{
+    const b=document.createElement('button');b.type='button';
+    b.className='lineSlot'+(i===S.selectedLine?' on':'')+(line.visible?'':' hiddenLine');
+    b.innerHTML='L'+(i+1)+'<i style="background:'+line.color+'"></i>';
+    b.title='Line '+(i+1)+' · '+t('line_'+line.type);
+    b.setAttribute('aria-label',b.title);
+    b.onclick=()=>{S.selectedLine=i;buildLineControls();syncLineControls();render();};
+    slots.appendChild(b);
+  });
+  const tc=$('lineTypeChips');tc.innerHTML='';
+  const line=selectedLine();
+  ['straight','arc','joint'].forEach(type=>{
+    tc.appendChild(chipBtn(t('line_'+type),line&&line.type===type,false,()=>{
+      if(!line)return;
+      line.type=type;
+      if(type!=='straight'&&Math.abs(line.bend)<12)line.bend=36;
+      buildLineControls();syncLineControls();render();
+    }));
+  });
+  const sw=$('lineSwatches');sw.innerHTML='';
+  PALETTE.forEach(w=>{
+    const b=document.createElement('button');b.type='button';
+    b.className='sw'+(line&&line.color.toLowerCase()===w.c.toLowerCase()?' on':'');
+    b.style.background=w.c;b.title=w.n+' '+w.c;b.setAttribute('aria-label',w.n);
+    b.onclick=()=>{if(!line)return;line.color=w.c;buildLineControls();syncLineControls();render();};
+    sw.appendChild(b);
+  });
+  $('btnAddLine').disabled=!S.lines.some(l=>!l.visible);
+  $('btnRemoveLine').disabled=!line||!line.visible||S.lines.filter(l=>l.visible).length<=1;
+}
+function syncLineControls(){
+  const line=selectedLine();if(!line)return;
+  $('inLineVisible').checked=!!line.visible;
+  $('inLineLength').value=line.length;$('lineLengthVal').textContent=Math.round(line.length);
+  $('inLineAngle').value=line.angle;$('lineAngleVal').textContent=Math.round(line.angle)+'°';
+  $('inLineBend').value=line.bend;$('lineBendVal').textContent=Math.round(line.bend);
+  $('inLineBend').disabled=line.type==='straight';
+  $('lineBendLabel').textContent=line.type==='joint'?t('lineJoint'):t('lineBend');
+  $('inLineThickness').value=line.thickness;$('lineThicknessVal').textContent=line.thickness;
+  $('inLineX').value=line.x;$('lineXVal').textContent=Math.round(line.x)+'%';
+  $('inLineY').value=line.y;$('lineYVal').textContent=Math.round(line.y)+'%';
+  const cur=PALETTE.find(w=>w.c.toLowerCase()===line.color.toLowerCase());
+  $('lineColourName').innerHTML=cur?'<b>'+cur.n+'</b> · '+cur.c:line.color;
 }
 function syncControls(){
   $('inHeadline').value=S.headline;$('inSub').value=S.sub;$('inBody').value=S.body;
@@ -810,7 +1202,7 @@ function syncControls(){
   $('pngSub').textContent=isPro()?t('pngPro'):t('pngFree');
   $('webmSub').textContent=isPro()?t('webmPro'):t('webmFree');
   $('hfSub').textContent=t('hfSub');
-  buildChips();fitCanvas();
+  buildChips();syncLineControls();fitCanvas();
 }
 function applyLang(){
   document.documentElement.lang=lang==='zh'?'zh-Hant':'en';
@@ -851,6 +1243,116 @@ $('inSize').addEventListener('input',e=>{S.size=e.target.value/100;$('sizeVal').
 $('inWeight').addEventListener('input',e=>{S.weight=+e.target.value;$('weightVal').textContent=e.target.value;render();});
 $('inDuration').addEventListener('input',e=>{S.duration=+e.target.value;$('durVal').textContent=S.duration.toFixed(1)+'s';render();});
 $('inLoop').addEventListener('change',e=>{S.loop=e.target.checked;});
+/* line controls */
+$('btnAddLine').onclick=()=>{
+  const i=S.lines.findIndex(l=>!l.visible);
+  if(i<0)return;
+  S.lines[i].visible=true;S.selectedLine=i;
+  buildLineControls();syncLineControls();render();
+};
+$('btnRemoveLine').onclick=()=>{
+  const line=selectedLine();
+  if(!line||S.lines.filter(l=>l.visible).length<=1)return;
+  line.visible=false;
+  const next=S.lines.findIndex(l=>l.visible);
+  if(next>=0)S.selectedLine=next;
+  buildLineControls();syncLineControls();render();
+};
+$('inLineVisible').addEventListener('change',e=>{
+  const line=selectedLine();if(!line)return;
+  line.visible=e.target.checked;buildLineControls();syncLineControls();render();
+});
+[['inLineLength','length'],['inLineAngle','angle'],['inLineBend','bend'],
+ ['inLineThickness','thickness'],['inLineX','x'],['inLineY','y']].forEach(([id,key])=>{
+  $(id).addEventListener('input',e=>{
+    const line=selectedLine();if(!line)return;
+    line[key]=+e.target.value;syncLineControls();render();
+  });
+});
+/* direct manipulation: drag line handles / lines on the stage */
+let lineDrag=null;
+function canvasPoint(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)/r.width*canvas.width,
+          y:(e.clientY-r.top)/r.height*canvas.height,
+          scale:canvas.width/r.width};
+}
+canvas.addEventListener('pointerdown',e=>{
+  const pt=canvasPoint(e),scene=lastScene||buildScene();
+  const threshold=18*pt.scale;
+  const sel=S.lines[S.selectedLine];
+  if(sel&&sel.visible){
+    const g=lineGeometry(sel,scene.W,scene.H);
+    const modes=[['bend',g.handles.bend],['a',g.handles.a],['b',g.handles.b],['center',g.handles.center]];
+    for(const [mode,h] of modes){
+      if(Math.hypot(pt.x-h.x,pt.y-h.y)<=threshold){
+        lineDrag={mode,index:S.selectedLine,offsetX:pt.x-g.cx,offsetY:pt.y-g.cy};
+        canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');
+        e.preventDefault();return;
+      }
+    }
+  }
+  let best=-1,bestD=threshold;
+  S.lines.forEach((line,i)=>{
+    if(!line.visible)return;
+    const g=lineGeometry(line,scene.W,scene.H);
+    const d=distanceToLine(pt,g);
+    if(d<bestD){bestD=d;best=i;}
+  });
+  if(best>=0){
+    S.selectedLine=best;
+    const g=lineGeometry(S.lines[best],scene.W,scene.H);
+    lineDrag={mode:'center',index:best,offsetX:pt.x-g.cx,offsetY:pt.y-g.cy};
+    canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');
+    buildLineControls();syncLineControls();render();
+    e.preventDefault();
+  }
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!lineDrag)return;
+  const pt=canvasPoint(e),scene=lastScene||buildScene();
+  const line=S.lines[lineDrag.index];if(!line)return;
+  const g=lineGeometry(line,scene.W,scene.H);
+  const normAngle=a=>{
+    a=a*180/Math.PI;
+    while(a>180)a-=360;while(a<=-180)a+=360;
+    return Math.round(a);
+  };
+  if(lineDrag.mode==='center'){
+    line.x=clamp((pt.x-lineDrag.offsetX)/scene.W*100,0,100);
+    line.y=clamp((pt.y-lineDrag.offsetY)/scene.H*100,0,100);
+  }else if(lineDrag.mode==='a'||lineDrag.mode==='b'){
+    const other=lineDrag.mode==='a'?g.b:g.a;
+    const cx=(pt.x+other.x)/2,cy=(pt.y+other.y)/2;
+    line.x=clamp(cx/scene.W*100,0,100);
+    line.y=clamp(cy/scene.H*100,0,100);
+    line.length=clamp(Math.hypot(pt.x-other.x,pt.y-other.y)/g.u,8,140);
+    line.angle=lineDrag.mode==='b'
+      ? normAngle(Math.atan2(pt.y-other.y,pt.x-other.x))
+      : normAngle(Math.atan2(other.y-pt.y,other.x-pt.x));
+  }else if(lineDrag.mode==='bend'){
+    const relX=pt.x-g.cx,relY=pt.y-g.cy;
+    const along=relX*g.dx+relY*g.dy;
+    const perp=relX*g.px+relY*g.py;
+    if(line.type==='straight'&&Math.abs(perp)>4*g.u)line.type='arc';
+    if(line.type==='arc'){
+      /* bend handle sits at the curve midpoint: offset = bendPx / 2 */
+      line.bend=clamp(perp*2/(0.45*g.len)*100,-100,100);
+    }else if(line.type==='joint'){
+      line.bend=clamp(perp/(0.45*g.len)*100,-100,100);
+    }
+    void along;
+  }
+  syncLineControls();render();
+  e.preventDefault();
+});
+const endLineDrag=e=>{
+  if(!lineDrag)return;
+  lineDrag=null;canvas.classList.remove('dragging');
+  buildLineControls();syncLineControls();render();
+};
+canvas.addEventListener('pointerup',endLineDrag);
+canvas.addEventListener('pointercancel',endLineDrag);
 $('btnPng').onclick=exportPNG;
 $('btnWebm').onclick=exportWebM;
 $('btnHf').onclick=exportHyperFrames;
@@ -873,7 +1375,12 @@ applyTheme();
 applyLang();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
 requestAnimationFrame(tick);
-window.__ma={S,applyPreset,buildScene,buildHyperFramesHTML,
+window.__ma={S,applyPreset,buildScene,buildHyperFramesHTML,lineGeometry,
+  getLineHandles:i=>{
+    const scene=lastScene||buildScene();
+    const line=S.lines[i===undefined?S.selectedLine:i];
+    return line?lineGeometry(line,scene.W,scene.H).handles:null;
+  },
   seek:v=>{playing=false;playT=clamp(v,0,1);render();},
   getT:()=>playT,isPro,render,syncControls};
 </script>
