@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ma 間 — Animated Poster Studio</title>
+<meta name="description" content="Ma is a Japanese-aesthetic animated poster and ad studio in one HTML file: compose flat-design posters with ma whitespace, vertical type, notan balance and traditional wairo colours, preview seekable animation, export PNG and WebM, or export a HyperFrames HTML composition and render MP4. Local-first, zero dependencies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Serif+JP:wght@600;900&family=Noto+Sans+TC:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAEDEF;--panel:#f4f1e9;--panel2:#e9e5da;--ink:#1c1c1e;--muted:#6e6a60;--line:#1c1c1e;--hair:#c9cdd2;--accent:#EB6101;--topbar:52px}
+html[data-theme="white"]{--bg:#faf8f2;--panel:#faf8f2;--panel2:#f0ece1;--hair:#ddd8ca}
+html[data-theme="black"]{--bg:#101112;--panel:#17181a;--panel2:#1f2023;--ink:#f2efe6;--muted:#9d988c;--line:#f2efe6;--hair:#34363a}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:"Helvetica Neue",Helvetica,"Noto Sans TC",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+.mono{font-family:"IBM Plex Mono",monospace}
+/* topbar */
+.topbar{height:var(--topbar);flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:2px solid var(--line)}
+.mgl-home{display:inline-flex;align-items:center;color:inherit;flex:none;line-height:0}
+.mgl-home svg{height:22px;width:auto;display:block}
+.brand{display:flex;align-items:baseline;gap:9px;min-width:0}
+.brand b{font-family:"Dela Gothic One","Noto Sans TC",sans-serif;font-size:19px;letter-spacing:.02em;white-space:nowrap}
+.brand .kanji{font-family:"Noto Serif JP",serif;font-weight:900;font-size:19px;color:var(--accent)}
+.brand span{color:var(--muted);font-size:12px;white-space:nowrap}
+.spacer{flex:1}
+.iconbtn{width:36px;height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;display:grid;place-items:center;flex:none}
+.iconbtn:hover{background:var(--ink);color:var(--panel)}
+.pillbtn{height:36px;padding:0 13px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;flex:none}
+.pillbtn:hover{background:var(--ink);color:var(--panel)}
+#proBtn{color:var(--accent);border-color:var(--accent)}
+#proBtn:hover{background:var(--accent);color:#fff}
+.coffee{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);background:transparent;flex:none}
+.coffee:hover{background:var(--panel2)}
+.coffee svg{width:20px;height:20px}
+/* stage */
+.main{flex:1;display:flex;min-height:0;position:relative}
+.stage{flex:1;position:relative;min-width:0;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden}
+.stage .sidemark{position:absolute;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl;white-space:nowrap;pointer-events:none}
+.sidemark.l{left:8px;top:50%;transform:translateY(-50%) rotate(180deg)}
+.sidemark.r{right:8px;top:50%;transform:translateY(-50%)}
+#posterWrap{position:relative;box-shadow:0 18px 50px rgba(20,20,25,.28),0 2px 8px rgba(20,20,25,.18);line-height:0}
+#poster{display:block;background:#F4EFE6}
+.regmark{position:absolute;font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--muted);line-height:1;pointer-events:none}
+/* drawer */
+.drawer{width:330px;flex:0 0 auto;border-left:2px solid var(--line);background:var(--panel);overflow-y:auto;overscroll-behavior:contain;transition:margin-right .25s ease}
+.drawer.closed{margin-right:-334px}
+.drawer-inner{padding:16px 16px 28px}
+.sec{margin-bottom:22px}
+.sec h3{margin:0 0 10px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.sec h3::after{content:"";flex:1;border-top:1px solid var(--hair)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 10px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.chip .kj{font-family:"Noto Serif JP",serif;font-weight:900}
+.chip.on{background:var(--ink);color:var(--panel)}
+.chip .protag{font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.14em;color:var(--accent);border:1px solid var(--accent);padding:1px 4px}
+.chip.on .protag{color:#ffb38a;border-color:#ffb38a}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.field input[type=text],.field textarea{width:100%;border:1px solid var(--hair);background:transparent;color:var(--ink);padding:8px 10px;font-size:14px}
+.field textarea{resize:vertical;min-height:52px;line-height:1.5}
+.field input:focus,.field textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.row{display:flex;gap:10px;align-items:center}
+.row .grow{flex:1}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;user-select:none}
+.switch input{accent-color:var(--accent);width:17px;height:17px;margin:0}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.rolebtns{display:flex;gap:6px;margin-bottom:8px}
+.rolebtn{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 2px;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.rolebtn .dot{width:12px;height:12px;border:1px solid rgba(0,0,0,.25);flex:none}
+.rolebtn.on{background:var(--ink);color:var(--panel)}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.sw{border:1px solid rgba(0,0,0,.18);height:38px;cursor:pointer;position:relative;padding:0}
+.sw.on{outline:2px solid var(--accent);outline-offset:1px}
+.swname{font-size:12px;color:var(--muted);margin-top:7px;min-height:16px}
+.swname b{color:var(--ink);font-family:"Noto Serif JP",serif}
+.exportbtn{display:block;width:100%;padding:12px;margin-bottom:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:700;font-size:13.5px;letter-spacing:.04em;text-align:left}
+.exportbtn:hover{background:var(--ink);color:var(--panel)}
+.exportbtn:disabled{opacity:.45;cursor:wait}
+.exportbtn .sub{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px;letter-spacing:0}
+.exportbtn:hover .sub{color:var(--panel)}
+.note{font-size:12px;line-height:1.65;color:var(--muted)}
+.note code{font-family:"IBM Plex Mono",monospace;font-size:11px;background:var(--panel2);padding:1px 5px;color:var(--ink)}
+.msg{font-size:12.5px;min-height:18px;color:var(--accent);font-weight:700}
+/* transport */
+.transport{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:2px solid var(--line)}
+#playBtn{width:42px;height:42px;border:1.5px solid var(--line);background:var(--ink);color:var(--panel);font-size:15px;display:grid;place-items:center;flex:none}
+#scrub{flex:1}
+.timeread{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);white-space:nowrap;min-width:86px;text-align:right}
+@media (max-width:860px){
+  .brand span{display:none}
+  .sidemark{display:none}
+  .stage{padding:14px}
+  .drawer{position:absolute;top:0;right:0;bottom:0;z-index:30;width:min(86vw,330px);box-shadow:-16px 0 40px rgba(0,0,0,.25)}
+  .drawer.closed{margin-right:calc(-1 * min(86vw,330px) - 4px)}
+  .timeread{display:none}
+}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="mgl-home" href="https://openx-mo.vercel.app/" aria-label="Mountain Grey Lab home" title="Mountain Grey Lab"><svg viewBox="0 0 532 339" fill="currentColor" aria-hidden="true"><path d="M238.85,6.9c2.05,.03,4.1,.07,6.15,.1c1.68,3.79,2.48,7.3,3.09,11.39c3.27,20.21,8.63,39.41,14.97,58.86c.4,1.21,.79,2.42,1.19,3.66c6.8,20.82,6.8,20.82,10.81,30.95c3.21,8.35,5.42,16.93,7.75,25.56c3.59,13.25,7.73,26.31,11.94,39.37c1.08,3.37,2.16,6.75,3.23,10.12c1.34,4.18,2.68,8.37,4.01,12.55c4.3,13.42,8.55,26.85,12.78,40.29c1.49,4.72,2.98,9.44,4.47,14.16c.68,2.14,1.36,4.29,2.03,6.43c1.43,4.56,2.87,9.12,4.38,13.66c.24,.74,.48,1.49,.73,2.26c.63,1.92,1.27,3.83,1.91,5.75c.71,3.01,.57,4.13-.29,6.99c-.58,.01-1.16,.02-1.76,.03c-6.09,.11-12.17,.22-18.25,.34c-2.27,.05-4.54,.09-6.8,.13c-3.27,.06-6.54,.12-9.81,.18c-.5,.01-.5,.01-3.04,.05c-.96,.02-1.92,.04-2.91,.06c-.83,.02-1.67,.04-2.53,.05c-2.36,.13-4.65,.37-7,.67c-5.59,.64-11.14,.62-16.75,.6c-1.16,0-2.31,0-3.5,0c-3.78,0-7.56,0-11.34-.01c-2.63,0-5.27-.01-7.9-.01c-6.2,0-12.41-.01-18.61-.02c-7.07-.01-14.14-.01-21.21-.02c-14.53-.01-29.06-.03-43.59-.05c-.15,1.09-.3,2.17-.45,3.29c-.54,3.61-1.35,6.95-2.36,10.45c-.36,1.23-.71,2.46-1.07,3.73c-.19,.63-.37,1.26-.56,1.91c-.56,1.94-1.12,3.89-1.68,5.83c-2.73,9.5-2.73,9.5-3.88,11.79c62.33,0,124.67,0,187,0c.66-1.65,1.32-3.3,2-5c.96-1.84,1.94-3.67,2.95-5.48c.59-1.07,1.19-2.14,1.8-3.24c.64-1.14,1.28-2.29,1.94-3.47c.67-1.21,1.35-2.42,2.02-3.63c3.31-5.94,6.66-11.84,10.13-17.69c6.78-11.45,12.89-22.92,18.35-35.05c4.84-10.77,10.28-20.34,17.49-29.7c13.68-18.06,24.09-38.9,32.41-59.88c.46-1.13,.92-2.26,1.39-3.42c.39-1,.78-2.01,1.19-3.04c1.48-2.68,2.49-3.38,5.33-4.4c19.44,24.34,34.5,51.52,49,79c.39,.74,.78,1.47,1.18,2.23c3.27,6.24,6.33,12.5,9,19.02c4.8,11.64,10.28,22.16,17.13,32.74c6.11,9.48,11.37,19.33,16.39,29.43c.9,1.79,1.84,3.57,2.81,5.32c.24,.44,.24,.44,1.45,2.67c.44,.79,.88,1.58,1.33,2.39C526,329,526,329,524,333c-128.67,0-257.33,0-386,0c-1.04-5.2-.41-8.19,1.05-13.07c.23-.77,.45-1.53,.67-2.32c.71-2.44,1.43-4.87,2.16-7.3c.47-1.64,.95-3.29,1.43-4.94c3.48-11.95,3.48-11.95,4.69-14.37c-.59,.01-1.19,.01-1.8,.02c-14.55,.17-29.11,.33-43.66,.47c-7.04,.08-14.08,.15-21.11,.23c-6.81,.09-13.62,.15-20.43,.22c-2.58,.02-5.16,.05-7.74,.09C13.08,292.54,13.08,292.54,6,289c1.79-5.66,3.82-11.19,6-16.72c.27-.7,.55-1.41,.83-2.14c1.16-2.94,2.31-5.89,3.48-8.83c3.15-7.9,5.86-15.55,7.54-23.9c1.42-6.88,3.97-12.18,7.59-18.16c5.01-8.41,8.14-17.52,11.5-26.69c1.03-2.78,2.07-5.56,3.12-8.35c.68-1.83,1.36-3.66,2.05-5.49c2.85-7.66,5.83-15.26,8.89-22.84c.41-1.03,.83-2.06,1.26-3.12c.91-2.26,1.82-4.51,2.74-6.76c2.31,.18,2.31,.18,5,1c1.65,2.21,1.65,2.21,3.09,5.16c.53,1.09,1.07,2.18,1.62,3.31c.55,1.18,1.1,2.37,1.67,3.59c.28,.61,.57,1.22,.87,1.84c4.32,9.15,7.62,18.35,10.21,28.14c3.57,13.3,8.92,26.07,14.64,38.58c2.06,4.58,3.58,9.28,5.09,14.07c2.54,7.83,5.37,15.5,8.5,23.12c.37,.9,.73,1.8,1.11,2.73c1.7,4.07,3.46,8.05,5.47,11.97C120,283,120,283,120,285c10,0,20,0,30,0c.33-2.31,.66-4.62,1-7c.78-2.48,1.59-4.92,2.45-7.37c1.86-5.65,3.05-11.05,3.6-16.98c.07-.7,.14-1.4,.2-2.13c.14-1.44,.27-2.89,.41-4.34c1.8-18.42,7.75-32.67,16.54-48.76c5.39-10.24,9.19-20.97,12.49-32.04c.21-.69,.41-1.38,.63-2.09c3.76-12.52,6.99-25.16,10.12-37.85c7.54-30.58,15.05-60.7,27.09-89.86c1.5-3.66,2.96-7.33,4.42-11.01c3.58-9.07,3.58-9.07,5.19-13.09c.33-.85,.67-1.69,1.02-2.56c1.27-2.89,1.27-2.89,3.69-3.02Z"/></svg></a>
+  <div class="brand"><b>Ma</b><span class="kanji">間</span><span data-i18n="tagline">Animated poster studio</span></div>
+  <div class="spacer"></div>
+  <button class="pillbtn" id="proBtn" type="button">Pro</button>
+  <button class="pillbtn" id="langBtn" type="button" aria-label="Language">繁中</button>
+  <button class="iconbtn" id="themeBtn" type="button" aria-label="Theme">◑</button>
+  <a class="coffee" href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener" aria-label="Buy Me a Coffee" title="Buy Me a Coffee"><svg viewBox="0 0 24 24" fill="none" stroke="#8a867e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M7.5 3.5c0 1 .8 1.2.8 2.2M11.5 3.5c0 1 .8 1.2.8 2.2"/></svg></a>
+  <button class="iconbtn" id="drawerBtn" type="button" aria-label="Controls">☰</button>
+</header>
+<div class="main">
+  <section class="stage" id="stage">
+    <div class="sidemark l" data-i18n="sideL">Ma — negative space as material</div>
+    <div id="posterWrap"><canvas id="poster" width="1080" height="1350"></canvas></div>
+    <div class="sidemark r" id="sideR">4:5 · 1080 × 1350</div>
+  </section>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-inner">
+      <div class="sec"><h3 data-i18n="sPreset">Preset</h3><div class="chips" id="presetChips"></div>
+        <p class="note" id="presetNote" style="margin:9px 0 0"></p></div>
+      <div class="sec"><h3 data-i18n="sFormat">Format</h3><div class="chips" id="formatChips"></div></div>
+      <div class="sec"><h3 data-i18n="sText">Text</h3>
+        <div class="field"><label data-i18n="fHeadline">Headline</label><input type="text" id="inHeadline" maxlength="24"></div>
+        <div class="field"><label data-i18n="fSub">Sub-headline</label><input type="text" id="inSub" maxlength="60"></div>
+        <div class="field"><label data-i18n="fBody">Body</label><textarea id="inBody" maxlength="180"></textarea></div>
+        <div class="field"><label data-i18n="fFooter">Footer</label><input type="text" id="inFooter" maxlength="60"></div>
+        <div class="row">
+          <label class="switch grow"><input type="checkbox" id="inVertical"><span data-i18n="fVertical">Vertical headline 縦書き</span></label>
+          <div class="field" style="margin:0;width:92px"><label data-i18n="fStamp">Stamp</label><input type="text" id="inStamp" maxlength="2"></div>
+        </div>
+        <div class="field" style="margin-top:12px"><label><span data-i18n="fSize">Headline size</span> · <span id="sizeVal">100%</span></label>
+          <input type="range" id="inSize" min="55" max="150" value="100"></div>
+        <div class="field"><label><span data-i18n="fWeight">Headline weight</span> · <span id="weightVal">900</span></label>
+          <input type="range" id="inWeight" min="600" max="900" step="100" value="900"></div>
+      </div>
+      <div class="sec"><h3 data-i18n="sPalette">Wairo palette 和色</h3>
+        <div class="rolebtns" id="roleBtns"></div>
+        <div class="swatches" id="swatches"></div>
+        <div class="swname" id="swName"></div>
+      </div>
+      <div class="sec"><h3 data-i18n="sElements">Elements</h3>
+        <div class="toggles" id="elementToggles"></div>
+      </div>
+      <div class="sec"><h3 data-i18n="sAnim">Animation</h3>
+        <div class="chips" id="animChips"></div>
+        <div class="field" style="margin-top:12px"><label><span data-i18n="fDuration">Duration</span> · <span id="durVal">4.0s</span></label>
+          <input type="range" id="inDuration" min="2" max="8" step="0.5" value="4"></div>
+        <label class="switch"><input type="checkbox" id="inLoop" checked><span data-i18n="fLoop">Loop preview</span></label>
+      </div>
+      <div class="sec"><h3 data-i18n="sExport">Export</h3>
+        <button class="exportbtn" id="btnPng" type="button"><span data-i18n="xPng">PNG still</span><span class="sub" id="pngSub"></span></button>
+        <button class="exportbtn" id="btnWebm" type="button"><span data-i18n="xWebm">WebM video</span><span class="sub" id="webmSub"></span></button>
+        <button class="exportbtn" id="btnHf" type="button"><span data-i18n="xHf">HyperFrames HTML</span><span class="sub" id="hfSub"></span></button>
+        <p class="note" data-i18n-html="hfNote"></p>
+        <div class="msg" id="exportMsg"></div>
+      </div>
+      <div class="sec"><h3 data-i18n="sAbout">About Ma</h3>
+        <p class="note" data-i18n-html="about"></p>
+      </div>
+    </div>
+  </aside>
+</div>
+<footer class="transport">
+  <button id="playBtn" type="button" aria-label="Play or pause">▶</button>
+  <input type="range" id="scrub" min="0" max="1000" value="1000" aria-label="Timeline">
+  <div class="timeread" id="timeRead">4.0s / 4.0s</div>
+</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,p)=>a+(b-a)*p;
+
+/* ---------- traditional colours 和色 ---------- */
+const WAIRO=[
+ {k:'生成',r:'kinari',c:'#F4EFE6'},{k:'桜色',r:'sakura',c:'#FEF4F4'},{k:'白',r:'shiro',c:'#FFFFFF'},
+ {k:'墨',r:'sumi',c:'#595857'},{k:'藍色',r:'ai',c:'#165E83'},{k:'瑠璃',r:'ruri',c:'#1E50A2'},
+ {k:'群青',r:'gunjo',c:'#4C6CB3'},{k:'浅葱色',r:'asagi',c:'#00A3AF'},{k:'藤色',r:'fuji',c:'#BBBCDE'},
+ {k:'江戸紫',r:'edo-murasaki',c:'#745399'},{k:'紅',r:'kurenai',c:'#D7003A'},{k:'朱色',r:'shu',c:'#EB6101'},
+ {k:'柿色',r:'kaki',c:'#ED6D3D'},{k:'山吹色',r:'yamabuki',c:'#F8B500'},{k:'萌葱',r:'moegi',c:'#006E54'},
+ {k:'常磐',r:'tokiwa',c:'#007B43'},{k:'黒',r:'kuro',c:'#1E1E20'}
+];
+const FORMATS={'4:5':[1080,1350],'1:1':[1080,1080],'9:16':[1080,1920],'16:9':[1920,1080]};
+const PRO_FORMATS=['9:16','16:9'];
+const ANIMS=[
+ {id:'kinetic',en:'Kinetic type',zh:'文字律動',pro:false},
+ {id:'block',en:'Block slide',zh:'色塊滑入',pro:false},
+ {id:'mafade',en:'Ma fade',zh:'間之淡入',pro:false},
+ {id:'stamp',en:'Stamp press',zh:'落印',pro:true},
+ {id:'linedraw',en:'Line draw',zh:'線條描繪',pro:true}
+];
+
+/* ---------- presets (original compositions) ---------- */
+const PRESETS=[
+ {id:'ma',kj:'間',en:'Ma',zh:'間',pro:false,anim:'mafade',vertical:false,
+  note:{en:'Ma — negative space as active material. One disc, one headline, room to breathe.',zh:'間——留白即材料。一輪圓、一句標題，留足呼吸位。'},
+  pal:{bg:'#F4EFE6',ink:'#22201D',accent:'#EB6101',sub:'#595857'},
+  show:{disc:true,bars:false,ring:false,stamp:true,line:true},
+  copy:{headline:'余白',sub:'YŌHAKU — THE BEAUTY OF EMPTY SPACE',body:'Flat colour, honest type, and the silence between them. An exhibition of posters that say less.',footer:'GALLERY KŪ · SPRING EXHIBITION',stamp:'間'}},
+ {id:'tate',kj:'縦',en:'Tate',zh:'縦書き',pro:false,anim:'kinetic',vertical:true,
+  note:{en:'Tategaki — vertical writing. The headline reads top to bottom, balanced against a single disc.',zh:'縦書き——標題由上而下，同一個圓互相平衡。'},
+  pal:{bg:'#F4EFE6',ink:'#22201D',accent:'#D7003A',sub:'#595857'},
+  show:{disc:true,bars:false,ring:false,stamp:true,line:true},
+  copy:{headline:'縦書きの力',sub:'TATEGAKI — VERTICAL TYPE',body:'Reading downwards changes the rhythm of a poster. Gravity becomes the grid.',footer:'TYPE STUDY N°02 · STUDIO TATE',stamp:'縦'}},
+ {id:'hinomaru',kj:'日',en:'Hinomaru',zh:'日の丸',pro:false,anim:'block',vertical:false,
+  note:{en:'A single great disc, slightly off-centre — fukinsei, asymmetric balance, in flat colour.',zh:'一個大圓，微微偏心——不均整之美，純平色。'},
+  pal:{bg:'#F4EFE6',ink:'#22201D',accent:'#EB6101',sub:'#595857'},
+  show:{disc:true,bars:false,ring:true,stamp:true,line:false},
+  copy:{headline:'日の出',sub:'HINODE — NEW SEASON COLLECTION',body:'First light, first harvest. A fictional tea house announces its spring picking.',footer:'HIKARI TEA · SPRING PICKING',stamp:'日'}},
+ {id:'notan',kj:'濃淡',en:'Notan',zh:'濃淡',pro:false,anim:'block',vertical:false,
+  note:{en:'Notan — light against dark. The headline crosses the divide and inverts as it goes.',zh:'濃淡——光暗對置。標題跨過分界，顏色隨之反轉。'},
+  pal:{bg:'#F4EFE6',ink:'#1E1E20',accent:'#EB6101',sub:'#595857'},
+  show:{disc:true,bars:false,ring:false,stamp:true,line:false},
+  copy:{headline:'濃淡',sub:'NOTAN — LIGHT AGAINST DARK',body:'Balance is not symmetry. It is the weight of black answered by the weight of white.',footer:'NOTAN STUDIES · VOL. 1',stamp:'濃'}},
+ {id:'wairo',kj:'和色',en:'Wairo',zh:'和色',pro:true,anim:'block',vertical:false,
+  note:{en:'Wairo — bands of traditional colour: ai, asagi, yamabuki, shu. Flat planes, ukiyo-e roots.',zh:'和色——傳統色帶：藍、浅葱、山吹、朱。平色塊，浮世繪根源。'},
+  pal:{bg:'#F4EFE6',ink:'#22201D',accent:'#EB6101',sub:'#595857'},
+  show:{disc:false,bars:true,ring:false,stamp:true,line:false},
+  copy:{headline:'和色',sub:'WAIRO — COLOURS OF JAPAN',body:'Seventeen named colours, each with a season and a story. Printed flat, nothing blended.',footer:'COLOUR ATLAS · PRINTED IN TWO PASSES',stamp:'和'}},
+ {id:'hanko',kj:'判',en:'Hanko',zh:'判子',pro:true,anim:'stamp',vertical:false,
+  note:{en:'The hanko seal as hero. One pressed mark carries the whole poster.',zh:'判子做主角。一方印，撐起成張海報。'},
+  pal:{bg:'#F4EFE6',ink:'#22201D',accent:'#D7003A',sub:'#595857'},
+  show:{disc:false,bars:false,ring:false,stamp:true,line:true},
+  copy:{headline:'一印入魂',sub:'HANKO — THE SEAL',body:'A name pressed in vermilion. Identity, reduced to a single gesture.',footer:'SEAL ATELIER · EST. MMXXVI',stamp:'魂'}},
+ {id:'grid',kj:'格',en:'Grid',zh:'格子',pro:true,anim:'linedraw',vertical:false,
+  note:{en:'Swiss grid meets Japanese composition — column rules, index numbers, one red square.',zh:'瑞士格線遇上日式構圖——欄線、編號、一格紅。'},
+  pal:{bg:'#FFFFFF',ink:'#1E1E20',accent:'#D7003A',sub:'#595857'},
+  show:{disc:false,bars:true,ring:false,stamp:true,line:true},
+  copy:{headline:'格子',sub:'GRID — ORDER & RHYTHM',body:'Rules first, then the freedom inside them. A poster built like a building.',footer:'GRID SYSTEMS · LECTURE SERIES',stamp:'格'}}
+];
+
+/* ---------- i18n ---------- */
+const I18N={
+ en:{tagline:'Animated poster studio',sideL:'Ma — negative space as material',sPreset:'Preset',sFormat:'Format',sText:'Text',
+  fHeadline:'Headline',fSub:'Sub-headline',fBody:'Body',fFooter:'Footer',fVertical:'Vertical headline 縦書き',fStamp:'Stamp',
+  fSize:'Headline size',fWeight:'Headline weight',sPalette:'Wairo palette 和色',sElements:'Elements',sAnim:'Animation',
+  fDuration:'Duration',fLoop:'Loop preview',sExport:'Export',xPng:'PNG still',xWebm:'WebM video',xHf:'HyperFrames HTML',
+  sAbout:'About Ma',
+  role_bg:'Ground',role_ink:'Ink',role_accent:'Accent',role_sub:'Secondary',
+  el_disc:'Disc 円',el_bars:'Bars / bands',el_ring:'Ring 輪',el_stamp:'Stamp 判',el_line:'Rule 線',
+  pngFree:'1080px · current frame',pngPro:'2160px HD · current frame',
+  webmFree:'Standard · renders in real time',webmPro:'HD · renders in real time',
+  hfSub:'Pro · seekable composition for MP4 rendering',
+  hfNote:'Export gives a standalone HTML composition. Put it in a folder as <code>index.html</code>, then run <code>npx hyperframes render</code> (Node.js 22+ and FFmpeg) to render an MP4. Animation is seekable frame by frame — the same timing you scrub here.',
+  about:'<b>Ma 間</b> is a poster studio built on Japanese design principles: <i>ma</i> negative space, <i>notan</i> light–dark balance, <i>kanso</i> reduction, <i>fukinsei</i> asymmetry, vertical type, flat wairo colour planes and the hanko seal. Every preset is an original composition. Free: 4 presets, 4:5 + 1:1, 3 animations, PNG 1080, standard WebM. Pro: all 7 presets, 9:16 + 16:9, stamp-press and line-draw animation, PNG 2160, HD WebM and HyperFrames HTML export. Single HTML file, local-first.',
+  rendering:'Rendering…',saved:'Saved.',webmFail:'WebM recording is not supported in this browser. Try Chrome, or export the HyperFrames HTML instead.',
+  proFeatures:['All 7 presets — Wairo, Hanko, Grid','9:16 story + 16:9 formats','Stamp-press & line-draw animation','PNG 2160 HD + HD WebM','HyperFrames HTML export for MP4 rendering']},
+ zh:{tagline:'動態海報工作室',sideL:'間——留白即材料',sPreset:'預設版式',sFormat:'尺寸',sText:'文字',
+  fHeadline:'標題',fSub:'副標題',fBody:'內文',fFooter:'頁尾',fVertical:'標題直書 縦書き',fStamp:'印章字',
+  fSize:'標題大小',fWeight:'標題粗幼',sPalette:'和色色板',sElements:'圖形元素',sAnim:'動畫',
+  fDuration:'時長',fLoop:'循環預覽',sExport:'匯出',xPng:'PNG 靜態圖',xWebm:'WebM 影片',xHf:'HyperFrames HTML',
+  sAbout:'關於 Ma',
+  role_bg:'底色',role_ink:'墨色',role_accent:'強調色',role_sub:'次色',
+  el_disc:'圓 円',el_bars:'色條／色帶',el_ring:'輪',el_stamp:'判子',el_line:'線',
+  pngFree:'1080px · 目前畫格',pngPro:'2160px 高清 · 目前畫格',
+  webmFree:'標準畫質 · 即時渲染',webmPro:'高清 · 即時渲染',
+  hfSub:'Pro · 可逐格定位嘅 composition，渲染 MP4 用',
+  hfNote:'匯出係一個獨立 HTML composition。放入資料夾改名做 <code>index.html</code>，再行 <code>npx hyperframes render</code>（要 Node.js 22+ 同 FFmpeg）就渲染到 MP4。動畫可以逐格定位，同你喺度拖嘅時間軸一致。',
+  about:'<b>Ma 間</b> 係建基於日本設計原則嘅海報工作室：<i>間</i>留白、<i>濃淡</i>光暗平衡、<i>簡素</i>刪減、<i>不均整</i>不對稱、直書、和色平色塊同判子。每個預設都係原創構圖。免費：4 個預設、4:5＋1:1、3 種動畫、PNG 1080、標準 WebM。Pro：全部 7 個預設、9:16＋16:9、落印同線條描繪動畫、PNG 2160、高清 WebM 同 HyperFrames HTML 匯出。單一 HTML，本地優先。',
+  rendering:'渲染中…',saved:'已儲存。',webmFail:'呢個瀏覽器唔支援 WebM 錄製。試吓 Chrome，或者匯出 HyperFrames HTML。',
+  proFeatures:['全部 7 個預設——和色、判子、格子','9:16 限時動態＋16:9 尺寸','落印＋線條描繪動畫','PNG 2160 高清＋高清 WebM','HyperFrames HTML 匯出，渲染 MP4']}
+};
+let lang='en';
+try{const l=localStorage.getItem('openx-lang');if(l==='zh'||l==='en')lang=l;}catch(e){}
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+
+/* ---------- state ---------- */
+const S={preset:'ma',format:'4:5',vertical:false,size:1,weight:900,
+ headline:'',sub:'',body:'',footer:'',stampText:'間',
+ pal:{bg:'#F4EFE6',ink:'#22201D',accent:'#EB6101',sub:'#595857'},
+ show:{disc:true,bars:false,ring:false,stamp:true,line:true},
+ anim:'mafade',duration:4,loop:true};
+let playT=1,playing=false,roleSel='accent';
+function presetById(id){return PRESETS.find(p=>p.id===id)||PRESETS[0];}
+function applyPreset(id,keepText){
+  const p=presetById(id);S.preset=id;S.anim=p.anim;S.vertical=p.vertical;
+  S.pal={...p.pal};S.show={...p.show};
+  if(!keepText){S.headline=p.copy.headline;S.sub=p.copy.sub;S.body=p.copy.body;S.footer=p.copy.footer;S.stampText=p.copy.stamp;}
+}
+applyPreset('ma');
+
+/* ---------- scene layout engine ----------
+   Element: {kind,x,y,w,h,cx,cy,r,fill,fill2,splitX,text,font,size,weight,align,ls,lh,vertical,rotate,role,stroke,sw}
+   Coordinates in design px for the chosen format. */
+function buildScene(){
+  const [W,H]=FORMATS[S.format],u=Math.min(W,H)/100,m=7*u,pal=S.pal,els=[];
+  const push=e=>{els.push(e);return e;};
+  const headFont=/[぀-ヿ一-鿿]/.test(S.headline)?'serif':'dela';
+  const stamp=(cx,cy,size,role)=>{if(S.show.stamp)push({kind:'stamp',cx,cy,w:size,h:size,fill:pal.accent,text:S.stampText||'間',rotate:-3,role:role||'stamp'});};
+  const disc=(cx,cy,r,fill)=>{if(S.show.disc)push({kind:'circle',cx,cy,r,fill:fill||pal.accent,role:'disc'});};
+  const ring=(cx,cy,r)=>{if(S.show.ring)push({kind:'ring',cx,cy,r,stroke:pal.ink,sw:Math.max(2,0.35*u),role:'ring'});};
+  const rule=(x,y,w,fill)=>{if(S.show.line)push({kind:'rect',x,y,w,h:Math.max(3,0.7*u),fill:fill||pal.accent,role:'line'});};
+  const headline=(x,y,size,align,extra)=>push(Object.assign({kind:'text',x,y,text:S.headline,font:headFont,size:size*S.size,weight:S.weight,align:align||'left',fill:pal.ink,vertical:S.vertical,role:'headline',maxW:W-2*m},extra||{}));
+  const sub=(x,y,align,fill)=>push({kind:'text',x,y,text:S.sub,font:'mono',size:2.55*u,weight:600,align:align||'left',ls:0.32,fill:fill||pal.sub,role:'sub',maxW:W-2*m});
+  const body=(x,y,w,align)=>push({kind:'text',x,y,w,text:S.body,font:'sans',size:2.95*u,weight:400,align:align||'left',lh:1.65,fill:pal.sub,role:'body',wrap:true});
+  const footer=(x,y,align)=>push({kind:'text',x,y,text:S.footer,font:'mono',size:2.2*u,weight:400,align:align||'left',ls:0.22,fill:pal.sub,role:'footer',maxW:W-2*m});
+  const id=S.preset;
+  if(id==='ma'){
+    disc(W*0.73,H*0.27,8.5*u);ring(W*0.73,H*0.27,12.5*u);
+    if(S.show.bars)for(let i=0;i<3;i++)push({kind:'rect',x:m+i*3.2*u,y:m,w:1.1*u,h:(10-i*2.6)*u,fill:pal.ink,role:'bars'});
+    const hy=H*0.60;
+    if(S.vertical){headline(W-m-15*u,m,15*u,'left');rule(m,hy,W*0.3);}
+    else{rule(m,hy-5*u,16*u);headline(m,hy,16.5*u);}
+    sub(m,hy+19*u);body(m,hy+24.5*u,W*0.60);
+    footer(m,H-m-2.2*u);stamp(W-m-4*u,H-m-4*u,8*u);
+  }else if(id==='tate'){
+    disc(W*0.33,H*0.40,11*u);ring(W*0.33,H*0.40,15*u);
+    if(S.show.line)push({kind:'rect',x:W-m-21*u,y:m,w:Math.max(2,0.35*u),h:H-2*m,fill:pal.sub,role:'line'});
+    if(S.vertical)headline(W-m-15*u,m,15*u,'left');
+    else headline(m,H*0.62,14*u);
+    sub(m,H*0.70);body(m,H*0.755,W*0.52);
+    footer(m,H-m-2.2*u);stamp(W*0.33+13*u,H*0.40+13*u,8*u);
+  }else if(id==='hinomaru'){
+    disc(W*0.46,H*0.36,25*u);ring(W*0.46,H*0.36,29.5*u);
+    if(S.show.bars)for(let i=0;i<3;i++)push({kind:'rect',x:m,y:m+i*3.4*u,w:(14-i*3.5)*u,h:1.1*u,fill:pal.ink,role:'bars'});
+    const hy=H*0.685;
+    if(S.vertical)headline(W-m-14*u,m,14*u,'left');
+    else headline(m,hy,14.5*u);
+    sub(m,hy+16.5*u);body(m,hy+21.5*u,W*0.62);
+    footer(m,H-m-2.2*u);stamp(W-m-4*u,m+4*u,8*u);
+  }else if(id==='notan'){
+    const splitX=W*0.52;
+    push({kind:'rect',x:0,y:0,w:splitX,h:H,fill:pal.ink,role:'bghalf'});
+    disc(splitX,H*0.20,5*u);ring(splitX,H*0.20,8*u);
+    if(S.vertical)headline(splitX-8*u,H*0.30,15*u,'left',{splitX,fill:pal.bg,fill2:pal.ink});
+    else headline(W/2,H*0.38,16*u,'center',{splitX,fill:pal.bg,fill2:pal.ink});
+    sub(W/2,H*0.60,'center',pal.accent);
+    body(splitX+4.5*u,H*0.68,W-splitX-4.5*u-m);
+    footer(W-m,H-m-2.2*u,'right');stamp(m+4.5*u,H-m-4.5*u,9*u);
+  }else if(id==='wairo'){
+    const bands=[['#165E83',0.17],['#00A3AF',0.105],['#F8B500',0.07],['#EB6101',0.042]];
+    let by=0;
+    if(S.show.bars)for(const[c,f]of bands){push({kind:'rect',x:0,y:by,w:W,h:H*f,fill:c==='#EB6101'?pal.accent:c,role:'band'});by+=H*f;}
+    else by=H*0.10;
+    disc(W-m-9*u,by+11*u,7*u);ring(W-m-9*u,by+11*u,10.5*u);
+    const hy=by+7*u;
+    if(S.vertical)headline(W-m-14*u,hy,14*u,'left');
+    else headline(m,hy,14.5*u);
+    sub(m,hy+17*u);body(m,hy+22*u,W*0.60);
+    footer(m,H-m-2.2*u);stamp(W-m-4*u,H-m-4*u,8*u);
+  }else if(id==='hanko'){
+    ring(W/2,H*0.38,24*u);
+    if(S.show.bars)for(let i=0;i<3;i++)push({kind:'rect',x:m+i*3.2*u,y:m,w:1.1*u,h:(10-i*2.6)*u,fill:pal.ink,role:'bars'});
+    stamp(W/2,H*0.38,33*u);
+    rule(W/2-8*u,H*0.635,16*u);
+    if(S.vertical)headline(W-m-12*u,m,12*u,'left');
+    else headline(W/2,H*0.665,8.5*u,'center');
+    sub(W/2,H*0.775,'center');body(W*0.17,H*0.825,W*0.66,'center');
+    footer(W/2,H-m-2.2*u,'center');
+  }else if(id==='grid'){
+    if(S.show.bars){[m,W/3,2*W/3,W-m].forEach(x=>push({kind:'rect',x,y:m,w:Math.max(2,0.3*u),h:H-2*m,fill:pal.sub,role:'bars',alpha:0.55}));}
+    push({kind:'rect',x:W-m-6*u,y:m,w:6*u,h:6*u,fill:pal.accent,role:'disc'});
+    rule(m,m+9*u,W-2*m,pal.ink);
+    push({kind:'text',x:m,y:m+2*u,text:'01 / 02',font:'mono',size:2.4*u,weight:600,align:'left',ls:0.2,fill:pal.sub,role:'footer'});
+    if(S.vertical)headline(W-m-14*u,m+14*u,14*u,'left');
+    else headline(m,H*0.30,15*u);
+    sub(m,H*0.30+17.5*u);body(W/3+3*u,H*0.30+23*u,W/3-6*u);
+    disc(m+8*u,H*0.78,6*u);ring(m+8*u,H*0.78,9.5*u);
+    footer(m,H-m-2.2*u);stamp(W-m-4*u,H-m-4*u,8*u);
+  }
+  return {W,H,u,els};
+}
+</script>
+<script>
+'use strict';
+/* ---------- animation timing (seekable, HyperFrames-style) ---------- */
+const EASE={
+ expoOut:p=>p>=1?1:1-Math.pow(2,-10*p),
+ quartOut:p=>1-Math.pow(1-p,4),
+ cubicOut:p=>1-Math.pow(1-p,3),
+ backOut:p=>{const c=1.70158;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2);},
+ sineInOut:p=>-(Math.cos(Math.PI*p)-1)/2
+};
+const GSAP_EASE={expoOut:'expo.out',quartOut:'power3.out',cubicOut:'power2.out',backOut:'back.out(1.7)',sineInOut:'sine.inOut'};
+function animSpec(el,idx,u){
+  const st=S.anim,role=el.role;
+  const base={t0:0,t1:0.4,dx:0,dy:0,scale:1,rot:0,op:0,ease:'quartOut',originLeft:false};
+  const order={bghalf:0,band:1,bars:1,disc:2,ring:2,line:3,headline:4,sub:5,body:6,footer:7,stamp:8};
+  const o=order[role]!==undefined?order[role]:4;
+  if(st==='mafade'){
+    const starts=[0,0.05,0.1,0.15,0.2,0.45,0.55,0.65,0.7];
+    base.t0=starts[o];base.t1=Math.min(1,base.t0+0.55);base.dy=1.6*u;base.ease='sineInOut';
+    if(role==='stamp'){base.scale=0.96;}
+  }else if(st==='block'){
+    if(role==='bghalf'){base.t0=0;base.t1=0.45;base.dx=-30*u;base.op=1;base.ease='expoOut';}
+    else if(role==='band'){base.t0=idx*0.07;base.t1=base.t0+0.45;base.dx=(idx%2?-1:1)*26*u;base.op=1;base.ease='expoOut';}
+    else if(role==='disc'||role==='ring'){base.t0=0.08;base.t1=0.55;base.scale=0.55;base.ease='expoOut';}
+    else if(role==='stamp'){base.t0=0.72;base.t1=0.92;base.scale=1.5;base.rot=4;base.ease='backOut';}
+    else{base.t0=0.18+o*0.07;base.t1=base.t0+0.42;base.dy=7*u;base.ease='expoOut';}
+  }else if(st==='stamp'){
+    if(role==='stamp'){base.t0=0.52;base.t1=0.72;base.scale=1.9;base.rot=5;base.ease='backOut';}
+    else if(role==='headline'){base.t0=0.08;base.t1=0.45;base.dy=4*u;}
+    else{base.t0=0.05+o*0.05;base.t1=base.t0+0.4;base.dy=3*u;}
+  }else if(st==='linedraw'){
+    if(role==='line'||role==='bars'){base.t0=0.02+idx*0.05;base.t1=base.t0+0.4;base.op=1;base.originLeft=true;base.ease='cubicOut';}
+    else if(role==='disc'||role==='ring'){base.t0=0.25;base.t1=0.6;base.scale=0.6;base.ease='expoOut';}
+    else if(role==='stamp'){base.t0=0.75;base.t1=0.93;base.scale=1.5;base.rot=4;base.ease='backOut';}
+    else{base.t0=0.3+o*0.06;base.t1=base.t0+0.38;base.dy=4*u;}
+  }else{ /* kinetic */
+    if(role==='disc'||role==='ring'){base.t0=0.02;base.t1=0.4;base.scale=0.7;base.ease='expoOut';}
+    else if(role==='band'||role==='bars'||role==='bghalf'){base.t0=idx*0.05;base.t1=base.t0+0.4;base.dy=-6*u;base.ease='expoOut';}
+    else if(role==='stamp'){base.t0=0.78;base.t1=0.95;base.scale=1.45;base.rot=4;base.ease='backOut';}
+    else{base.t0=0.35+o*0.06;base.t1=base.t0+0.35;base.dy=4.5*u;}
+  }
+  base.t1=Math.min(1,base.t1);
+  return base;
+}
+const isKineticHeadline=el=>el.role==='headline'&&(S.anim==='kinetic'||S.anim==='linedraw');
+
+/* ---------- canvas renderer ---------- */
+const FONTS={serif:'"Noto Serif JP","Noto Sans TC",serif',dela:'"Dela Gothic One","Noto Sans TC",sans-serif',
+ sans:'"Noto Sans TC","Helvetica Neue",sans-serif',mono:'"IBM Plex Mono",monospace'};
+const fontStr=(el,size)=>(el.weight||400)+' '+size+'px '+FONTS[el.font||'sans'];
+function textWidth(ctx,el,size){
+  ctx.font=fontStr(el,size);
+  let w=ctx.measureText(el.text).width;
+  if(el.ls)w+=el.ls*size*Math.max(0,[...el.text].length-1);
+  return w;
+}
+function fitSize(ctx,el,scene){
+  let size=el.size;
+  if(el.vertical){
+    const n=Math.max(1,[...el.text].length),maxH=scene.H*0.82;
+    if(n*size*1.12>maxH)size=maxH/(n*1.12);
+  }else if(el.maxW&&!el.wrap){
+    const w=textWidth(ctx,el,size);
+    if(w>el.maxW)size*=el.maxW/w;
+  }
+  return size;
+}
+const wrapCache=new Map();
+function wrapLines(ctx,el,size){
+  const key=el.text+'|'+el.w+'|'+Math.round(size);
+  if(wrapCache.has(key))return wrapCache.get(key);
+  ctx.font=fontStr(el,size);
+  const tokens=[];let word='';
+  for(const ch of el.text){
+    if(/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(ch)){if(word){tokens.push(word);word='';}tokens.push(ch);}
+    else if(ch===' '){if(word){tokens.push(word);word='';}tokens.push(' ');}
+    else word+=ch;
+  }
+  if(word)tokens.push(word);
+  const lines=[];let line='';
+  for(const tk of tokens){
+    const test=line+tk;
+    if(ctx.measureText(test).width>el.w&&line.trim()){lines.push(line.trim());line=tk===' '?'':tk;}
+    else line=test;
+  }
+  if(line.trim())lines.push(line.trim());
+  wrapCache.set(key,lines);
+  return lines;
+}
+function drawTextEl(ctx,el,scene,p){
+  const size=fitSize(ctx,el,scene);
+  ctx.font=fontStr(el,size);
+  try{ctx.letterSpacing=el.ls?(el.ls*size)+'px':'0px';}catch(e){}
+  ctx.textBaseline='top';
+  const draw=(fill)=>{
+    ctx.fillStyle=fill;
+    if(el.vertical){
+      ctx.textAlign='center';
+      const chars=[...el.text],cx=el.x+size/2;
+      chars.forEach((ch,i)=>{
+        let a=1,dy=0;
+        if(isKineticHeadline(el)){const t0=0.14+i*0.05;const lp=clamp((playTGlobal-t0)/0.3,0,1);a=EASE.quartOut(lp);dy=(1-a)*size*0.35;}
+        ctx.globalAlpha*=a;
+        ctx.fillText(ch,cx,el.y+i*size*1.12+dy);
+        ctx.globalAlpha/=Math.max(a,0.0001);
+      });
+    }else if(el.wrap){
+      ctx.textAlign=el.align||'left';
+      const lines=wrapLines(ctx,el,size),lh=size*(el.lh||1.5);
+      lines.forEach((ln,i)=>{
+        const x=el.align==='center'?el.x+el.w/2:el.align==='right'?el.x+el.w:el.x;
+        ctx.fillText(ln,x,el.y+i*lh);
+      });
+    }else if(isKineticHeadline(el)){
+      ctx.textAlign='left';
+      const chars=[...el.text];
+      let total=0;const widths=chars.map(ch=>{const w=ctx.measureText(ch).width+(el.ls?el.ls*size:0);total+=w;return w;});
+      let x=el.align==='center'?el.x-total/2:el.align==='right'?el.x-total:el.x;
+      chars.forEach((ch,i)=>{
+        const t0=0.14+i*0.045,lp=clamp((playTGlobal-t0)/0.32,0,1),a=EASE.quartOut(lp);
+        ctx.globalAlpha*=a;
+        ctx.fillText(ch,x,el.y+(1-a)*size*0.45);
+        ctx.globalAlpha/=Math.max(a,0.0001);
+        x+=widths[i];
+      });
+    }else{
+      ctx.textAlign=el.align||'left';
+      ctx.fillText(el.text,el.x,el.y);
+    }
+  };
+  if(el.splitX!==undefined){
+    ctx.save();ctx.beginPath();ctx.rect(0,0,el.splitX,scene.H);ctx.clip();draw(el.fill);ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(el.splitX,0,scene.W-el.splitX,scene.H);ctx.clip();draw(el.fill2);ctx.restore();
+  }else draw(el.fill);
+  try{ctx.letterSpacing='0px';}catch(e){}
+}
+let playTGlobal=1;
+function drawScene(ctx,scene,t01){
+  playTGlobal=t01;
+  const {W,H,u,els}=scene;
+  ctx.save();
+  ctx.fillStyle=S.pal.bg;ctx.fillRect(0,0,W,H);
+  els.forEach((el,idx)=>{
+    const sp=animSpec(el,idx,u);
+    const raw=clamp((t01-sp.t0)/Math.max(0.0001,sp.t1-sp.t0),0,1);
+    const p=EASE[sp.ease](raw);
+    const alpha=(el.alpha!==undefined?el.alpha:1)*(sp.op+(1-sp.op)*p);
+    if(alpha<=0.001)return;
+    ctx.save();
+    ctx.globalAlpha=alpha;
+    const dx=sp.dx*(1-p),dy=sp.dy*(1-p);
+    const cx=el.cx!==undefined?el.cx:(el.x+(el.w||0)/2);
+    const cy=el.cy!==undefined?el.cy:(el.y+(el.h||el.size||0)/2);
+    const sc=lerp(sp.scale,1,p),rot=((el.rotate||0)+sp.rot*(1-p))*Math.PI/180;
+    ctx.translate(cx+dx,cy+dy);ctx.rotate(rot);ctx.scale(sc,sc);ctx.translate(-cx,-cy);
+    if(el.kind==='rect'){
+      ctx.fillStyle=el.fill;
+      const w=sp.originLeft?el.w*p:el.w;
+      ctx.fillRect(el.x,el.y,w,el.h);
+    }else if(el.kind==='circle'){
+      ctx.fillStyle=el.fill;ctx.beginPath();ctx.arc(el.cx,el.cy,el.r,0,Math.PI*2);ctx.fill();
+    }else if(el.kind==='ring'){
+      ctx.strokeStyle=el.stroke;ctx.lineWidth=el.sw;ctx.beginPath();ctx.arc(el.cx,el.cy,el.r,0,Math.PI*2);ctx.stroke();
+    }else if(el.kind==='stamp'){
+      const s=el.w,x=el.cx-s/2,y=el.cy-s/2,r=s*0.09;
+      ctx.fillStyle=el.fill;
+      ctx.beginPath();ctx.roundRect(x,y,s,s,r);ctx.fill();
+      ctx.strokeStyle=S.pal.bg;ctx.lineWidth=Math.max(2,s*0.022);
+      ctx.beginPath();ctx.roundRect(x+s*0.07,y+s*0.07,s*0.86,s*0.86,r*0.7);ctx.stroke();
+      const chars=[...el.text].slice(0,2);
+      const fs=chars.length>1?s*0.40:s*0.58;
+      ctx.fillStyle=S.pal.bg;ctx.font='900 '+fs+'px '+FONTS.serif;
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      chars.forEach((ch,i)=>{
+        const yy=chars.length>1?el.cy+(i-0.5)*fs*1.08:el.cy+fs*0.04;
+        ctx.fillText(ch,el.cx,yy);
+      });
+    }else if(el.kind==='text'){
+      drawTextEl(ctx,el,scene,p);
+    }
+    ctx.restore();
+    /* stamp shockwave */
+    if(S.anim==='stamp'&&el.kind==='stamp'&&t01>0.7){
+      const sp2=clamp((t01-0.7)/0.3,0,1),e=EASE.cubicOut(sp2);
+      ctx.save();ctx.globalAlpha=(1-e)*0.45;ctx.strokeStyle=el.fill;
+      ctx.lineWidth=Math.max(2,0.5*u*(1-e)+1);
+      ctx.beginPath();ctx.arc(el.cx,el.cy,el.w*0.58*(1+1.25*e),0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+    }
+  });
+  ctx.restore();
+}
+</script>
+<script>
+'use strict';
+/* ---------- exports ---------- */
+const escHtml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const measureCtx=document.createElement('canvas').getContext('2d');
+function download(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function renderToCanvas(scale,t01){
+  const scene=buildScene();
+  const c=document.createElement('canvas');
+  c.width=Math.round(scene.W*scale);c.height=Math.round(scene.H*scale);
+  const ctx=c.getContext('2d');ctx.scale(scale,scale);
+  drawScene(ctx,scene,t01);
+  return c;
+}
+function exportPNG(){
+  const pro=window.MGLPro&&MGLPro.isPro();
+  const [W,H]=FORMATS[S.format];
+  const target=pro?2160:1080,scale=target/Math.min(W,H);
+  renderToCanvas(scale,playT).toBlob(b=>{
+    if(b){download(b,'ma-poster.png');setMsg(t('saved'));}
+  },'image/png');
+}
+let recording=false;
+function exportWebM(){
+  const btn=$('btnWebm');
+  if(recording)return;
+  const pro=window.MGLPro&&MGLPro.isPro();
+  const [W,H]=FORMATS[S.format];
+  const target=pro?1080:720,scale=target/Math.min(W,H);
+  const scene=buildScene();
+  const c=document.createElement('canvas');
+  c.width=Math.round(W*scale);c.height=Math.round(H*scale);
+  const ctx=c.getContext('2d');
+  if(!c.captureStream||typeof MediaRecorder==='undefined'){setMsg(t('webmFail'));return;}
+  const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;}});
+  if(!mime){setMsg(t('webmFail'));return;}
+  recording=true;btn.disabled=true;
+  const stream=c.captureStream(30);
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:pro?12000000:6000000});
+  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  rec.onstop=()=>{
+    recording=false;btn.disabled=false;setMsg(t('saved'));
+    download(new Blob(chunks,{type:'video/webm'}),'ma-poster.webm');
+  };
+  const durMs=S.duration*1000;let start=null;
+  const frame=ts=>{
+    if(start===null){start=ts;rec.start(200);}
+    const p=clamp((ts-start)/durMs,0,1);
+    ctx.save();ctx.scale(scale,scale);drawScene(ctx,scene,p);ctx.restore();
+    btn.querySelector('.sub').textContent=t('rendering')+' '+Math.round(p*100)+'%';
+    if(p<1)requestAnimationFrame(frame);
+    else setTimeout(()=>rec.stop(),120);
+  };
+  requestAnimationFrame(frame);
+}
+/* HyperFrames standalone composition: same scene + timing, DOM + GSAP */
+function buildHyperFramesHTML(){
+  const scene=buildScene(),{W,H,u,els}=scene,dur=S.duration;
+  const divs=[],tweens=[];
+  const px=v=>Math.round(v*10)/10;
+  els.forEach((el,idx)=>{
+    const id='e'+idx,sp=animSpec(el,idx,u);
+    const t0=px(sp.t0*dur),td=px(Math.max(0.05,(sp.t1-sp.t0)*dur));
+    const alpha=el.alpha!==undefined?el.alpha:1;
+    const clip='class="clip" data-start="0" data-duration="'+dur+'" data-track-index="'+idx+'"';
+    const tween=(target,from,to)=>{
+      tweens.push('tl.fromTo("'+target+'",'+JSON.stringify(from)+','+JSON.stringify(Object.assign(to,{duration:td,ease:GSAP_EASE[sp.ease]}))+','+t0+');');
+    };
+    const stdFrom={x:px(sp.dx),y:px(sp.dy),scale:px(lerp(sp.scale,1,0)),rotation:px((el.rotate||0)+sp.rot),opacity:sp.op*alpha};
+    const stdTo={x:0,y:0,scale:1,rotation:el.rotate||0,opacity:alpha};
+    if(el.kind==='rect'){
+      divs.push('<div id="'+id+'" '+clip+' style="position:absolute;left:'+px(el.x)+'px;top:'+px(el.y)+'px;width:'+px(el.w)+'px;height:'+px(el.h)+'px;background:'+el.fill+';transform-origin:'+(sp.originLeft?'left center':'center')+'"></div>');
+      if(sp.originLeft)tween('#'+id,{scaleX:0,opacity:alpha},{scaleX:1,opacity:alpha});
+      else tween('#'+id,stdFrom,stdTo);
+    }else if(el.kind==='circle'){
+      divs.push('<div id="'+id+'" '+clip+' style="position:absolute;left:'+px(el.cx-el.r)+'px;top:'+px(el.cy-el.r)+'px;width:'+px(el.r*2)+'px;height:'+px(el.r*2)+'px;border-radius:50%;background:'+el.fill+'"></div>');
+      tween('#'+id,stdFrom,stdTo);
+    }else if(el.kind==='ring'){
+      divs.push('<div id="'+id+'" '+clip+' style="position:absolute;left:'+px(el.cx-el.r)+'px;top:'+px(el.cy-el.r)+'px;width:'+px(el.r*2)+'px;height:'+px(el.r*2)+'px;border-radius:50%;border:'+px(el.sw)+'px solid '+el.stroke+';box-sizing:border-box"></div>');
+      tween('#'+id,stdFrom,stdTo);
+    }else if(el.kind==='stamp'){
+      const s=el.w,chars=[...el.text].slice(0,2);
+      const fs=chars.length>1?s*0.40:s*0.58;
+      divs.push('<div id="'+id+'" '+clip+' style="position:absolute;left:'+px(el.cx-s/2)+'px;top:'+px(el.cy-s/2)+'px;width:'+px(s)+'px;height:'+px(s)+'px;background:'+el.fill+';border-radius:'+px(s*0.09)+'px;display:flex;align-items:center;justify-content:center">'
+        +'<div style="width:86%;height:86%;border:'+px(Math.max(2,s*0.022))+'px solid '+S.pal.bg+';border-radius:'+px(s*0.06)+'px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:'+S.pal.bg+';font-family:\'Noto Serif JP\',serif;font-weight:900;font-size:'+px(fs)+'px;line-height:1.08">'
+        +chars.map(ch=>'<span>'+escHtml(ch)+'</span>').join('')+'</div></div>');
+      tween('#'+id,stdFrom,stdTo);
+      if(S.anim==='stamp'){
+        const r=s*0.58;
+        divs.push('<div id="shock" class="clip" data-start="0" data-duration="'+dur+'" data-track-index="99" style="position:absolute;left:'+px(el.cx-r)+'px;top:'+px(el.cy-r)+'px;width:'+px(r*2)+'px;height:'+px(r*2)+'px;border-radius:50%;border:'+px(Math.max(2,0.5*u))+'px solid '+el.fill+';box-sizing:border-box;opacity:0"></div>');
+        tweens.push('tl.fromTo("#shock",{scale:1,opacity:0.45},{scale:2.25,opacity:0,duration:'+px(0.3*dur)+',ease:"power2.out"},'+px(0.7*dur)+');');
+      }
+    }else if(el.kind==='text'){
+      const size=fitSize(measureCtx,el,scene);
+      const fam=FONTS[el.font||'sans'].replace(/"/g,"'");
+      const base='position:absolute;font-family:'+fam+';font-weight:'+(el.weight||400)+';font-size:'+px(size)+'px;'
+        +(el.ls?'letter-spacing:'+el.ls+'em;':'');
+      const mkDiv=(suffix,fill,extraStyle,inner)=>{
+        return '<div id="'+id+suffix+'" '+clip+' style="'+base+extraStyle+'color:'+fill+'">'+inner+'</div>';
+      };
+      let inner=escHtml(el.text),style='';
+      if(el.vertical){
+        style='left:'+px(el.x)+'px;top:'+px(el.y)+'px;width:'+px(size*1.3)+'px;text-align:center;line-height:1.12;';
+        if(isKineticHeadline(el)){
+          inner=[...el.text].map((ch,i)=>'<span class="ch" id="'+id+'c'+i+'" style="display:block">'+escHtml(ch)+'</span>').join('');
+        }else inner=[...el.text].map(ch=>'<span style="display:block">'+escHtml(ch)+'</span>').join('');
+      }else if(el.wrap){
+        style='left:'+px(el.x)+'px;top:'+px(el.y)+'px;width:'+px(el.w)+'px;line-height:'+(el.lh||1.5)+';text-align:'+(el.align||'left')+';white-space:pre-wrap;';
+      }else{
+        const w=textWidth(measureCtx,el,size);
+        const left=el.align==='center'?el.x-w/2:el.align==='right'?el.x-w:el.x;
+        style='left:'+px(left)+'px;top:'+px(el.y)+'px;line-height:1;white-space:nowrap;';
+        if(isKineticHeadline(el)){
+          inner=[...el.text].map((ch,i)=>'<span class="ch" id="'+id+'c'+i+'" style="display:inline-block">'+escHtml(ch)+'</span>').join('');
+        }
+      }
+      if(el.splitX!==undefined){
+        const pctL=px(el.splitX/W*100),pctR=px((1-el.splitX/W)*100);
+        divs.push(mkDiv('a',el.fill,style+'clip-path:inset(0 '+pctR+'% 0 0);',inner));
+        divs.push(mkDiv('b',el.fill2,style+'clip-path:inset(0 0 0 '+pctL+'%);',inner));
+        tween('#'+id+'a',stdFrom,stdTo);tween('#'+id+'b',stdFrom,stdTo);
+      }else{
+        divs.push(mkDiv('',el.fill,style,inner));
+        if(isKineticHeadline(el)){
+          [...el.text].forEach((ch,i)=>{
+            const ct0=px((0.14+i*0.045)*dur);
+            tweens.push('tl.fromTo("#'+id+'c'+i+'",{y:'+px(size*0.45)+',opacity:0},{y:0,opacity:1,duration:'+px(0.32*dur)+',ease:"power3.out"},'+ct0+');');
+          });
+        }else tween('#'+id,stdFrom,stdTo);
+      }
+    }
+  });
+  return '<!doctype html>\n'
+  +'<!-- Ma 間 — HyperFrames composition. Render to MP4:\n'
+  +'     1. Save this file as index.html inside a folder.\n'
+  +'     2. Run: npx hyperframes render -o ma-poster.mp4\n'
+  +'        (needs Node.js 22+ and FFmpeg; HyperFrames by HeyGen, Apache-2.0)\n'
+  +'     Preview: npx hyperframes preview · Add ?play to the URL to play in a browser. -->\n'
+  +'<html lang="en">\n<head>\n<meta charset="UTF-8" />\n'
+  +'<meta name="viewport" content="width='+W+', height='+H+'" />\n'
+  +'<title>Ma 間 — '+escHtml(S.headline)+'</title>\n'
+  +'<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"><\/script>\n'
+  +'<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+  +'<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Serif+JP:wght@600;900&family=Noto+Sans+TC:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">\n'
+  +'<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:'+W+'px;height:'+H+'px;overflow:hidden;background:'+S.pal.bg+'}'
+  +'#root{position:relative;width:100%;height:100%;background:'+S.pal.bg+'}</style>\n</head>\n<body>\n'
+  +'<div id="root" data-composition-id="main" data-start="0" data-duration="'+dur+'" data-width="'+W+'" data-height="'+H+'">\n'
+  +divs.join('\n')+'\n</div>\n<script>\n'
+  +'window.__timelines=window.__timelines||{};\n'
+  +'const tl=gsap.timeline({paused:true});\n'
+  +tweens.join('\n')+'\n'
+  +'window.__timelines["main"]=tl;\n'
+  +'tl.seek(0);\n'
+  +'if(location.search.indexOf("play")>=0){tl.eventCallback("onComplete",()=>tl.restart());tl.play(0);}\n'
+  +'<\/script>\n</body>\n</html>\n';
+}
+function exportHyperFrames(){
+  if(window.MGLPro&&!MGLPro.needPro())return;
+  download(new Blob([buildHyperFramesHTML()],{type:'text/html'}),'ma-hyperframes.html');
+  setMsg(t('saved'));
+}
+function setMsg(m){$('exportMsg').textContent=m||'';}
+</script>
+<script>
+'use strict';
+/* ---------- UI ---------- */
+const canvas=$('poster'),ctx=canvas.getContext('2d');
+function isPro(){return !!(window.MGLPro&&MGLPro.isPro());}
+function render(){
+  const scene=buildScene();
+  if(canvas.width!==scene.W||canvas.height!==scene.H){canvas.width=scene.W;canvas.height=scene.H;fitCanvas();}
+  drawScene(ctx,scene,playT);
+  $('scrub').value=Math.round(playT*1000);
+  $('timeRead').textContent=(playT*S.duration).toFixed(1)+'s / '+S.duration.toFixed(1)+'s';
+  $('sideR').textContent=S.format+' · '+scene.W+' × '+scene.H;
+}
+function fitCanvas(){
+  const stage=$('stage'),[W,H]=FORMATS[S.format];
+  const availW=stage.clientWidth-56,availH=stage.clientHeight-44;
+  const s=Math.min(availW/W,availH/H);
+  canvas.style.width=Math.max(120,Math.floor(W*s))+'px';
+  canvas.style.height=Math.max(120,Math.floor(H*s))+'px';
+}
+function chipBtn(label,on,pro,onclick){
+  const b=document.createElement('button');b.type='button';b.className='chip'+(on?' on':'');
+  b.innerHTML=label+(pro&&!isPro()?'<span class="protag">PRO</span>':'');
+  b.onclick=onclick;return b;
+}
+function buildChips(){
+  const pc=$('presetChips');pc.innerHTML='';
+  PRESETS.forEach(p=>{
+    pc.appendChild(chipBtn('<span class="kj">'+p.kj+'</span>'+(lang==='zh'?p.zh:p.en),S.preset===p.id,p.pro,()=>{
+      if(p.pro&&!isPro()){MGLPro.open();return;}
+      applyPreset(p.id);syncControls();render();
+    }));
+  });
+  $('presetNote').textContent=presetById(S.preset).note[lang];
+  const fc=$('formatChips');fc.innerHTML='';
+  Object.keys(FORMATS).forEach(f=>{
+    fc.appendChild(chipBtn(f,S.format===f,PRO_FORMATS.includes(f),()=>{
+      if(PRO_FORMATS.includes(f)&&!isPro()){MGLPro.open();return;}
+      S.format=f;syncControls();render();
+    }));
+  });
+  const ac=$('animChips');ac.innerHTML='';
+  ANIMS.forEach(a=>{
+    ac.appendChild(chipBtn(lang==='zh'?a.zh:a.en,S.anim===a.id,a.pro,()=>{
+      if(a.pro&&!isPro()){MGLPro.open();return;}
+      S.anim=a.id;syncControls();restart();
+    }));
+  });
+  const rb=$('roleBtns');rb.innerHTML='';
+  ['bg','ink','accent','sub'].forEach(r=>{
+    const b=document.createElement('button');b.type='button';
+    b.className='rolebtn'+(roleSel===r?' on':'');
+    b.innerHTML='<span class="dot" style="background:'+S.pal[r]+'"></span>'+t('role_'+r);
+    b.onclick=()=>{roleSel=r;buildChips();};
+    rb.appendChild(b);
+  });
+  const sw=$('swatches');sw.innerHTML='';
+  WAIRO.forEach(w=>{
+    const b=document.createElement('button');b.type='button';
+    b.className='sw'+(S.pal[roleSel].toLowerCase()===w.c.toLowerCase()?' on':'');
+    b.style.background=w.c;b.title=w.k+' '+w.r+' '+w.c;
+    b.setAttribute('aria-label',w.k+' '+w.r);
+    b.onclick=()=>{S.pal[roleSel]=w.c;buildChips();render();};
+    b.onmouseenter=()=>{$('swName').innerHTML='<b>'+w.k+'</b> '+w.r+' · '+w.c;};
+    sw.appendChild(b);
+  });
+  const cur=WAIRO.find(w=>w.c.toLowerCase()===S.pal[roleSel].toLowerCase());
+  $('swName').innerHTML=cur?'<b>'+cur.k+'</b> '+cur.r+' · '+cur.c:S.pal[roleSel];
+  const et=$('elementToggles');et.innerHTML='';
+  ['disc','bars','ring','stamp','line'].forEach(k=>{
+    const lab=document.createElement('label');lab.className='switch';
+    lab.innerHTML='<input type="checkbox" '+(S.show[k]?'checked':'')+'><span>'+t('el_'+k)+'</span>';
+    lab.querySelector('input').onchange=e=>{S.show[k]=e.target.checked;render();};
+    et.appendChild(lab);
+  });
+}
+function syncControls(){
+  $('inHeadline').value=S.headline;$('inSub').value=S.sub;$('inBody').value=S.body;
+  $('inFooter').value=S.footer;$('inStamp').value=S.stampText;
+  $('inVertical').checked=S.vertical;
+  $('inSize').value=Math.round(S.size*100);$('sizeVal').textContent=Math.round(S.size*100)+'%';
+  $('inWeight').value=S.weight;$('weightVal').textContent=S.weight;
+  $('inDuration').value=S.duration;$('durVal').textContent=S.duration.toFixed(1)+'s';
+  $('inLoop').checked=S.loop;
+  $('pngSub').textContent=isPro()?t('pngPro'):t('pngFree');
+  $('webmSub').textContent=isPro()?t('webmPro'):t('webmFree');
+  $('hfSub').textContent=t('hfSub');
+  buildChips();fitCanvas();
+}
+function applyLang(){
+  document.documentElement.lang=lang==='zh'?'zh-Hant':'en';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.getAttribute('data-i18n'));});
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=t(el.getAttribute('data-i18n-html'));});
+  $('langBtn').textContent=lang==='zh'?'EN':'繁中';
+  syncControls();render();
+}
+/* transport */
+let rafId=null,lastTs=null;
+function restart(){playT=0;playing=true;$('playBtn').textContent='❚❚';lastTs=null;render();}
+function tick(ts){
+  if(playing){
+    if(lastTs===null)lastTs=ts;
+    playT+=(ts-lastTs)/1000/S.duration;lastTs=ts;
+    if(playT>=1){
+      if(S.loop)playT=playT%1;
+      else{playT=1;playing=false;$('playBtn').textContent='▶';}
+    }
+    render();
+  }
+  rafId=requestAnimationFrame(tick);
+}
+$('playBtn').onclick=()=>{
+  if(playing){playing=false;$('playBtn').textContent='▶';}
+  else{if(playT>=1)playT=0;playing=true;lastTs=null;$('playBtn').textContent='❚❚';}
+};
+$('scrub').addEventListener('input',e=>{
+  playing=false;$('playBtn').textContent='▶';
+  playT=e.target.value/1000;render();
+});
+/* inputs */
+$('inHeadline').addEventListener('input',e=>{S.headline=e.target.value;render();});
+$('inSub').addEventListener('input',e=>{S.sub=e.target.value;render();});
+$('inBody').addEventListener('input',e=>{S.body=e.target.value;render();});
+$('inFooter').addEventListener('input',e=>{S.footer=e.target.value;render();});
+$('inStamp').addEventListener('input',e=>{S.stampText=e.target.value.slice(0,2);render();});
+$('inVertical').addEventListener('change',e=>{S.vertical=e.target.checked;render();});
+$('inSize').addEventListener('input',e=>{S.size=e.target.value/100;$('sizeVal').textContent=e.target.value+'%';render();});
+$('inWeight').addEventListener('input',e=>{S.weight=+e.target.value;$('weightVal').textContent=e.target.value;render();});
+$('inDuration').addEventListener('input',e=>{S.duration=+e.target.value;$('durVal').textContent=S.duration.toFixed(1)+'s';render();});
+$('inLoop').addEventListener('change',e=>{S.loop=e.target.checked;});
+$('btnPng').onclick=exportPNG;
+$('btnWebm').onclick=exportWebM;
+$('btnHf').onclick=exportHyperFrames;
+/* chrome */
+$('langBtn').onclick=()=>{
+  lang=lang==='zh'?'en':'zh';
+  try{localStorage.setItem('openx-lang',lang);localStorage.setItem('openx-lang-raw',lang);}catch(e){}
+  applyLang();
+};
+let theme='silver';
+try{const th=localStorage.getItem('ma-theme');if(['silver','white','black'].includes(th))theme=th;}catch(e){}
+function applyTheme(){document.documentElement.setAttribute('data-theme',theme);
+  try{localStorage.setItem('ma-theme',theme);}catch(e){}}
+$('themeBtn').onclick=()=>{theme=theme==='silver'?'white':theme==='white'?'black':'silver';applyTheme();};
+$('drawerBtn').onclick=()=>{$('drawer').classList.toggle('closed');setTimeout(fitCanvas,270);};
+if(window.innerWidth<860)$('drawer').classList.add('closed');
+window.addEventListener('resize',fitCanvas);
+/* init */
+applyTheme();
+applyLang();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
+requestAnimationFrame(tick);
+window.__ma={S,applyPreset,buildScene,buildHyperFramesHTML,
+  seek:v=>{playing=false;playT=clamp(v,0,1);render();},
+  getT:()=>playT,isPro,render,syncControls};
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
+</script>
+<script>
+MGLPro.setFeatures(I18N.en.proFeatures,I18N.zh.proFeatures);
+MGLPro.onChange(()=>{syncControls();render();});
+MGLPro.init();
+document.getElementById('proBtn').onclick=()=>MGLPro.open();
+</script>
+</body>
+</html>
