@@ -108,7 +108,8 @@ body.in-book #stageWrap,body.in-book #meta,body.in-book #ticks,body.in-book #mod
 .swatches button{width:26px;height:26px;border-radius:999px;border:2px solid var(--line);cursor:pointer;padding:0;position:relative}
 .swatches button.on{border-color:var(--ink);transform:scale(1.12)}
 .swatches button.def{background:linear-gradient(135deg,var(--panel) 55%,#B3261E 55%,#B3261E 65%,var(--panel) 65%)}
-#edBody{width:100%;min-height:46vh;border:0;background:transparent;resize:vertical;outline:none;font-size:17px;line-height:1.85;padding:4px 0 30px}
+#edBody{width:100%;min-height:46vh;border:1px solid var(--line);border-radius:14px;background:var(--panel);background-image:repeating-linear-gradient(transparent,transparent 31px,var(--line) 31px,var(--line) 32px);background-position:0 12px;resize:vertical;outline:none;font-size:17px;line-height:32px;padding:12px 16px 30px;cursor:text}
+#edBody::placeholder{color:var(--muted)}
 #savedTag{color:var(--muted);font-size:12.5px}
 /* sheet modal */
 #sheetWrap{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(16,17,20,.42)}
@@ -375,7 +376,7 @@ en:{shelf:'Shelf',cover:'Cover',exportBook:'Notebook .md',exportAll:'All .md',ne
   exportMd:'Export .md',category:'Category',font:'Font',ink:'Ink',stamp:'Date & time',del:'Delete',
   bookTitle:'Notebook title',coverColour:'Cover colour',coverPattern:'Cover pattern',paperTheme:'Paper theme',
   deleteBook:'Delete notebook',cancel:'Cancel',save:'Save',newBook:'New notebook',editCover:'Customise cover',
-  searchPh:'Search notes…',titlePh:'Note title',bodyPh:'Start writing…',untitled:'Untitled',all:'All',
+  searchPh:'Search notes…',titlePh:'Note title',bodyPh:'Tap here to write your note…',untitled:'Untitled',all:'All',
   notes:function(n){return n+(n===1?' note':' notes');},created:'Created',updated:'Updated',words:'words',
   saved:'Saved',newCat:'+ New category…',newCatPh:'Category name',
   confirmDelNote:'Delete this note? This cannot be undone.',
@@ -390,7 +391,7 @@ zh:{shelf:'書架',cover:'封面',exportBook:'本簿 .md',exportAll:'全部 .md'
   exportMd:'匯出 .md',category:'分類',font:'字體',ink:'墨色',stamp:'日期時間',del:'刪除',
   bookTitle:'筆記本名稱',coverColour:'封面顏色',coverPattern:'封面圖案',paperTheme:'紙面主題',
   deleteBook:'刪除筆記本',cancel:'取消',save:'儲存',newBook:'新筆記本',editCover:'自定義封面',
-  searchPh:'搜尋筆記…',titlePh:'筆記標題',bodyPh:'開始寫…',untitled:'無標題',all:'全部',
+  searchPh:'搜尋筆記…',titlePh:'筆記標題',bodyPh:'撳呢度寫內文…',untitled:'無標題',all:'全部',
   notes:function(n){return n+' 篇筆記';},created:'建立',updated:'更新',words:'字',
   saved:'已儲存',newCat:'+ 新增分類…',newCatPh:'分類名稱',
   confirmDelNote:'刪除呢篇筆記？刪咗冇得復原。',
