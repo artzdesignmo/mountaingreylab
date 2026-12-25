@@ -661,7 +661,14 @@ function shapeField(w, h){
   var feat = new Float32Array(w * h);
   for (i = 0; i < feat.length; i++)
     feat[i] = mask[i] ? (blur[i] - lum[i]) : 0;
-  shape.data = { dist:dist, feat:feat };
+  var eBase = new Float32Array(w * h), wob = new Float32Array(w * h);
+  for (i = 0; i < eBase.length; i++){
+    var dd = dist[i];
+    eBase[i] = dd >= 0 ? 11 * Math.log1p(dd / 0.008)
+                       : 5 * Math.tanh(dd / 0.07);
+    wob[i] = 8 * Math.exp(-Math.abs(dd) / 0.085);
+  }
+  shape.data = { dist:dist, feat:feat, eBase:eBase, wob:wob };
   shape.dataKey = key;
   return shape.data;
 }
@@ -674,17 +681,11 @@ function morphRows(base, out, w, h, y0, y1){
   for (var y = y0; y < y1; y++){
     var row = y * w;
     for (var x = 0; x < w; x++){
-      var i = row + x, d = sd.dist[i];
-      /* outside: log equipotentials — dense bands hugging the coast,
-         opening out like a real escape field. Inside: shallow, so
-         internal features can surface through it. */
-      var E = d >= 0 ? 11 * Math.log1p(d / 0.008)
-                     : 5 * Math.tanh(d / 0.07);
+      var i = row + x;
       var v = base[i];
       var detail = v < 0 ? 0 : (((v * 0.045) % 1) + 1) % 1 - 0.5;
-      E += detail * 8 * gain * Math.exp(-Math.abs(d) / 0.085);
-      E += sd.feat[i] * 26 * gain;
-      out[i] = E;
+      out[i] = sd.eBase[i] + sd.feat[i] * 26 * gain
+             + detail * sd.wob[i] * gain;
     }
   }
 }
@@ -717,6 +718,23 @@ var canvas = document.getElementById('view');
 var ctx = canvas.getContext('2d');
 var progressEl = document.getElementById('progress');
 var field = null, fieldW = 0, fieldH = 0, renderToken = 0, lastRenderMs = 0;
+var fieldVersion = 0, rendering = false, lastPaintMs = 0;
+var morphCache = null, morphCacheKey = '';
+function currentSrc(){
+  if (!shape.form) return field;
+  var key = fieldVersion + '|' + shape.form + '|' + shape.strength +
+            '|' + fieldW + 'x' + fieldH;
+  if (morphCache && morphCacheKey === key) return morphCache;
+  /* While a zoom/pan render is running, keep showing the previous
+     morph (same form, same bands — only coast detail is stale)
+     instead of re-morphing a half-rendered field every slice.
+     Re-morphing per slice froze zoom on phones. */
+  if (rendering && morphCache && morphCache.length === field.length)
+    return morphCache;
+  morphCache = morphField(field, fieldW, fieldH);
+  morphCacheKey = key;
+  return morphCache;
+}
 var cycleOffset = 0, cycleRaf = 0;
 
 function canvasSize(){
@@ -728,14 +746,18 @@ function canvasSize(){
 }
 function paint(){
   if (!field) return;
+  var t0 = performance.now();
   var img = ctx.createImageData(fieldW, fieldH);
-  var src = shape.form ? morphField(field, fieldW, fieldH) : field;
-  colourise(img, src, paletteById(state.palette), cycleOffset);
+  colourise(img, currentSrc(), paletteById(state.palette), cycleOffset);
   ctx.putImageData(img, 0, 0);
+  lastPaintMs = Math.round(performance.now() - t0);
 }
 function render(){
   var size = canvasSize();
-  canvas.width = size.w; canvas.height = size.h;
+  if (canvas.width !== size.w || canvas.height !== size.h){
+    canvas.width = size.w; canvas.height = size.h;
+  }
+  rendering = true;
   fieldW = size.w; fieldH = size.h;
   field = new Float32Array(fieldW * fieldH);
   var token = ++renderToken;
@@ -751,15 +773,17 @@ function render(){
       renderRows(field, fieldW, fieldH, view, formula, jc, maxIter, y, y1);
       y = y1;
     }
-    /* paint what we have so far — the picture grows top to bottom */
-    var img = ctx.createImageData(fieldW, fieldH);
-    var src = shape.form ? morphField(field, fieldW, fieldH) : field;
-    colourise(img, src, paletteById(state.palette), cycleOffset);
-    ctx.putImageData(img, 0, 0);
+    /* Original: paint what we have — picture grows top to bottom.
+       Form mode: keep the previous bitmap whole until the new field
+       is complete, then morph once. */
+    if (!shape.form || !morphCache) paint();
     progressEl.style.width = Math.round(y / fieldH * 100) + '%';
     if (y < fieldH){ requestAnimationFrame(slice); return; }
     lastRenderMs = Math.round(performance.now() - t0);
     progressEl.style.opacity = '0';
+    rendering = false;
+    fieldVersion++;
+    if (shape.form) paint();
     updateSpecimen();
   }
   requestAnimationFrame(slice);
@@ -1281,7 +1305,8 @@ window.__fractal = {
       inside /= Math.ceil(shape.data.dist.length / 13);
     }
     return { has: !!shape.form, form: shape.form || 'original',
-             strength: shape.strength, subjectFrac: inside };
+             strength: shape.strength, subjectFrac: inside,
+             paintMs: lastPaintMs };
   },
   fieldStats: function(){
     if (!field) return null;
