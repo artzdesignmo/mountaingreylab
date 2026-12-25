@@ -163,6 +163,20 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
   <div class="row"><label data-i="cycle">Cycle colours</label>
     <button class="pillbtn" id="cycleBtn" style="flex:1"></button></div>
 
+  <h3 data-i="shape">Image silhouette</h3>
+  <button class="widebtn" id="shapeBtn"></button>
+  <input type="file" id="shapeFile" accept="image/*" hidden>
+  <p class="note" id="shapeNote"></p>
+  <div id="shapeCtl" hidden>
+    <div class="grid2" id="shapeModes"></div>
+    <div class="row"><label data-i="shapeEdge">Outline edge</label>
+      <input type="range" id="shapeRange" min="0.05" max="0.95" step="0.01" value="0.5"><output id="shapeOut"></output></div>
+    <div class="grid2">
+      <button class="widebtn" id="shapeInvert" style="margin:0"></button>
+      <button class="widebtn" id="shapeRemove" style="margin:0"></button>
+    </div>
+  </div>
+
   <h3 data-i="detail">Detail</h3>
   <div class="row"><label data-i="iterations">Iterations</label>
     <input type="range" id="detailRange" min="0.4" max="3" step="0.1" value="1"><output id="detailOut"></output></div>
@@ -337,7 +351,13 @@ var STR = {
     centre:'centre', zoom:'zoom', iter:'iterations', ms:'render',
     proToast:'That depth is MGL Pro — free zoom stops at ×100,000.',
     imported:'View imported', badFile:'That file is not a Fractal view.',
-    rendering:'Rendering…'
+    rendering:'Rendering…',
+    shape:'Image silhouette', shapeUpload:'Upload an image — fractal takes its outline',
+    shapeNote:'The fractal fills your image’s silhouette; everything is processed on this device, nothing is uploaded. Transparent PNGs use their alpha; photos use light and dark — drag the edge slider, or invert.',
+    shapeEdge:'Outline edge', shapeInside:'Inside outline', shapeOutside:'Outside outline',
+    shapeBoth:'Both, ghost outside', shapeInvert:'Invert', shapeRemove:'Remove image',
+    shapeLoaded:'Silhouette on — pan and zoom the fractal inside it',
+    shapeBad:'That image could not be read.'
   },
   zh: {
     title:'分形實驗室',
@@ -356,7 +376,13 @@ var STR = {
     centre:'中心', zoom:'縮放', iter:'迭代', ms:'渲染',
     proToast:'呢個深度係 MGL Pro——免費縮放停喺 ×100,000。',
     imported:'景觀已匯入', badFile:'呢個檔案唔係 Fractal 景觀。',
-    rendering:'渲染中…'
+    rendering:'渲染中…',
+    shape:'圖片輪廓', shapeUpload:'上傳圖片——用佢嘅輪廓做形態',
+    shapeNote:'分形會填入你張圖嘅輪廓入面；全部喺呢部裝置處理，唔會上載。透明 PNG 用透明度分輪廓，相片就用明暗分——拖「輪廓界線」調，或者撳反轉。',
+    shapeEdge:'輪廓界線', shapeInside:'輪廓入面', shapeOutside:'輪廓外面',
+    shapeBoth:'兩邊都有，外面淡影', shapeInvert:'反轉', shapeRemove:'移除圖片',
+    shapeLoaded:'輪廓已開——喺入面平移縮放分形啦',
+    shapeBad:'讀唔到呢張圖。'
   }
 };
 function t(k){ return STR[lang][k] || k; }
@@ -482,17 +508,92 @@ function renderRows(field, w, h, view, formula, jc, maxIter, y0, y1){
   }
 }
 
-/* Colour a smooth field into ImageData. offset cycles the palette. */
-function colourise(img, field, pal, offset){
+/* ---------- image silhouette ----------
+   Upload an image and the fractal takes its outline as its form.
+   Transparent PNGs: alpha is the silhouette. Photos: darkness is.
+   The mask is a soft 0..1 membership per pixel, contain-fitted and
+   centred, regenerated only when size / edge / invert changes. */
+var shape = { img:null, name:'', mode:'inside', edge:0.5, invert:false,
+              mask:null, maskKey:'' };
+function shapeMask(w, h){
+  if (!shape.img) return null;
+  var key = w + 'x' + h + '|' + shape.edge + '|' + shape.invert + '|' + shape.name;
+  if (shape.mask && shape.maskKey === key) return shape.mask;
+  var off = document.createElement('canvas'); off.width = w; off.height = h;
+  var octx = off.getContext('2d', { willReadFrequently:true });
+  var iw = shape.img.naturalWidth || shape.img.width;
+  var ih = shape.img.naturalHeight || shape.img.height;
+  var k = Math.min(w / iw, h / ih) * 0.92;
+  var dw = iw * k, dh = ih * k;
+  octx.drawImage(shape.img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  var px = octx.getImageData(0, 0, w, h).data;
+  /* Does the image itself carry transparency? Only look inside the
+     drawn rectangle — the letterbox around it is transparent too and
+     must not fool us into alpha mode for an opaque photo. */
+  var x0 = Math.max(0, Math.floor((w - dw) / 2)), x1 = Math.min(w, Math.ceil((w + dw) / 2));
+  var y0 = Math.max(0, Math.floor((h - dh) / 2)), y1 = Math.min(h, Math.ceil((h + dh) / 2));
+  var sampled = 0, clear = 0;
+  for (var sy = y0; sy < y1; sy += 7)
+    for (var sx = x0; sx < x1; sx += 7){
+      sampled++;
+      if (px[(sy * w + sx) * 4 + 3] < 250) clear++;
+    }
+  var hasAlpha = sampled > 0 && clear / sampled > 0.02;
+  var mask = new Float32Array(w * h);
+  var lo = shape.edge - 0.07, hi = shape.edge + 0.07;
+  for (var i = 0, j = 0; i < mask.length; i++, j += 4){
+    var v;
+    if (hasAlpha) v = px[j+3] / 255;
+    else {
+      var lum = (0.2126 * px[j] + 0.7152 * px[j+1] + 0.0722 * px[j+2]) / 255;
+      /* alpha factor keeps the transparent letterbox out of the shape */
+      v = (1 - lum) * (px[j+3] / 255);
+    }
+    if (shape.invert) v = 1 - v;
+    var u = (v - lo) / (hi - lo);
+    mask[i] = u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+  }
+  shape.mask = mask; shape.maskKey = key;
+  return mask;
+}
+function paperRgb(){
+  var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  return /^#[0-9a-f]{6}$/i.test(bg) ? hexRgb(bg) : [234, 237, 239];
+}
+
+/* Colour a smooth field into ImageData. offset cycles the palette.
+   With a silhouette mask, membership decides where the fractal lives:
+   inside = full colour in the outline, paper outside; outside = the
+   reverse; both = full inside, ghosted outside. The outline itself
+   gets a thin ink edge where membership crosses one half. */
+function colourise(img, field, pal, offset, mask){
   var d = img.data, lut = pal.lut, interior = pal.interiorRgb;
   var n = field.length;
+  var paper = mask ? paperRgb() : null;
+  var ink = paper && (paper[0] + paper[1] + paper[2]) < 380
+    ? [236, 238, 240] : [23, 25, 29];
   for (var i = 0, j = 0; i < n; i++, j += 4){
-    var v = field[i];
-    if (v < 0){ d[j] = interior[0]; d[j+1] = interior[1]; d[j+2] = interior[2]; d[j+3] = 255; continue; }
-    var t = v * 0.045 + offset;
-    t = t - Math.floor(t);
-    var li = (t * 2047) | 0;
-    d[j] = lut[li*3]; d[j+1] = lut[li*3+1]; d[j+2] = lut[li*3+2]; d[j+3] = 255;
+    var v = field[i], r, g, b;
+    if (v < 0){ r = interior[0]; g = interior[1]; b = interior[2]; }
+    else {
+      var t = v * 0.045 + offset;
+      t = t - Math.floor(t);
+      var li = (t * 2047) | 0;
+      r = lut[li*3]; g = lut[li*3+1]; b = lut[li*3+2];
+    }
+    if (mask){
+      var m = shape.mode === 'outside' ? 1 - mask[i] : mask[i];
+      var keep = shape.mode === 'both' ? 0.16 + 0.84 * m : m;
+      r = paper[0] + (r - paper[0]) * keep;
+      g = paper[1] + (g - paper[1]) * keep;
+      b = paper[2] + (b - paper[2]) * keep;
+      var edgeDist = Math.abs(mask[i] - 0.5);
+      if (edgeDist < 0.16){
+        var e = (0.16 - edgeDist) / 0.16 * 0.75;
+        r += (ink[0] - r) * e; g += (ink[1] - g) * e; b += (ink[2] - b) * e;
+      }
+    }
+    d[j] = r; d[j+1] = g; d[j+2] = b; d[j+3] = 255;
   }
 }
 function paletteById(id){
@@ -517,7 +618,8 @@ function canvasSize(){
 function paint(){
   if (!field) return;
   var img = ctx.createImageData(fieldW, fieldH);
-  colourise(img, field, paletteById(state.palette), cycleOffset);
+  colourise(img, field, paletteById(state.palette), cycleOffset,
+            shapeMask(fieldW, fieldH));
   ctx.putImageData(img, 0, 0);
 }
 function render(){
@@ -540,7 +642,8 @@ function render(){
     }
     /* paint what we have so far — the picture grows top to bottom */
     var img = ctx.createImageData(fieldW, fieldH);
-    colourise(img, field, paletteById(state.palette), cycleOffset);
+    colourise(img, field, paletteById(state.palette), cycleOffset,
+              shapeMask(fieldW, fieldH));
     ctx.putImageData(img, 0, 0);
     progressEl.style.width = Math.round(y / fieldH * 100) + '%';
     if (y < fieldH){ requestAnimationFrame(slice); return; }
@@ -751,7 +854,7 @@ function applyTheme(){
 }
 document.getElementById('themeBtn').addEventListener('click', function(){
   theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
-  applyTheme();
+  applyTheme(); paint(); /* silhouette paper colour follows the theme */
 });
 document.getElementById('langBtn').addEventListener('click', function(){
   lang = lang === 'en' ? 'zh' : 'en';
@@ -773,6 +876,26 @@ function buildControls(){
     el.textContent = t(el.getAttribute('data-i'));
   });
   document.getElementById('detailNote').textContent = t('deepNote');
+  document.getElementById('shapeBtn').textContent =
+    shape.img ? '⬆ ' + shape.name : t('shapeUpload');
+  document.getElementById('shapeNote').textContent = t('shapeNote');
+  document.getElementById('shapeCtl').hidden = !shape.img;
+  document.getElementById('shapeInvert').textContent = t('shapeInvert');
+  document.getElementById('shapeRemove').textContent = t('shapeRemove');
+  document.getElementById('shapeOut').textContent =
+    Math.round(shape.edge * 100) + '%';
+  var sm = document.getElementById('shapeModes'); sm.innerHTML = '';
+  [['inside','shapeInside'],['outside','shapeOutside'],['both','shapeBoth']]
+  .forEach(function(pair){
+    var b = document.createElement('button');
+    b.className = 'opt' + (shape.mode === pair[0] ? ' on' : '');
+    b.dataset.shapeMode = pair[0];
+    b.innerHTML = '<b>' + t(pair[1]) + '</b>';
+    b.addEventListener('click', function(){
+      shape.mode = pair[0]; buildControls(); paint();
+    });
+    sm.appendChild(b);
+  });
   document.getElementById('aboutText').textContent = t('aboutText');
   document.getElementById('juliaFromHere').innerHTML = t('juliaFromHere') + lockTag(true);
   document.getElementById('bmAdd').innerHTML = t('addBm') + lockTag(true);
@@ -939,7 +1062,8 @@ function exportPng(width){
     }
     if (y < height){ requestAnimationFrame(slice); return; }
     var img = octx.createImageData(width, height);
-    colourise(img, f, paletteById(state.palette), cycleOffset);
+    colourise(img, f, paletteById(state.palette), cycleOffset,
+              shapeMask(width, height));
     octx.putImageData(img, 0, 0);
     off.toBlob(function(blob){
       var a = document.createElement('a');
@@ -1003,6 +1127,46 @@ document.getElementById('importFile').addEventListener('change', function(){
   this.value = '';
 });
 
+/* ---------- silhouette upload ---------- */
+function loadShapeFile(file){
+  if (!file || !/^image\//.test(file.type)){ toast(t('shapeBad')); return; }
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    shape.img = img; shape.name = file.name || 'image';
+    shape.mask = null; shape.maskKey = '';
+    buildControls(); paint(); toast(t('shapeLoaded'));
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); toast(t('shapeBad')); };
+  img.src = url;
+}
+document.getElementById('shapeBtn').addEventListener('click', function(){
+  document.getElementById('shapeFile').click();
+});
+document.getElementById('shapeFile').addEventListener('change', function(){
+  loadShapeFile(this.files && this.files[0]);
+  this.value = '';
+});
+document.getElementById('shapeRange').addEventListener('input', function(){
+  shape.edge = parseFloat(this.value);
+  document.getElementById('shapeOut').textContent =
+    Math.round(shape.edge * 100) + '%';
+  paint();
+});
+document.getElementById('shapeInvert').addEventListener('click', function(){
+  shape.invert = !shape.invert; paint();
+});
+document.getElementById('shapeRemove').addEventListener('click', function(){
+  shape.img = null; shape.name = ''; shape.mask = null; shape.maskKey = '';
+  buildControls(); paint();
+});
+window.addEventListener('dragover', function(e){ e.preventDefault(); });
+window.addEventListener('drop', function(e){
+  e.preventDefault();
+  var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) loadShapeFile(f);
+});
+
 /* ---------- init ---------- */
 function initFromHash(){
   var m = location.hash.match(/#v=([A-Za-z0-9\-_]+)/);
@@ -1033,6 +1197,12 @@ if (window.MGLPro){
 window.__fractal = {
   state: function(){ return JSON.parse(JSON.stringify(state)); },
   zoom: zoomOf, iterations: iterations, orbit: orbit,
+  shapeState: function(){
+    return { has: !!shape.img, mode: shape.mode, edge: shape.edge,
+             invert: shape.invert,
+             maskIn: shape.mask ? shape.mask.reduce(function(a, v){
+               return a + (v > 0.5 ? 1 : 0); }, 0) / shape.mask.length : 0 };
+  },
   fieldStats: function(){
     if (!field) return null;
     var interior = 0, escaped = 0;
