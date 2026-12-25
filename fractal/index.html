@@ -516,14 +516,16 @@ function renderRows(field, w, h, view, formula, jc, maxIter, y0, y1){
    darker or brighter than their surroundings (eyes, mouth) surface
    as islands inside. Subject = dark against light (or alpha), with
    an edge threshold and invert for light subjects. */
-var shape = { form:null, strength:1.6, data:null, dataKey:'', morph:null };
+var shape = { form:null, strength:1.6, data:null, dataKey:'', morph:null,
+              scale:1, ox:0, oy:0 }; /* ox/oy in field px from centre */
 var FORMS = ['original','circle','square','triangle','diamond','hexagon',
              'star','heart','cross','ring','face'];
 /* Draw one basic form (subject dark on light, centred) — this
    drawing's distance field becomes the set. */
 function drawForm(x, w, h, form){
   x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h);
-  var cx = w/2, cy = h/2, r = Math.min(w, h) * 0.37;
+  var cx = w/2 + shape.ox, cy = h/2 + shape.oy;
+  var r = Math.min(w, h) * 0.37 * shape.scale;
   x.fillStyle = '#222';
   function poly(pts){
     x.beginPath();
@@ -640,7 +642,9 @@ function boxBlur(src, w, h, r){
 }
 function shapeField(w, h){
   if (!shape.form) return null;
-  var key = w + 'x' + h + '|' + shape.form;
+  var key = w + 'x' + h + '|' + shape.form + '|' +
+            shape.scale.toFixed(4) + '|' + Math.round(shape.ox) +
+            '|' + Math.round(shape.oy);
   if (shape.data && shape.dataKey === key) return shape.data;
   var off = document.createElement('canvas'); off.width = w; off.height = h;
   var octx = off.getContext('2d', { willReadFrequently:true });
@@ -723,7 +727,8 @@ var morphCache = null, morphCacheKey = '';
 function currentSrc(){
   if (!shape.form) return field;
   var key = fieldVersion + '|' + shape.form + '|' + shape.strength +
-            '|' + fieldW + 'x' + fieldH;
+            '|' + shape.scale.toFixed(4) + '|' + Math.round(shape.ox) +
+            '|' + Math.round(shape.oy) + '|' + fieldW + 'x' + fieldH;
   if (morphCache && morphCacheKey === key) return morphCache;
   /* While a zoom/pan render is running, keep showing the previous
      morph (same form, same bands — only coast detail is stale)
@@ -906,19 +911,60 @@ function endPointer(e){
   if (!gesture || pointers.size > 0) return;
   canvas.style.transform = ''; canvas.style.transformOrigin = '';
   if (gesture.type === 'pan' && gesture.moved){
-    var d = pxToComplex(gesture.dx, gesture.dy);
-    state.cx -= d.dx; state.cy += d.dy; state.preset = null;
-    syncChips(); render();
+    if (shape.form){
+      shape.ox += gesture.dx * fieldW / window.innerWidth;
+      shape.oy += gesture.dy * fieldH / window.innerHeight;
+      clampFormOffset(); paint();
+    } else {
+      var d = pxToComplex(gesture.dx, gesture.dy);
+      state.cx -= d.dx; state.cy += d.dy; state.preset = null;
+      syncChips(); render();
+    }
   } else if (gesture.type === 'pinch'){
-    zoomAt(gesture.mx, gesture.my, gesture.scale);
-    var d2 = pxToComplex(gesture.dx, gesture.dy);
-    state.cx -= d2.dx; state.cy += d2.dy;
-    render();
+    if (shape.form){
+      formZoomAt(gesture.mx, gesture.my, gesture.scale);
+      shape.ox += gesture.dx * fieldW / window.innerWidth;
+      shape.oy += gesture.dy * fieldH / window.innerHeight;
+      clampFormOffset(); paint();
+    } else {
+      zoomAt(gesture.mx, gesture.my, gesture.scale);
+      var d2 = pxToComplex(gesture.dx, gesture.dy);
+      state.cx -= d2.dx; state.cy += d2.dy;
+      render();
+    }
   }
   gesture = null;
 }
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
+
+/* In form mode, zoom/pan move the FORM itself (it grows, shrinks and
+   slides) — the underlying fractal field stays put and only lends
+   coast detail. Original mode zooms the fractal as before. */
+function formZoomAt(px, py, factor){
+  var k = fieldW / window.innerWidth; /* CSS px -> field px */
+  var cx = fieldW/2 + shape.ox, cy = fieldH/2 + shape.oy;
+  var pfx = px * k, pfy = py * (fieldH / window.innerHeight);
+  var next = Math.max(0.2, Math.min(10, shape.scale * factor));
+  var f = next / shape.scale;
+  shape.scale = next;
+  shape.ox = (pfx - (pfx - cx) * f) - fieldW/2;
+  shape.oy = (pfy - (pfy - cy) * f) - fieldH/2;
+  clampFormOffset();
+}
+function clampFormOffset(){
+  var m = Math.min(fieldW, fieldH);
+  shape.ox = Math.max(-m, Math.min(m, shape.ox));
+  shape.oy = Math.max(-m, Math.min(m, shape.oy));
+}
+function viewChanged(){ if (shape.form) paint(); else render(); }
+function resetOriginal(){
+  shape.form = null; shape.scale = 1; shape.ox = 0; shape.oy = 0;
+  shape.data = null; shape.dataKey = '';
+  var f = FORMULAS.filter(function(x){ return x.id === 'mandel'; })[0];
+  goTo(f.home, 'mandel', null, 'whole');
+  buildControls();
+}
 
 /* Zoom by factor around a screen point, keeping that point fixed. */
 function zoomAt(px, py, factor){
@@ -943,12 +989,16 @@ canvas.addEventListener('wheel', function(e){
   clearTimeout(wheelTimer);
   wheelTimer = setTimeout(function(){
     canvas.style.transform = ''; canvas.style.transformOrigin = '';
-    zoomAt(wheelAcc.x, wheelAcc.y, wheelAcc.f);
-    wheelAcc = null; render();
+    if (shape.form) formZoomAt(wheelAcc.x, wheelAcc.y, wheelAcc.f);
+    else zoomAt(wheelAcc.x, wheelAcc.y, wheelAcc.f);
+    wheelAcc = null; viewChanged();
   }, 170);
 }, { passive:false });
 canvas.addEventListener('dblclick', function(e){
-  zoomAt(e.clientX, e.clientY, e.shiftKey ? 0.4 : 2.5); render();
+  var f = e.shiftKey ? 0.4 : 2.5;
+  if (shape.form) formZoomAt(e.clientX, e.clientY, f);
+  else zoomAt(e.clientX, e.clientY, f);
+  viewChanged();
 });
 var lastTap = 0, lastTapPos = null;
 canvas.addEventListener('touchend', function(e){
@@ -956,19 +1006,28 @@ canvas.addEventListener('touchend', function(e){
   var now = Date.now(), tch = e.changedTouches[0];
   if (now - lastTap < 320 && lastTapPos &&
       Math.hypot(tch.clientX - lastTapPos.x, tch.clientY - lastTapPos.y) < 40){
-    zoomAt(tch.clientX, tch.clientY, 2.5); render(); lastTap = 0;
+    if (shape.form) formZoomAt(tch.clientX, tch.clientY, 2.5);
+    else zoomAt(tch.clientX, tch.clientY, 2.5);
+    viewChanged(); lastTap = 0;
   } else { lastTap = now; lastTapPos = { x: tch.clientX, y: tch.clientY }; }
 }, { passive:true });
 
 document.getElementById('zoomIn').addEventListener('click', function(){
-  zoomAt(window.innerWidth/2, window.innerHeight/2, 2); render();
+  if (shape.form) formZoomAt(window.innerWidth/2, window.innerHeight/2, 2);
+  else zoomAt(window.innerWidth/2, window.innerHeight/2, 2);
+  viewChanged();
 });
 document.getElementById('zoomOut').addEventListener('click', function(){
-  zoomAt(window.innerWidth/2, window.innerHeight/2, 0.5); render();
+  if (shape.form) formZoomAt(window.innerWidth/2, window.innerHeight/2, 0.5);
+  else zoomAt(window.innerWidth/2, window.innerHeight/2, 0.5);
+  viewChanged();
 });
 document.getElementById('resetBtn').addEventListener('click', function(){
+  shape.scale = 1; shape.ox = 0; shape.oy = 0;
+  shape.data = null; shape.dataKey = '';
   var f = FORMULAS.filter(function(x){ return x.id === state.formula; })[0];
   goTo(f.home, state.formula, null, state.formula === 'mandel' ? 'whole' : null);
+  if (shape.form) paint();
 });
 
 /* ---------- drawer & chrome ---------- */
@@ -1032,7 +1091,8 @@ function buildControls(){
     b.dataset.form = f;
     b.innerHTML = '<b>' + t('form' + f.charAt(0).toUpperCase() + f.slice(1)) + '</b>';
     b.addEventListener('click', function(){
-      shape.form = f === 'original' ? null : f;
+      if (f === 'original'){ resetOriginal(); return; }
+      shape.form = f; shape.scale = 1; shape.ox = 0; shape.oy = 0;
       shape.data = null; shape.dataKey = '';
       buildControls(); paint();
     });
@@ -1306,7 +1366,8 @@ window.__fractal = {
     }
     return { has: !!shape.form, form: shape.form || 'original',
              strength: shape.strength, subjectFrac: inside,
-             paintMs: lastPaintMs };
+             paintMs: lastPaintMs, scale: shape.scale,
+             ox: shape.ox, oy: shape.oy };
   },
   fieldStats: function(){
     if (!field) return null;
