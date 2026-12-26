@@ -221,6 +221,8 @@ function defs(){return `<defs>
 <filter id="monoW" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
 <filter id="hueShift" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix type="hueRotate" values="140"/></filter>
 <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="10" dy="14" stdDeviation="10" flood-color="#000" flood-opacity="0.45"/></filter>
+<filter id="cardSh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#101418" flood-opacity="0.28"/></filter>
+<filter id="softSh2" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#101418" flood-opacity="0.32"/></filter>
 <pattern id="busy" width="46" height="46" patternUnits="userSpaceOnUse"><rect width="46" height="46" fill="${pal.accent}"/><circle cx="12" cy="12" r="10" fill="${pal.secondary}"/><rect x="24" y="24" width="20" height="20" fill="${pal.primary}"/></pattern>
 </defs>`}
 function furniture(t,idx,title){
@@ -229,7 +231,7 @@ function furniture(t,idx,title){
   if(t.rule==='hair')s+=`<line x1="70" y1="76" x2="1170" y2="76" stroke="${t.mut}" stroke-width="1"/>`;
   if(t.rule==='gold')s+=`<line x1="70" y1="76" x2="1170" y2="76" stroke="#C9A45C" stroke-width="1.4"/>`;
   if(t.rule==='shapes')s+=`<circle cx="92" cy="66" r="17" fill="${pal.accent}"/><rect x="118" y="49" width="34" height="34" fill="${pal.primary}"/><path d="M162 83 L180 49 L198 83 Z" fill="${pal.secondary}"/>`;
-  s+=txt(70,52,(t.upper?state.name.toUpperCase():state.name),15,t.mut,t.mono,600,'start','0.14em');
+  s+=txt(t.rule==='shapes'?222:70,52,(t.upper?state.name.toUpperCase():state.name),15,t.mut,t.mono,600,'start','0.14em');
   s+=txt(1170,52,(lang==='zh'?'品牌形象手冊':'BRAND IDENTITY MANUAL'),15,t.mut,t.mono,600,'end','0.14em');
   const folio=t.folio==='roman'?['I','II','III','IV','V','VI','VII','VIII','IX','X'][idx]:String(idx+1).padStart(2,'0');
   if(t.folio==='big')s+=txt(1170,845,folio,54,acc,t.disp,t.dispW,'end');
@@ -349,13 +351,14 @@ function pageColour(t,idx){
   let s=`<rect width="${W}" height="${H}" fill="${pageBg(t)}"/>`+furniture(t,idx,T().pages[idx])
     +head(t,lang==='zh'?'色彩':'Colour',lang==='zh'?'色板由標誌抽取並延伸。文字用色要通過 WCAG AA（對比度 ≥ 4.5:1）。':'The palette is drawn from the mark and extended systematically. Text colours must pass WCAG AA (contrast ≥ 4.5:1).');
   pal.list.forEach((c,i)=>{
-    const col=i%4,row=Math.floor(i/4),x=70+col*282,y=300+row*252;
+    const col=i%4,row=Math.floor(i/4),x=70+col*282,y=292+row*258;
     const onWhite=contrast(c.hex,'#FFFFFF'),onBlack=contrast(c.hex,'#000000');
-    s+=`<rect x="${x}" y="${y}" width="258" height="128" fill="${c.hex}"/>`
-      +txt(x,y+162,(lang==='zh'?c.nameZh:c.name),20,ink,t.body,700)
-      +txt(x,y+190,c.hex+'  ·  RGB '+hexRgb(c.hex).join(' '),15,t.mut,t.mono,400)
-      +txt(x,y+214,'CMYK '+cmyk(c.hex),15,t.mut,t.mono,400)
-      +txt(x,y+238,'AA '+(onWhite>=4.5?'✓':'✗')+' '+onWhite.toFixed(1)+':1 '+(lang==='zh'?'對白':'on white')+' · '+(onBlack>=4.5?'✓':'✗')+' '+onBlack.toFixed(1)+':1 '+(lang==='zh'?'對黑':'on black'),14,t.mut,t.mono,400);
+    s+=`<rect x="${x}" y="${y}" width="258" height="116" fill="${c.hex}"/>`
+      +txt(x,y+148,(lang==='zh'?c.nameZh:c.name),20,ink,t.body,700)
+      +txt(x,y+174,c.hex+'  ·  RGB '+hexRgb(c.hex).join(' '),14.5,t.mut,t.mono,400)
+      +txt(x,y+196,'CMYK '+cmyk(c.hex),14.5,t.mut,t.mono,400)
+      +txt(x,y+218,'AA '+(onWhite>=4.5?'✓':'✗')+' '+onWhite.toFixed(1)+':1 '+(lang==='zh'?'對白':'on white'),14,t.mut,t.mono,400)
+      +txt(x,y+238,'AA '+(onBlack>=4.5?'✓':'✗')+' '+onBlack.toFixed(1)+':1 '+(lang==='zh'?'對黑':'on black'),14,t.mut,t.mono,400);
   });
   return s;
 }
@@ -374,32 +377,93 @@ function pageType(t,idx){
   return s;
 }
 function pageApps(t,idx){
-  const ink=inkOn(t);
+  const ink=inkOn(t),zh=lang==='zh';
+  const P=pal.primary,S=pal.secondary,A=pal.accent,DK=shift(P,0,0,-.16),LT=shift(P,0,-.1,.22);
+  const nameFit=(max,base)=>Math.min(base,Math.floor(max/Math.max(6,state.name.length*0.62)));
   let s=`<rect width="${W}" height="${H}" fill="${pageBg(t)}"/>`+furniture(t,idx,T().pages[idx])
-    +head(t,lang==='zh'?'應用':'Applications',lang==='zh'?'同一套標誌、顏色同字體，貫穿所有接觸點。':'One mark, one palette, one voice — across every touchpoint.');
-  /* business card */
-  s+=`<rect x="70" y="300" width="420" height="240" fill="#FFFFFF" stroke="${t.mut}" stroke-width="0.7"/>`
-    +`<rect x="70" y="300" width="420" height="14" fill="${pal.primary}"/>`+logoImg(150,400,110)
-    +txt(100,492,state.name,23,'#17191D',t.disp,t.dispW)+txt(100,520,state.tag,15,'#6B7078',t.body,400)
-    +txt(70,575,lang==='zh'?'名片':'Business card',17,ink,t.body,700);
-  /* letterhead */
-  s+=`<rect x="540" y="300" width="300" height="400" fill="#FFFFFF" stroke="${t.mut}" stroke-width="0.7"/>`
-    +logoImg(620,365,90)+txt(672,358,state.name,17,'#17191D',t.disp,t.dispW)
-    +[0,1,2,3,4,5].map(i=>`<rect x="575" y="${440+i*34}" width="${230-(i%3)*46}" height="9" fill="#D8DCE2"/>`).join('')
-    +`<rect x="540" y="686" width="300" height="14" fill="${pal.accent}"/>`
-    +txt(540,735,lang==='zh'?'信紙':'Letterhead',17,ink,t.body,700);
-  /* signage */
-  s+=`<rect x="890" y="300" width="280" height="180" fill="${pal.ink}"/>`+logoImg(1030,368,130,'monoW')
-    +txt(1030,452,state.name,19,'#FFFFFF',t.disp,t.dispW,'middle')
-    +txt(890,515,lang==='zh'?'招牌':'Signage',17,ink,t.body,700);
-  /* app icon + tote */
-  s+=`<rect x="890" y="545" width="130" height="130" rx="30" fill="${pal.primary}"/>`+logoImg(955,610,92,'monoW')
-    +txt(890,710,lang==='zh'?'應用程式圖示':'App icon',17,ink,t.body,700)
-    +`<path d="M1075 560 h70 l14 130 h-98 Z" fill="${pal.paper}" stroke="${t.mut}" stroke-width="0.7"/><path d="M1092 560 a18 22 0 0 1 36 0" fill="none" stroke="${pal.primary}" stroke-width="6"/>`
-    +logoImg(1110,630,62)+txt(1055,710,lang==='zh'?'手提袋':'Tote bag',17,ink,t.body,700);
-  /* shirt */
-  s+=`<path d="M170 622 l52-23 a36 16 0 0 0 62 0 l52 23 30 54 -46 18 v80 h-160 v-80 l-46-18 Z" fill="${pal.secondary}"/>`
-    +logoImg(240,718,84,'monoW')+txt(70,806,lang==='zh'?'制服 T 恤':'Staff tee',17,ink,t.body,700);
+    +head(t,zh?'應用':'Applications',zh?'同一套標誌、顏色同字體，貫穿所有接觸點。':'One mark, one palette, one voice — across every touchpoint.');
+  s+=`<defs>
+  <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F46"/><stop offset="1" stop-color="#22262C"/></linearGradient>
+  <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FB6C4"/><stop offset=".45" stop-color="#5E7684"/><stop offset=".55" stop-color="#C7D6DF"/><stop offset="1" stop-color="#46545F"/></linearGradient>
+  <linearGradient id="gSign" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shift(P,0,0,.07)}"/><stop offset="1" stop-color="${DK}"/></linearGradient>
+  <linearGradient id="gPaper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF0F2"/></linearGradient>
+  <linearGradient id="gCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1F2F4"/></linearGradient>
+  <linearGradient id="gTote" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9D2C2"/><stop offset=".18" stop-color="#F0EAD9"/><stop offset=".55" stop-color="#E7DFCC"/><stop offset=".85" stop-color="#CFC6AE"/><stop offset="1" stop-color="#BDB29A"/></linearGradient>
+  <linearGradient id="gTee" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shift(S,0,0,-.14)}"/><stop offset=".22" stop-color="${S}"/><stop offset=".5" stop-color="${shift(S,0,0,.06)}"/><stop offset=".8" stop-color="${S}"/><stop offset="1" stop-color="${shift(S,0,0,-.16)}"/></linearGradient>
+  <linearGradient id="gPhone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shift(P,0,0,.1)}"/><stop offset="1" stop-color="${DK}"/></linearGradient>
+  <radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+  </defs>`;
+  const label=(x,y,str)=>txt(x,y,str.toUpperCase(),14,t.mut,t.mono,600,'start','0.14em');
+  /* ---- storefront signage (top right) ---- */
+  s+=`<g filter="url(#softSh2)"><rect x="640" y="282" width="530" height="238" fill="url(#gWall)"/></g>`;
+  for(let r=0;r<2;r++)for(let c=0;c<6;c++)
+    s+=`<rect x="${664+c*84}" y="${300+r*44}" width="58" height="30" fill="#171B20" opacity="${(r+c)%3?0.85:0.45}"/><rect x="${664+c*84}" y="${300+r*44}" width="58" height="8" fill="#FFFFFF" opacity="0.07"/>`;
+  s+=`<rect x="640" y="396" width="530" height="64" fill="url(#gSign)"/>`
+    +`<rect x="640" y="396" width="530" height="3" fill="#FFFFFF" opacity="0.22"/>`
+    +logoImg(712,428,52,'monoW')
+    +txt(752,428+nameFit(400,34)*0.36,state.name,nameFit(400,34),'#FFFFFF',t.disp,t.dispW,'start',t.ls)
+    +`<rect x="664" y="460" width="482" height="60" fill="url(#gGlass)"/>`
+    +`<path d="M760 460 L860 460 L780 520 L700 520 Z" fill="#FFFFFF" opacity="0.16"/><path d="M920 460 L970 460 L900 520 L860 520 Z" fill="#FFFFFF" opacity="0.12"/>`
+    +[784,905,1026].map(x=>`<rect x="${x}" y="460" width="5" height="60" fill="#14181D"/>`).join('')
+    +`<rect x="640" y="520" width="530" height="8" fill="#101317" opacity="0.55"/>`
+    +label(640,552,zh?'店面招牌':'Storefront signage');
+  /* ---- business cards (top left, front + back) ---- */
+  s+=`<g transform="rotate(3 380 470)" filter="url(#cardSh)"><rect x="180" y="364" width="400" height="226" rx="10" fill="url(#gSign)"/></g>`
+    +`<g transform="rotate(3 380 470)">`+logoImg(448,448,104,'monoW')
+    +txt(448,534,state.name,nameFit(240,21),'#FFFFFF',t.disp,t.dispW,'middle',t.ls)+`</g>`
+    +`<g transform="rotate(-4 284 392)" filter="url(#cardSh)"><rect x="84" y="280" width="400" height="226" rx="10" fill="url(#gCard)"/></g>`
+    +`<g transform="rotate(-4 284 392)"><rect x="84" y="280" width="400" height="12" rx="6" fill="${P}"/>`
+    +logoImg(164,384,100)
+    +txt(116,466,state.name,nameFit(340,26),'#17191D',t.disp,t.dispW,'start',t.ls)
+    +txt(116,490,state.tag,15.5,'#6B7078',t.body,400)
+    +txt(456,330,'hello@'+state.name.toLowerCase().replace(/[^a-z0-9]+/g,'')+'.com',12.5,'#8A8F98',t.mono,400,'end')
+    +txt(456,350,'+853 6800 0000',12.5,'#8A8F98',t.mono,400,'end')+`</g>`
+    +label(70,552,zh?'名片（正／背面）':'Business card — front & back');
+  /* ---- tote bag (bottom left) ---- */
+  s+=`<g transform="translate(0,-16)"><path d="M128 640 a34 44 0 0 1 68 0" fill="none" stroke="#A99C80" stroke-width="9"/>`
+    +`<path d="M196 640 a34 44 0 0 1 68 0" fill="none" stroke="#B7AB8E" stroke-width="9"/>`
+    +`<g filter="url(#cardSh)"><path d="M96 636 L296 636 L312 796 L80 796 Z" fill="url(#gTote)"/></g>`
+    +`<path d="M96 636 L296 636 L300 668 L92 668 Z" fill="#000000" opacity="0.08"/>`
+    +`<path d="M120 668 L112 796 M272 668 L280 796" stroke="#000000" stroke-width="14" opacity="0.05" fill="none"/>`
+    +`<path d="M92 660 L300 660" stroke="#9A8D6E" stroke-width="1.6" stroke-dasharray="5 4"/>`
+    +logoImg(196,724,96)
+    +txt(196,782,state.name,nameFit(170,16),'#3A352A',t.disp,t.dispW,'middle')
+    +'</g>'+label(70,806,zh?'手提袋':'Tote bag');
+  /* ---- staff tee (bottom centre-left) ---- */
+  s+=`<g filter="url(#cardSh)"><path d="M392 612 L452 584 Q492 612 532 584 L592 612 L640 690 L578 716 L578 796 L406 796 L406 716 L344 690 Z" fill="url(#gTee)"/></g>`
+    +`<path d="M452 584 Q492 612 532 584 Q492 598 452 584 Z" fill="${shift(S,0,0,-.2)}"/>`
+    +`<path d="M452 584 Q492 612 532 584" fill="none" stroke="${shift(S,0,0,-.24)}" stroke-width="7"/>`
+    +`<path d="M430 640 Q446 720 438 796 M556 640 Q540 720 548 796" stroke="#000000" stroke-width="24" stroke-linecap="round" opacity="0.045" fill="none"/>`
+    +`<path d="M406 716 L344 690 M578 716 L640 690" stroke="#000000" stroke-width="10" opacity="0.08"/>`
+    +logoImg(492,706,104,'monoW')
+    +label(344,820,zh?'制服 T 恤':'Staff tee');
+  /* ---- letterhead (bottom centre-right) ---- */
+  s+=`<g transform="rotate(-1.6 790 690)" filter="url(#cardSh)"><rect x="688" y="576" width="204" height="228" fill="url(#gPaper)"/></g>`
+    +`<g transform="rotate(-1.6 790 690)">`
+    +logoImg(724,614,44)
+    +txt(756,610,state.name,nameFit(128,15),'#17191D',t.disp,t.dispW)
+    +txt(756,628,state.tag,10.5,'#8A8F98',t.body,400)
+    +`<rect x="706" y="644" width="168" height="2.4" fill="${P}"/>`
+    +[0,1,2,3,4,5,6].map(i=>`<rect x="706" y="${662+i*16}" width="${168-(i%3)*38}" height="5.5" rx="2.5" fill="#C9CED6"/>`).join('')
+    +txt(706,792,'hello@'+state.name.toLowerCase().replace(/[^a-z0-9]+/g,'')+'.com',10,'#8A8F98',t.mono,400)+`</g>`
+    +label(688,820,zh?'信紙':'Letterhead');
+  /* ---- phone + app icon (bottom right) ---- */
+  s+=`<g filter="url(#softSh2)"><rect x="946" y="576" width="150" height="228" rx="26" fill="#101215"/></g>`
+    +`<rect x="954" y="584" width="134" height="212" rx="20" fill="url(#gPhone)"/>`
+    +`<ellipse cx="1021" cy="650" rx="90" ry="70" fill="url(#gGlow)"/>`
+    +`<rect x="996" y="592" width="50" height="13" rx="6.5" fill="#101215"/>`
+    +txt(966,603,'9:41',11,'#FFFFFF',t.mono,600)
+    +`<rect x="1052" y="594" width="22" height="9" rx="2.5" fill="none" stroke="#FFFFFF" stroke-width="1.2"/><rect x="1054" y="596" width="14" height="5" fill="#FFFFFF"/>`;
+  for(let r=0;r<3;r++)for(let c=0;c<4;c++){
+    if(r===0&&c===1)continue;
+    s+=`<rect x="${968+c*31}" y="${622+r*38}" width="24" height="24" rx="6" fill="#FFFFFF" opacity="0.28"/>`;
+  }
+  s+=`<g filter="url(#cardSh)"><rect x="996" y="616" width="50" height="50" rx="13" fill="${P}"/></g>`
+    +logoImg(1021,641,38,'monoW')
+    +txt(1021,682,state.name.split(' ')[0],10.5,'#FFFFFF',t.body,600,'middle')
+    +`<rect x="964" y="752" width="114" height="36" rx="16" fill="#FFFFFF" opacity="0.22"/>`
+    +[0,1,2,3].map(c=>`<rect x="${972+c*27}" y="758" width="24" height="24" rx="6" fill="#FFFFFF" opacity="0.4"/>`).join('')
+    +label(946,820,zh?'手機應用程式':'App icon');
   return s;
 }
 function pageColophon(t,idx){
