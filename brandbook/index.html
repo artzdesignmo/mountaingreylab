@@ -131,10 +131,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- i18n ---------- */
 const I18N={
 en:{step1:'1 · Your logo',dropB:'Upload your logo',dropS:'Drag & drop or tap · PNG, JPG or SVG<br>The manual rebuilds itself instantly.',brandName:'Brand name',tagline:'Tagline',step2:'2 · Template',step3:'3 · Palette',primaryAdj:'Adjust primary colour',palNote:'Colours are extracted from your logo. Tap a swatch to copy its HEX.',step4:'4 · Export',pngBtn:'Download this page · PNG',allPngBtn:'All pages · PNG',pdfBtn:'Full manual · PDF',privacy:'Your logo never leaves this device. Everything is generated locally in your browser — no upload, no account.',copied:'Copied ',page:'Page',of:'of',
-pages:['Cover','Contents & Idea','Primary Logo','Logo Variations','Clear Space','Misuse','Colour','Typography','Applications','Colophon'],
+pages:['Cover','Contents','Introduction','Keywords','Brand Logo','Design Theme','Construction','Clear Space','Logo Backgrounds','Logo Variations','Chinese Logo','Brand Colours','Tagline','Typography','Font','Graphic Element','Pattern','Applications','Stationery','Packaging','Uniform & Merch','Signage','Thank You'],
 tpls:[['Swiss Grid','Grid · Helvetica spirit'],['Editorial Serif','Magazine · serif'],['Bold Poster','Loud · oversized type'],['Minimal Mono','Quiet · monospace'],['Bauhaus Geometry','Shapes · primary play'],['Dark Premium','Black · gold foil feel'],['CI Manual','Classic guide · pill swatches']]},
 zh:{step1:'1 · 你嘅 Logo',dropB:'上載你嘅 Logo',dropS:'拖放或者撳一下 · PNG、JPG 或 SVG<br>手冊會即刻自動重建。',brandName:'品牌名稱',tagline:'標語',step2:'2 · 模版',step3:'3 · 色板',primaryAdj:'調整主色',palNote:'顏色由你嘅 Logo 自動抽取。撳色塊複製 HEX。',step4:'4 · 輸出',pngBtn:'下載呢一頁 · PNG',allPngBtn:'全部頁面 · PNG',pdfBtn:'完整手冊 · PDF',privacy:'你嘅 Logo 唔會離開呢部裝置。全部喺瀏覽器本機生成——唔上載、唔使帳戶。',copied:'已複製 ',page:'第',of:'頁，共',
-pages:['封面','目錄與理念','主 Logo','Logo 變化版','安全距離','錯誤用法','色彩','字體','應用','版權頁'],
+pages:['封面','目錄','簡介','性格關鍵詞','品牌標誌','設計主題','結構','安全距離','標誌底色','標誌變化版','中文標誌','品牌色彩','標語','字體','字體系統','圖形元素','圖案','應用','文具','包裝','制服與周邊','招牌','謝謝'],
 tpls:[['瑞士格線','格線 · 理性排版'],['編輯襯線','雜誌 · 襯線字'],['大膽海報','響亮 · 巨型字'],['極簡等寬','安靜 · 等寬字'],['包浩斯幾何','形狀 · 原色遊戲'],['深色高級','黑底 · 燙金感'],['手冊式','經典 CI · 藥丸色塊']]}
 };
 let lang=localStorage.getItem('openx-lang')||'en';
@@ -234,7 +234,7 @@ function furniture(t,idx,title){
   if(t.rule==='shapes')s+=`<circle cx="92" cy="66" r="17" fill="${pal.accent}"/><rect x="118" y="49" width="34" height="34" fill="${pal.primary}"/><path d="M162 83 L180 49 L198 83 Z" fill="${pal.secondary}"/>`;
   s+=txt(t.rule==='shapes'?222:70,52,(t.upper?state.name.toUpperCase():state.name),15,t.mut,t.mono,600,'start','0.14em');
   s+=txt(1170,52,(lang==='zh'?'品牌形象手冊':'BRAND IDENTITY MANUAL'),15,t.mut,t.mono,600,'end','0.14em');
-  const folio=t.folio==='roman'?['I','II','III','IV','V','VI','VII','VIII','IX','X'][idx]:String(idx+1).padStart(2,'0');
+  const folio=t.folio==='roman'?['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI','XXII','XXIII'][idx]:String(idx+1).padStart(2,'0');
   if(t.folio==='big')s+=txt(1170,845,folio,54,acc,t.disp,t.dispW,'end');
   else s+=txt(1170,832,folio,17,t.mut,t.mono,600,'end');
   s+=txt(70,832,title,17,t.mut,t.mono,600,'start','0.1em');
@@ -661,12 +661,442 @@ function ciThanks(t){
     +txt(126,796,(zh?'品牌形象手冊':'Brand Identity Manual')+' · '+ciDate(),16,on,t.mono,400,'start','0.14em')
     +logoImg(1010,400,300,on==='#FFFFFF'?'monoW':'monoB');
 }
-const CI_FNS=[ciCover,ciContents,ciIdea,ciPrimary,ciVariations,ciClearSpace,ciColour,ciType,ciApps,ciThanks];
-const PAGE_FNS=[pageCover,pageContents,pagePrimary,pageVariations,pageClearSpace,pageMisuse,pageColour,pageType,pageApps,pageColophon];
+/* ---------- complete manual: shared helpers + new pages (generic structure, original copy) ---------- */
+const NPAGES=23;
+const isCI=t=>t.id==='ci';
+const bgOf=t=>isCI(t)?'#FFFFFF':pageBg(t);
+const inkOf=t=>isCI(t)?'#1A1A1A':inkOn(t);
+const mutOf=t=>isCI(t)?'#8A8A8A':t.mut;
+const accOf=t=>isCI(t)?pal.primary:accentOn(t);
+const furnOf=(t,idx)=>isCI(t)?ciFurniture(t,idx,T().pages[idx]):furniture(t,idx,T().pages[idx]);
+function headOf(t,title,sub){
+  if(isCI(t))return txt(56,158,title,46,'#1A1A1A',t.disp,900)+(sub?para(56,202,sub,20,'#666666',t.body,92,30):'');
+  return head(t,title,sub);
+}
+function shell(t,idx,title,sub){return `<rect width="${W}" height="${H}" fill="${bgOf(t)}"/>`+furnOf(t,idx)+headOf(t,title,sub)}
+const fitSize=(s,max,base)=>Math.min(base,Math.floor(max/Math.max(4,String(s).length*0.6)));
+function gradDefs(){
+  const P=pal.primary,S=pal.secondary,DK=shift(P,0,0,-.16);
+  return `<defs>
+  <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F46"/><stop offset="1" stop-color="#22262C"/></linearGradient>
+  <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FB6C4"/><stop offset=".45" stop-color="#5E7684"/><stop offset=".55" stop-color="#C7D6DF"/><stop offset="1" stop-color="#46545F"/></linearGradient>
+  <linearGradient id="gSign" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shift(P,0,0,.07)}"/><stop offset="1" stop-color="${DK}"/></linearGradient>
+  <linearGradient id="gPaper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF0F2"/></linearGradient>
+  <linearGradient id="gCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1F2F4"/></linearGradient>
+  <linearGradient id="gTote" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9D2C2"/><stop offset=".18" stop-color="#F0EAD9"/><stop offset=".55" stop-color="#E7DFCC"/><stop offset=".85" stop-color="#CFC6AE"/><stop offset="1" stop-color="#BDB29A"/></linearGradient>
+  <linearGradient id="gTee" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shift(S,0,0,-.14)}"/><stop offset=".22" stop-color="${S}"/><stop offset=".5" stop-color="${shift(S,0,0,.06)}"/><stop offset=".8" stop-color="${S}"/><stop offset="1" stop-color="${shift(S,0,0,-.16)}"/></linearGradient>
+  <linearGradient id="gCup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8E4DA"/><stop offset=".2" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F4F1E9"/><stop offset=".85" stop-color="#DCD6C8"/><stop offset="1" stop-color="#C9C2B0"/></linearGradient>
+  <linearGradient id="gSleeve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${DK}"/><stop offset=".25" stop-color="${P}"/><stop offset=".55" stop-color="${shift(P,0,0,.08)}"/><stop offset="1" stop-color="${DK}"/></linearGradient>
+  <linearGradient id="gPlastic" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DDE6EA" stop-opacity=".55"/><stop offset=".25" stop-color="#FFFFFF" stop-opacity=".25"/><stop offset=".6" stop-color="#C8D6DD" stop-opacity=".4"/><stop offset="1" stop-color="#AFC2CC" stop-opacity=".6"/></linearGradient>
+  <linearGradient id="gDrink" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shift(S,0,0,-.18)}"/><stop offset=".3" stop-color="${S}"/><stop offset=".6" stop-color="${shift(S,0,0,.1)}"/><stop offset="1" stop-color="${shift(S,0,0,-.2)}"/></linearGradient>
+  <linearGradient id="gBag" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shift(P,0,-.25,.28)}"/><stop offset=".2" stop-color="${shift(P,0,-.15,.4)}"/><stop offset=".55" stop-color="${shift(P,0,-.2,.32)}"/><stop offset="1" stop-color="${shift(P,0,-.25,.18)}"/></linearGradient>
+  <linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141922"/><stop offset="1" stop-color="#232C3A"/></linearGradient>
+  <radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+  <filter id="glowSign" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>`;
+}
+const capLabel=(t,x,y,s)=>txt(x,y,s.toUpperCase(),14,mutOf(t),t.mono,600,'start','0.14em');
+
+/* 2 · Contents (all 23) */
+function pageContentsFull(t,idx){
+  const zh=lang==='zh',ink=inkOf(t),acc=accOf(t);
+  if(isCI(t)){
+    let s=`<rect width="${W}" height="${H}" fill="#FFFFFF"/>`+ciFurniture(t,idx,T().pages[idx]);
+    s+=txt(56,196,'CONTENT',64,pal.primary,t.disp,900)+txt(56,268,'INDEX',64,pal.primary,t.disp,900)
+      +para(56,330,zh?'完整品牌形象手冊，合共 23 頁。':'The complete brand identity manual — 23 pages.',19,'#777777',t.body,26,29);
+    T().pages.forEach((p,i)=>{
+      const col=i<12?0:1,row=i%12,x=440+col*390,y=150+row*56;
+      s+=txt(x,y,String(i+1).padStart(2,'0'),30,pal.primary,t.disp,900)
+        +txt(x+64,y-2,p,19,'#1A1A1A',t.body,700);
+    });
+    return s;
+  }
+  let s=shell(t,idx,zh?'目錄':'Contents',zh?'完整品牌形象手冊，合共 23 頁。':'The complete brand identity manual — 23 pages.');
+  T().pages.forEach((p,i)=>{
+    const col=Math.floor(i/8),row=i%8,x=70+col*385,y=300+row*62;
+    s+=txt(x,y,String(i+1).padStart(2,'0'),17,acc,t.mono,600)+txt(x+48,y,p,20,ink,t.body,500)
+      +`<line x1="${x}" y1="${y+15}" x2="${x+340}" y2="${y+15}" stroke="${mutOf(t)}" stroke-width="0.7" opacity="0.45"/>`;
+  });
+  return s;
+}
+/* 3 · Introduction cards */
+function pageIntro(t,idx){
+  const zh=lang==='zh';
+  if(isCI(t))return ciIdeaCards(t,idx);
+  const ink=inkOf(t),acc=accOf(t);
+  let s=shell(t,idx,zh?'簡介':'Introduction');
+  const cards=[
+    [zh?'品牌個性':'Brand Personality',zh?`${state.name} 親切、可靠、有自己嘅節奏，唔追潮流，專注做好每一件小事。`:`${state.name} is warm, dependable and quietly confident — never chasing trends, always sweating the small things.`],
+    [zh?'品牌名稱':'Brand Name',zh?`「${state.name}」簡潔易記，讀音清晰，喺任何語言環境都容易傳播。`:`“${state.name}” is short, memorable and easy to say in any market.`],
+    [zh?'標語':'Tagline',zh?`「${state.tag}」一句講清品牌承諾，用於封面、招牌同主要宣傳位置。`:`“${state.tag}” states the promise in one line — for covers, signage and hero placements.`],
+    [zh?'核心氛圍':'Core Vibe',zh?'簡約之中有巧思，專業之中有溫度，令顧客記得住、信得過。':'Simple with a twist, professional with warmth — made to be remembered and trusted.']
+  ];
+  cards.forEach((c,i)=>{
+    const x=70+(i%2)*565,y=250+Math.floor(i/2)*272;
+    s+=`<rect x="${x}" y="${y}" width="535" height="242" rx="22" fill="${t.id==='poster'?'rgba(255,255,255,.14)':pal.paper}"/>`
+      +`<rect x="${x}" y="${y}" width="535" height="8" rx="4" fill="${i%2?pal.secondary:acc}"/>`
+      +txt(x+38,y+72,c[0],30,ink,t.disp,t.dispW)+para(x+38,y+124,c[1],20,ink,t.body,42,32);
+  });
+  return s;
+}
+function ciIdeaCards(t,idx){
+  const zh=lang==='zh',acc=pal.primary,dark=pal.ink;
+  let s=`<rect width="${W}" height="${H}" fill="#FFFFFF"/>`+ciFurniture(t,idx,T().pages[idx]);
+  const cards=[
+    [zh?'品牌個性':'Brand Personality',zh?`${state.name} 親切、可靠、有自己嘅節奏，唔追潮流，專注做好每一件小事。`:`${state.name} is warm, dependable and quietly confident — never chasing trends, always sweating the small things.`,dark],
+    [zh?'品牌名稱':'Brand Name',zh?`「${state.name}」簡潔易記，讀音清晰，喺任何語言環境都容易傳播。`:`“${state.name}” is short, memorable and easy to say in any market.`,acc],
+    [zh?'標語':'Tagline',zh?`「${state.tag}」一句講清品牌承諾，用於封面、招牌同主要宣傳位置。`:`“${state.tag}” states the promise in one line — for covers, signage and hero placements.`,acc],
+    [zh?'核心氛圍':'Core Vibe',zh?'簡約之中有巧思，專業之中有溫度，令顧客記得住、信得過。':'Simple with a twist, professional with warmth — made to be remembered and trusted.',dark]
+  ];
+  cards.forEach((c,i)=>{
+    const x=56+(i%2)*572,y=110+Math.floor(i/2)*330,on=ciOn(c[2]);
+    s+=`<rect x="${x}" y="${y}" width="540" height="300" rx="36" fill="${c[2]}"/>`
+      +txt(x+44,y+84,c[0],34,on,t.disp,800)+para(x+44,y+150,c[1],22,on,t.body,40,36);
+  });
+  return s;
+}
+/* 4 · Keywords */
+function pageKeywords(t,idx){
+  const zh=lang==='zh',ink=inkOf(t),acc=accOf(t);
+  let s=shell(t,idx,zh?'性格關鍵詞':'Characteristic Keywords',zh?'呢啲關鍵詞指導所有文案同設計決定——每一個接觸點都應該感受得到。':'These keywords guide every copy and design decision — every touchpoint should feel them.');
+  const kws=zh?['簡約','巧思','沉穩','有趣','可靠','清晰','溫暖','自信']:['Simple','Clever','Calm','Fun','Reliable','Clear','Warm','Confident'];
+  kws.forEach((k,i)=>{
+    const col=i%4,row=Math.floor(i/4),x=70+col*282,y=330+row*150,w=252;
+    const bg=i%2?pal.primary:pal.ink,on=ciOn(bg);
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="96" rx="48" fill="${bg}"/>`
+      +txt(x+w/2,y+62,k,30,on,t.body,700,'middle');
+  });
+  s+=para(70,700,zh?`${state.name} 講究簡約同巧思，態度沉穩而有趣。設計唔喧嘩，但一眼認得出；服務可靠清晰，令人安心再嚟。`:`${state.name} is simple and clever, calm yet fun. The design never shouts, but it is recognised at a glance; the service is reliable and clear, so people come back.`,22,ink,t.body,86,34);
+  return s;
+}
+/* section divider */
+function pageDivider(titleEn,titleZh,subEn,subZh){
+  return function(t,idx){
+    const zh=lang==='zh',title=zh?titleZh:titleEn,sub=zh?subZh:subEn;
+    if(isCI(t)){
+      return `<rect width="${W}" height="${H}" fill="#EFEFEF"/>`
+        +`<rect x="0" y="0" width="${W}" height="14" fill="${pal.primary}"/>`
+        +`<rect x="0" y="408" width="760" height="96" fill="${pal.primary}"/>`
+        +txt(56,478,title,72,'#1A1A1A',t.disp,900)
+        +txt(60,560,sub,22,'#666666',t.body,400)
+        +txt(1184,48,(zh?'品牌形象手冊':'Brand Identity Manual')+' · '+ciDate(),13,'#9A9A9A',t.mono,400,'end')
+        +txt(1206,852,String(idx+1).padStart(2,'0'),118,'#DDDDDD',t.disp,900,'end')
+        +logoImg(1010,440,260);
+    }
+    const ink=inkOf(t),acc=accOf(t);
+    let s=`<rect width="${W}" height="${H}" fill="${bgOf(t)}"/>`+furnOf(t,idx);
+    s+=`<rect x="70" y="330" width="150" height="12" fill="${acc}"/>`
+      +txt(70,470,t.upper?title.toUpperCase():title,fitSize(title,1000,92),ink,t.disp,t.dispW,'start',t.ls)
+      +txt(72,540,sub,24,mutOf(t),t.body,400)
+      +logoImg(1020,760,150);
+    return s;
+  };
+}
+/* 6 · Design theme / concept */
+function pageConcept(t,idx){
+  const zh=lang==='zh',ink=inkOf(t),acc=accOf(t);
+  let s=shell(t,idx,zh?'設計主題':'Design Theme',zh?'標誌概念與設計理念。':'The idea behind the mark.');
+  s+=`<rect x="70" y="270" width="640" height="430" fill="${t.id==='poster'?'#FFFFFF':pal.paper}"/>`+logoImg(390,485,400)
+    +txt(770,330,zh?'概念':'Concept',30,ink,t.disp,t.dispW)
+    +para(770,382,zh?`${state.name} 嘅標誌以最少筆觸講清品牌性格：幾何、平衡、易認。乾淨嘅線條帶住溫度，令簡單形狀成為獨一無二嘅視覺簽名。`:`The ${state.name} mark says the most with the least: geometric, balanced, instantly recognisable. Clean strokes with warmth turn a simple shape into a unique visual signature.`,21,ink,t.body,34,33)
+    +txt(770,600,zh?'原則':'Principles',30,ink,t.disp,t.dispW)
+    +para(770,650,zh?'一、少即是多。 二、任何尺寸都清晰。 三、黑白都成立。':'1. Less, but better.  2. Clear at any size.  3. Works in black and white.',21,ink,t.body,34,33);
+  return s;
+}
+/* 7 · Construction */
+function pageConstruction(t,idx){
+  const zh=lang==='zh',ink=inkOf(t),acc=accOf(t);
+  let s=shell(t,idx,zh?'結構':'Construction',zh?'標誌建基於簡單格線與幾何形，比例唔可以隨意更改。':'The mark is built on a simple grid and geometry; proportions must not be altered.');
+  const gx0=170,gy0=280,gx1=830,gy1=720;
+  for(let gx=gx0;gx<=gx1;gx+=55)s+=`<line x1="${gx}" y1="${gy0}" x2="${gx}" y2="${gy1}" stroke="${mutOf(t)}" stroke-width="1" opacity="0.35"/>`;
+  for(let gy=gy0;gy<=gy1;gy+=55)s+=`<line x1="${gx0}" y1="${gy}" x2="${gx1}" y2="${gy}" stroke="${mutOf(t)}" stroke-width="1" opacity="0.35"/>`;
+  s+=`<circle cx="500" cy="500" r="205" fill="none" stroke="${acc}" stroke-width="1.6" stroke-dasharray="7 7" opacity="0.75"/>`
+    +`<circle cx="500" cy="500" r="128" fill="none" stroke="${pal.secondary}" stroke-width="1.4" stroke-dasharray="4 6" opacity="0.8"/>`
+    +`<line x1="${gx0}" y1="500" x2="${gx1}" y2="500" stroke="${acc}" stroke-width="1.2" opacity="0.6"/>`
+    +`<line x1="500" y1="${gy0}" x2="500" y2="${gy1}" stroke="${acc}" stroke-width="1.2" opacity="0.6"/>`
+    +logoImg(500,500,380)
+    +txt(900,360,zh?'格線':'Grid',28,ink,t.disp,t.dispW)
+    +para(900,410,zh?'所有角度同間距跟隨 x 單位格線，確保放大縮小都一致。':'Every angle and interval follows the x-unit grid, so the mark scales consistently.',20,ink,t.body,26,31)
+    +txt(900,570,zh?'幾何':'Geometry',28,ink,t.disp,t.dispW)
+    +para(900,620,zh?'圓形定出視覺重心，直線定出邊界；重畫標誌時必須跟足呢套骨架。':'Circles set the optical centre, straight lines set the bounds; any redraw must follow this skeleton.',20,ink,t.body,26,31);
+  return s;
+}
+/* 9 · Logo backgrounds (pills) */
+function pageBackgrounds(t,idx){
+  const zh=lang==='zh',ink=inkOf(t);
+  let s=shell(t,idx,zh?'標誌底色':'Logo Backgrounds',zh?'標誌只可以放喺核准底色上；斜線標示嘅組合禁止使用。':'The mark may only sit on approved grounds; slashed combinations are forbidden.');
+  const pill=(x,y,bg,f,slash,stroke)=>{
+    let p=`<rect x="${x}" y="${y}" width="320" height="116" rx="58" fill="${bg}"${stroke?` stroke="${mutOf(t)}" stroke-width="1.2"`:''}/>`+logoImg(x+160,y+58,118,f);
+    if(slash)p+=`<line x1="${x+20}" y1="${y+98}" x2="${x+300}" y2="${y+18}" stroke="#C62F2F" stroke-width="5" stroke-linecap="round"/>`;
+    return p;
+  };
+  const rows=[
+    [zh?'單色版本':'Monochrome',[['#FFFFFF','monoB',false,true],['#1A1A1A','monoW',false,false],['#B9B9B9','monoW',false,false]]],
+    [zh?'品牌色底':'Colour Background',[[pal.primary,'monoW',false,false],[pal.secondary,'monoW',false,false],[pal.accent,ciOn(pal.accent)==='#FFFFFF'?'monoW':'monoB',false,false]]],
+    [zh?'禁止使用':'Forbidden',[[shift(pal.primary,0,-.3,.3),'monoW',true,false],[pal.paper,null,true,false],[shift(pal.accent,0,-.35,.32),'monoW',true,false]]]
+  ];
+  rows.forEach((r,i)=>{
+    const y=292+i*168;
+    s+=txt(70,y-14,r[0],20,ink,t.body,800);
+    r[1].forEach((c,j)=>{s+=pill(70+j*360,y,c[0],c[1],c[2],c[3])});
+  });
+  return s;
+}
+/* 11 · Chinese logo usage */
+function pageChineseLogo(t,idx){
+  const zh=lang==='zh',ink=inkOf(t),acc=accOf(t);
+  const hasCJK=/[\u4e00-\u9fff]/.test(state.name);
+  const cnName=hasCJK?state.name:'品牌名稱';
+  let s=shell(t,idx,zh?'中文標誌使用':'Chinese Logo Usage',zh?'中文名稱與標誌嘅組合方式：橫排為主，直排用於招牌同窄版面。':'How the Chinese name locks up with the mark: horizontal first, vertical for signage and narrow layouts.');
+  /* horizontal lockup */
+  s+=`<rect x="70" y="285" width="660" height="215" fill="${t.id==='poster'?'#FFFFFF':pal.paper}"/>`
+    +logoImg(225,392,190)
+    +`<line x1="355" y1="325" x2="355" y2="460" stroke="${acc}" stroke-width="3"/>`
+    +txt(390,408,cnName,fitSize(cnName,300,64),'#1A1A1A','Noto Sans TC',700)
+    +txt(392,452,state.name.toUpperCase(),17,mutOf(t),t.mono,600,'start','0.18em')
+    +capLabel(t,70,532,zh?'橫排組合（主要）':'Horizontal lockup (primary)');
+  /* vertical lockup */
+  s+=`<rect x="790" y="285" width="380" height="430" fill="${pal.primary}"/>`
+    +logoImg(980,400,170,'monoW');
+  const chars=cnName.split('').slice(0,4);
+  chars.forEach((ch,i)=>{s+=txt(980,552+i*50,ch,44,'#FFFFFF','Noto Sans TC',700,'middle')});
+  s+=capLabel(t,790,748,zh?'直排組合（招牌）':'Vertical lockup (signage)');
+  /* spacing rules */
+  s+=txt(70,600,zh?'間距規則':'Spacing rules',26,ink,t.disp,t.dispW)
+    +para(70,650,zh?'標誌與中文名稱之間保留 1x 間距（x = 標誌高度四分之一）；中文名稱字距保持字級嘅 8%，唔好拉伸或加描邊。直排時每字間距一致，標誌置頂置中。':'Keep 1x between mark and Chinese name (x = quarter of mark height); letter-spacing at 8% of type size; never stretch or outline. In vertical lockups, keep even character spacing with the mark centred on top.',20,ink,t.body,62,32);
+  return s;
+}
+/* 13 · Tagline */
+function pageTagline(t,idx){
+  const zh=lang==='zh',ink=inkOf(t),acc=accOf(t);
+  let s=shell(t,idx,zh?'標語':'Tagline');
+  const tag=state.tag||state.name;
+  s+=logoImg(170,360,150)
+    +wrap(tag,20).slice(0,3).map((l,i)=>txt(70,540+i*96,l,fitSize(l,1060,84),ink,t.disp,t.dispW,'start',t.ls)).join('')
+    +`<rect x="74" y="${560+Math.min(3,wrap(tag,20).length)*96-56}" width="340" height="10" fill="${acc}"/>`
+    +para(70,800,zh?'標語用於封面、招牌同主要宣傳位置，永遠同標誌保持安全距離，唔好改字或加標點。':'The tagline appears on covers, signage and hero placements, always with clear space, never reworded or repunctuated.',19,mutOf(t),t.body,92,29);
+  return s;
+}
+/* 16 · Graphic element */
+function pageGraphic(t,idx){
+  const zh=lang==='zh',ink=inkOf(t),acc=accOf(t);
+  let s=shell(t,idx,zh?'圖形元素':'Graphic Element',zh?'由標誌幾何延伸嘅輔助圖形：圓、弧、條，用於版面裝飾同分隔。':'Supporting shapes drawn from the mark’s geometry: circles, arcs and bars for layout and dividers.');
+  const cells=[
+    [`<circle cx="240" cy="420" r="105" fill="${pal.primary}"/><circle cx="300" cy="380" r="52" fill="${pal.secondary}"/>`,zh?'圓形組合':'Circle pair'],
+    [`<path d="M140 525 A105 105 0 0 1 350 525 Z" fill="${pal.accent}"/><rect x="140" y="525" width="210" height="14" fill="${pal.ink}"/>`,zh?'半圓弧':'Semicircle arc'],
+    [`<rect x="95" y="340" width="300" height="42" fill="${pal.primary}"/><rect x="95" y="402" width="210" height="42" fill="${pal.secondary}"/><rect x="95" y="464" width="130" height="42" fill="${pal.accent}"/>`,zh?'比例條':'Proportion bars']
+  ];
+  cells.forEach((c,i)=>{
+    const x=70+i*375;
+    s+=`<rect x="${x}" y="285" width="345" height="300" fill="${t.id==='poster'?'#FFFFFF':pal.paper}"/>`
+      +`<g transform="translate(${x-70} 0)">${c[0]}</g>`+capLabel(t,x,622,c[1]);
+  });
+  s+=txt(70,690,zh?'使用示範':'In use',26,ink,t.disp,t.dispW)
+    +`<rect x="70" y="720" width="1100" height="64" fill="${pal.primary}"/>`
+    +logoImg(150,752,64,'monoW')
+    +txt(205,762,state.name,26,'#FFFFFF',t.disp,t.dispW)
+    +`<circle cx="1080" cy="752" r="26" fill="${pal.secondary}"/><path d="M950 784 A32 32 0 0 1 1014 784 Z" fill="${pal.accent}"/>`;
+  return s;
+}
+/* 17 · Pattern */
+function pagePattern(t,idx){
+  const zh=lang==='zh',ink=inkOf(t);
+  let s=shell(t,idx,zh?'圖案':'Pattern',zh?'標誌重複平鋪成品牌圖案，用於包裝、內頁同背景；保持間距一致，唔好改色。':'The mark tiled as a brand pattern for packaging, liners and backgrounds; keep spacing even, never recolour.');
+  const tile=(x0,y0,w,h,bg,f,cols,rows,sz)=>{
+    let p=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${bg}"/>`;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const cx=x0+(c+0.5)*(w/cols),cy=y0+(r+0.5)*(h/rows);
+      p+=`<g transform="rotate(${(r+c)%2?180:0} ${cx} ${cy})">${logoImg(cx,cy,sz,f)}</g>`;
+    }
+    return p;
+  };
+  s+=tile(70,285,660,430,pal.paper,null,5,4,86)+capLabel(t,70,748,zh?'彩色圖案':'Colour pattern')
+    +tile(770,285,400,205,pal.primary,'monoW',4,2,64)+capLabel(t,770,522,zh?'反白圖案':'Reversed pattern')
+    +tile(770,560,400,155,'#1A1A1A','monoW',5,2,52)+capLabel(t,770,748,zh?'單色圖案':'Mono pattern');
+  return s;
+}
+/* 19 · Stationery */
+function pageStationery(t,idx){
+  const zh=lang==='zh';
+  let s=shell(t,idx,zh?'文具':'Stationery',zh?'名片與信紙：標誌、顏色同字體保持一致。':'Business card and letterhead: one mark, one palette, one type system.')+gradDefs();
+  if(isCI(t))s+=`<rect x="0" y="245" width="${W}" height="545" fill="#EFEFEF"/>`;
+  /* card back + front */
+  s+=`<g transform="rotate(3 400 520)" filter="url(#cardSh)"><rect x="190" y="400" width="440" height="248" rx="12" fill="url(#gSign)"/></g>`
+    +`<g transform="rotate(3 400 520)">`+logoImg(470,500,118,'monoW')
+    +txt(470,596,state.name,fitSize(state.name,280,24),'#FFFFFF',t.disp,t.dispW,'middle',t.ls)+`</g>`
+    +`<g transform="rotate(-4 310 430)" filter="url(#cardSh)"><rect x="90" y="305" width="440" height="248" rx="12" fill="url(#gCard)"/></g>`
+    +`<g transform="rotate(-4 310 430)"><rect x="90" y="305" width="440" height="13" rx="6" fill="${pal.primary}"/>`
+    +logoImg(180,420,112)
+    +txt(126,510,state.name,fitSize(state.name,380,29),'#17191D',t.disp,t.dispW,'start',t.ls)
+    +txt(126,536,state.tag,16,'#6B7078',t.body,400)
+    +txt(500,362,'hello@'+state.name.toLowerCase().replace(/[^a-z0-9]+/g,'')+'.com',13,'#8A8F98',t.mono,400,'end')
+    +txt(500,384,'+853 6800 0000',13,'#8A8F98',t.mono,400,'end')+`</g>`
+    +capLabel(t,70,720,zh?'名片（正／背面）':'Business card — front & back');
+  /* letterhead */
+  s+=`<g transform="rotate(-1.4 880 520)" filter="url(#cardSh)"><rect x="730" y="300" width="300" height="420" fill="url(#gPaper)"/></g>`
+    +`<g transform="rotate(-1.4 880 520)">`
+    +logoImg(786,362,62)
+    +txt(830,356,state.name,fitSize(state.name,180,19),'#17191D',t.disp,t.dispW)
+    +txt(830,380,state.tag,12.5,'#8A8F98',t.body,400)
+    +`<rect x="756" y="402" width="248" height="3" fill="${pal.primary}"/>`
+    +[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="756" y="${430+i*24}" width="${248-(i%3)*52}" height="7" rx="3" fill="#C9CED6"/>`).join('')
+    +txt(756,694,'hello@'+state.name.toLowerCase().replace(/[^a-z0-9]+/g,'')+'.com',11.5,'#8A8F98',t.mono,400)+`</g>`
+    +capLabel(t,730,756,zh?'信紙':'Letterhead');
+  /* envelope strip */
+  s+=`<g filter="url(#cardSh)"><rect x="250" y="742" width="440" height="62" rx="6" fill="url(#gPaper)"/></g>`
+    +`<path d="M250 742 L470 794 L690 742" fill="none" stroke="#D5D9DE" stroke-width="2"/>`
+    +logoImg(300,773,44)+txt(332,781,state.name,fitSize(state.name,300,17),'#17191D',t.disp,t.dispW);
+  return s;
+}
+/* 20 · Packaging */
+function pagePackaging(t,idx){
+  const zh=lang==='zh';
+  let s=shell(t,idx,zh?'包裝':'Packaging',zh?'紙杯、膠杯與紙袋：標誌置中，品牌色做主調。':'Paper cup, plastic cup and paper bag: mark centred, brand colour leading.')+gradDefs();
+  if(isCI(t))s+=`<rect x="0" y="245" width="${W}" height="545" fill="#EFEFEF"/>`;
+  /* paper cup */
+  s+=`<ellipse cx="270" cy="742" rx="130" ry="16" fill="#101418" opacity="0.16"/>`
+    +`<path d="M170 330 L370 330 L342 730 L198 730 Z" fill="url(#gCup)" filter="url(#cardSh)"/>`
+    +`<path d="M170 330 L370 330 L366 386 L174 386 Z" fill="#000000" opacity="0.06"/>`
+    +`<path d="M182 452 L358 452 L348 618 L192 618 Z" fill="url(#gSleeve)"/>`
+    +`<path d="M182 452 L358 452 L356 478 L184 478 Z" fill="#FFFFFF" opacity="0.14"/>`
+    +logoImg(270,522,104,'monoW')
+    +txt(270,592,state.name,fitSize(state.name,150,17),'#FFFFFF',t.disp,t.dispW,'middle')
+    +`<rect x="158" y="300" width="224" height="34" rx="10" fill="#2B2F36"/>`
+    +`<rect x="158" y="300" width="224" height="10" rx="5" fill="#FFFFFF" opacity="0.18"/>`
+    +`<rect x="238" y="282" width="64" height="22" rx="8" fill="#3A3F46"/>`
+    +capLabel(t,150,786,zh?'紙杯':'Paper cup');
+  /* plastic cup */
+  s+=`<ellipse cx="620" cy="742" rx="120" ry="15" fill="#101418" opacity="0.16"/>`
+    +`<path d="M640 300 L668 300 L640 470 L620 470 Z" fill="${pal.accent}"/>`
+    +`<path d="M640 300 L668 300 L664 340 L636 340 Z" fill="#FFFFFF" opacity="0.25"/>`
+    +`<path d="M520 392 L720 392 L692 730 L548 730 Z" fill="url(#gDrink)"/>`
+    +[0,1,2,3,4].map(i=>`<rect x="${556+(i%3)*52}" y="${440+Math.floor(i/3)*70}" width="40" height="40" rx="9" fill="#FFFFFF" opacity="0.5" transform="rotate(${i*17-20} ${576+(i%3)*52} ${460+Math.floor(i/3)*70})"/>`).join('')
+    +`<path d="M520 392 L720 392 L692 730 L548 730 Z" fill="url(#gPlastic)"/>`
+    +`<path d="M545 400 L575 400 L560 720 L552 720 Z" fill="#FFFFFF" opacity="0.35"/>`
+    +`<ellipse cx="620" cy="392" rx="104" ry="17" fill="#E9F0F3" opacity="0.9"/>`
+    +`<ellipse cx="620" cy="390" rx="104" ry="17" fill="none" stroke="#C4D2DA" stroke-width="3"/>`
+    +logoImg(620,580,96,'monoW')
+    +txt(620,652,state.name,fitSize(state.name,140,16),'#FFFFFF',t.disp,t.dispW,'middle')
+    +capLabel(t,510,786,zh?'膠杯':'Plastic cup');
+  /* paper bag */
+  s+=`<ellipse cx="980" cy="742" rx="150" ry="16" fill="#101418" opacity="0.16"/>`
+    +`<path d="M916 400 a40 52 0 0 1 80 0 M984 400 a40 52 0 0 1 80 0" fill="none" stroke="${shift(pal.primary,0,0,-.12)}" stroke-width="10"/>`
+    +`<g filter="url(#cardSh)"><path d="M852 396 L1108 396 L1128 730 L832 730 Z" fill="url(#gBag)"/></g>`
+    +`<path d="M852 396 L1108 396 L1112 448 L848 448 Z" fill="#000000" opacity="0.10"/>`
+    +`<path d="M896 448 L886 730 M1064 448 L1074 730" stroke="#000000" stroke-width="20" opacity="0.05" fill="none"/>`
+    +`<path d="M848 436 L1112 436" stroke="#000000" stroke-width="1.6" stroke-dasharray="6 5" opacity="0.25"/>`
+    +logoImg(980,566,150)
+    +txt(980,668,state.name,fitSize(state.name,220,22),'#2A2D31',t.disp,t.dispW,'middle')
+    +txt(980,696,state.tag,14,'#5A5E64',t.body,400,'middle')
+    +capLabel(t,850,786,zh?'紙袋':'Paper bag');
+  return s;
+}
+/* 21 · Uniform / merch */
+function pageMerch(t,idx){
+  const zh=lang==='zh',S=pal.secondary;
+  let s=shell(t,idx,zh?'制服與周邊':'Uniform & Merch',zh?'制服與周邊產品：標誌位置固定，唔好加其他圖案。':'Uniform and merch: fixed logo placement, no extra artwork.')+gradDefs();
+  if(isCI(t))s+=`<rect x="0" y="245" width="${W}" height="545" fill="#EFEFEF"/>`;
+  /* tee */
+  s+=`<g filter="url(#cardSh)"><path d="M190 356 L272 318 Q330 356 388 318 L470 356 L536 462 L452 498 L452 716 L208 716 L208 498 L124 462 Z" fill="url(#gTee)"/></g>`
+    +`<path d="M272 318 Q330 356 388 318 Q330 338 272 318 Z" fill="${shift(S,0,0,-.2)}"/>`
+    +`<path d="M272 318 Q330 356 388 318" fill="none" stroke="${shift(S,0,0,-.24)}" stroke-width="9"/>`
+    +`<path d="M248 430 Q268 570 256 716 M412 430 Q392 570 404 716" stroke="#000000" stroke-width="34" stroke-linecap="round" opacity="0.045" fill="none"/>`
+    +`<path d="M208 498 L124 462 M452 498 L536 462" stroke="#000000" stroke-width="12" opacity="0.08"/>`
+    +logoImg(330,540,150,'monoW')
+    +txt(330,650,state.name,fitSize(state.name,220,21),'#FFFFFF',t.disp,t.dispW,'middle')
+    +capLabel(t,124,762,zh?'制服 T 恤':'Staff tee');
+  /* cap */
+  s+=`<ellipse cx="760" cy="520" rx="170" ry="18" fill="#101418" opacity="0.15"/>`
+    +`<path d="M612 500 A148 118 0 0 1 908 500 Z" fill="url(#gSleeve)" filter="url(#cardSh)"/>`
+    +`<path d="M760 384 L760 500 M672 404 Q700 460 696 500 M848 404 Q820 460 824 500" stroke="#000000" stroke-width="3" opacity="0.18" fill="none"/>`
+    +`<ellipse cx="760" cy="382" rx="20" ry="10" fill="${shift(pal.primary,0,0,-.18)}"/>`
+    +`<path d="M588 500 Q760 452 958 500 Q760 540 588 500 Z" fill="${shift(pal.primary,0,0,-.14)}"/>`
+    +`<path d="M588 500 Q760 452 958 500" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.2"/>`
+    +logoImg(760,452,86,'monoW')
+    +capLabel(t,612,762,zh?'帽':'Cap');
+  /* apron */
+  s+=`<path d="M1032 330 Q1080 300 1128 330" fill="none" stroke="${shift(pal.primary,0,0,-.1)}" stroke-width="9"/>`
+    +`<g filter="url(#cardSh)"><path d="M1000 340 L1160 340 L1180 716 L980 716 Z" fill="url(#gSleeve)"/></g>`
+    +`<path d="M1000 340 L1160 340 L1164 410 L996 410 Z" fill="#000000" opacity="0.12"/>`
+    +`<rect x="1018" y="560" width="124" height="104" rx="8" fill="#000000" opacity="0.14"/>`
+    +`<path d="M1018 560 L1142 560" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 5" opacity="0.5"/>`
+    +logoImg(1080,486,104,'monoW')
+    +capLabel(t,980,762,zh?'圍裙':'Apron');
+  /* tote small bottom centre */
+  s+=`<path d="M640 640 a30 38 0 0 1 60 0 M716 640 a30 38 0 0 1 60 0" fill="none" stroke="#A99C80" stroke-width="8"/>`
+    +`<g filter="url(#cardSh)"><path d="M612 636 L804 636 L818 780 L598 780 Z" fill="url(#gTote)"/></g>`
+    +`<path d="M612 636 L804 636 L807 662 L609 662 Z" fill="#000000" opacity="0.08"/>`
+    +logoImg(708,716,76)
+    +capLabel(t,612,816,zh?'手提袋':'Tote bag');
+  return s;
+}
+/* 22 · Signage day + night */
+function storefront(t,x,y,w,h,night){
+  const zh=lang==='zh';
+  let s='';
+  if(night){
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#gNight)"/>`;
+    for(let r=0;r<2;r++)for(let c=0;c<6;c++)
+      s+=`<rect x="${x+24+c*(w-48)/6}" y="${y+18+r*42}" width="${(w-48)/6-22}" height="28" fill="${(r*6+c)%4?'#0D1118':'#F4C95D'}" opacity="${(r*6+c)%4?0.9:0.85}"/>`;
+    s+=`<g filter="url(#glowSign)"><rect x="${x}" y="${y+h*0.46}" width="${w}" height="${h*0.2}" fill="${pal.primary}"/></g>`
+      +logoImg(x+58,y+h*0.56,50,'monoW')
+      +txt(x+96,y+h*0.56+13,state.name,fitSize(state.name,w-130,32),'#FFFFFF',t.disp,t.dispW,'start',t.ls)
+      +`<rect x="${x+24}" y="${y+h*0.7}" width="${w-48}" height="${h*0.24}" fill="#2E3D4D"/>`
+      +`<path d="M${x+90} ${y+h*0.7} L${x+180} ${y+h*0.7} L${x+110} ${y+h*0.94} L${x+40} ${y+h*0.94} Z" fill="#FFE9B0" opacity="0.35"/>`
+      +[0.28,0.52,0.76].map(f=>`<rect x="${x+w*f}" y="${y+h*0.7}" width="5" height="${h*0.24}" fill="#0D1118"/>`).join('');
+  }else{
+    s+=`<g filter="url(#softSh2)"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#gWall)"/></g>`;
+    for(let r=0;r<2;r++)for(let c=0;c<6;c++)
+      s+=`<rect x="${x+24+c*(w-48)/6}" y="${y+18+r*42}" width="${(w-48)/6-22}" height="28" fill="#171B20" opacity="${(r+c)%3?0.85:0.45}"/><rect x="${x+24+c*(w-48)/6}" y="${y+18+r*42}" width="${(w-48)/6-22}" height="7" fill="#FFFFFF" opacity="0.07"/>`;
+    s+=`<rect x="${x}" y="${y+h*0.46}" width="${w}" height="${h*0.2}" fill="url(#gSign)"/>`
+      +`<rect x="${x}" y="${y+h*0.46}" width="${w}" height="3" fill="#FFFFFF" opacity="0.22"/>`
+      +logoImg(x+58,y+h*0.56,50,'monoW')
+      +txt(x+96,y+h*0.56+13,state.name,fitSize(state.name,w-130,32),'#FFFFFF',t.disp,t.dispW,'start',t.ls)
+      +`<rect x="${x+24}" y="${y+h*0.7}" width="${w-48}" height="${h*0.24}" fill="url(#gGlass)"/>`
+      +`<path d="M${x+110} ${y+h*0.7} L${x+200} ${y+h*0.7} L${x+130} ${y+h*0.94} L${x+60} ${y+h*0.94} Z" fill="#FFFFFF" opacity="0.16"/>`
+      +[0.28,0.52,0.76].map(f=>`<rect x="${x+w*f}" y="${y+h*0.7}" width="5" height="${h*0.24}" fill="#14181D"/>`).join('');
+  }
+  return s;
+}
+function pageSignage(t,idx){
+  const zh=lang==='zh';
+  let s=shell(t,idx,zh?'招牌':'Signage',zh?'燈箱招牌日夜效果：夜晚發光均勻，標誌唔好加外框。':'Lightbox signage by day and night: even glow at night, no added outline around the mark.')+gradDefs();
+  s+=storefront(t,70,285,1100,235,false)+capLabel(t,70,552,zh?'日間':'Day')
+    +storefront(t,70,572,1100,222,true)+capLabel(t,70,822,zh?'夜晚（燈箱）':'Night (lightbox)');
+  return s;
+}
+
+function pageVariationsFull(t,idx){
+  if(!isCI(t))return pageVariations(t,idx);
+  const zh=lang==='zh';
+  let s=`<rect width="${W}" height="${H}" fill="#FFFFFF"/>`+ciFurniture(t,idx,T().pages[idx])
+    +txt(56,158,zh?'標誌變化版':'Logo Variations',46,'#1A1A1A',t.disp,900)
+    +para(56,202,zh?'全彩用於淺色底；單色黑用於文件；反白用於深色同品牌色底；圖示版用於頭像同 favicon。':'Full colour on light grounds; mono black for documents; reversed on dark and brand grounds; icon-only for avatars and favicons.',20,'#666666',t.body,92,30);
+  const cells=[[56,'#FFFFFF',null,zh?'全彩':'Full colour',true],[396,pal.paper,'monoB',zh?'單色黑':'Mono black',false],[736,pal.primary,'monoW',zh?'反白':'Reversed',false]];
+  cells.forEach(([x,bg,f,label,stroke])=>{
+    s+=`<rect x="${x}" y="300" width="320" height="320" rx="24" fill="${bg}"${stroke?' stroke="#D8D8D8" stroke-width="1.4"':''}/>`
+      +logoImg(x+160,460,210,f)+txt(x+160,672,label,21,'#1A1A1A',t.body,800,'middle');
+  });
+  s+=`<rect x="56" y="700" width="320" height="86" rx="43" fill="${pal.ink}"/>`+logoImg(216,743,100,'monoW')
+    +`<rect x="396" y="700" width="320" height="86" rx="43" fill="${pal.accent}"/>`+logoImg(556,743,100,'monoW')
+    +`<rect x="736" y="700" width="86" height="86" rx="20" fill="${pal.primary}"/>`+logoImg(779,743,62,'monoW')
+    +txt(842,752,zh?'圖示版':'Icon only',20,'#1A1A1A',t.body,800);
+  return s;
+}
+const pick=(gen,ci)=>(t,idx)=>isCI(t)?ci(t,idx):gen(t,idx);
+const PAGE_FNS=[
+  pick(pageCover,ciCover), pageContentsFull, pageIntro, pageKeywords,
+  pageDivider('Brand Logo','品牌標誌','The mark, its construction and rules.','標誌、結構與使用規則。'),
+  pageConcept, pageConstruction, pick(pageClearSpace,ciClearSpace), pageBackgrounds,
+  pageVariationsFull, pageChineseLogo, pick(pageColour,ciColour), pageTagline,
+  pageDivider('Typography','字體','Type system and specimens.','字體系統與樣張。'),
+  pick(pageType,ciType), pageGraphic, pagePattern,
+  pageDivider('Applications','應用','The identity in the real world.','品牌走進真實世界。'),
+  pageStationery, pagePackaging, pageMerch, pageSignage, pick(pageColophon,ciThanks)
+];
 function pageSVG(i){
   const t=tpl();
-  const fn=t.id==='ci'?CI_FNS[i]:PAGE_FNS[i];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${defs()}${fn(t,i)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${defs()}${PAGE_FNS[i](t,i)}</svg>`;
 }
 </script>
 <script>
@@ -676,10 +1106,18 @@ function render(){
   pal=buildPalette(state.primary,state.extracted);
   $('pageBox').innerHTML=pageSVG(state.page);
   $('pageTitle').textContent=T().pages[state.page];
-  $('pageCnt').textContent=lang==='zh'?`第 ${state.page+1} 頁，共 10 頁`:`Page ${state.page+1} of 10`;
-  $('thumbs').innerHTML=T().pages.map((p,i)=>
-    `<button class="thumb${i===state.page?' on':''}" data-p="${i}" aria-label="${esc(p)}">${pageSVG(i)}<span>${i+1}. ${esc(p)}</span></button>`).join('');
-  document.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>{state.page=+b.dataset.p;render()});
+  $('pageCnt').textContent=lang==='zh'?`第 ${state.page+1} 頁，共 ${NPAGES} 頁`:`Page ${state.page+1} of ${NPAGES}`;
+  const thumbKey=[state.tpl,lang,state.name,state.tag,state.primary,state.logo.length].join('|');
+  if(thumbKey!==render._tk){
+    render._tk=thumbKey;
+    $('thumbs').innerHTML=T().pages.map((p,i)=>
+      `<button class="thumb" data-p="${i}" aria-label="${esc(p)}">${pageSVG(i)}<span>${i+1}. ${esc(p)}</span></button>`).join('');
+    document.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>{state.page=+b.dataset.p;render()});
+  }
+  document.querySelectorAll('.thumb').forEach((b,i)=>{
+    b.classList.toggle('on',i===state.page);
+    if(i===state.page)b.scrollIntoView({block:'nearest',inline:'nearest'});
+  });
   $('swatches').innerHTML=pal.list.map(c=>
     `<button style="background:${c.hex}" data-hex="${c.hex}" title="${esc(lang==='zh'?c.nameZh:c.name)} ${c.hex}" aria-label="${c.hex}"></button>`).join('');
   document.querySelectorAll('#swatches button').forEach(b=>b.onclick=()=>{
@@ -709,8 +1147,8 @@ const THEMES=['white','silver','black'];
 let theme=localStorage.getItem('brandbook-theme')||'silver';
 function applyTheme(){document.body.dataset.theme=theme;localStorage.setItem('brandbook-theme',theme)}
 $('themeBtn').onclick=()=>{theme=THEMES[(THEMES.indexOf(theme)+1)%3];applyTheme()};
-$('prevBtn').onclick=()=>{state.page=(state.page+9)%10;render()};
-$('nextBtn').onclick=()=>{state.page=(state.page+1)%10;render()};
+$('prevBtn').onclick=()=>{state.page=(state.page+NPAGES-1)%NPAGES;render()};
+$('nextBtn').onclick=()=>{state.page=(state.page+1)%NPAGES;render()};
 document.addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   if(e.key==='ArrowLeft')$('prevBtn').click();
@@ -771,7 +1209,7 @@ $('pngBtn').onclick=async()=>{
   toast(lang==='zh'?'PNG 已下載':'PNG downloaded');
 };
 $('allPngBtn').onclick=()=>window.MGLPro.needPro(async()=>{
-  for(let i=0;i<10;i++){
+  for(let i=0;i<NPAGES;i++){
     const c=await renderPageCanvas(i,2480);
     download(await canvasBlob(c,'image/png'),`${slugName()}-brandbook-p${i+1}.png`);
     await new Promise(r=>setTimeout(r,350));
@@ -802,7 +1240,7 @@ function buildPDF(jpegs){
 $('pdfBtn').onclick=()=>window.MGLPro.needPro(async()=>{
   toast(lang==='zh'?'生成 PDF 中…':'Building PDF…');
   const jpegs=[];
-  for(let i=0;i<10;i++){
+  for(let i=0;i<NPAGES;i++){
     const c=await renderPageCanvas(i,2480);
     const blob=await canvasBlob(c,'image/jpeg',0.88);
     jpegs.push(new Uint8Array(await blob.arrayBuffer()));
@@ -935,8 +1373,8 @@ window.MGLPro = (function () {
 </script>
 <script>
 MGLPro.setFeatures(
- ['3 extra manual templates (Minimal Mono, Bauhaus Geometry, Dark Premium)','Full-manual PDF download (A4 landscape, 10 pages)','Export all pages as PNG','High-resolution 2480px exports'],
- ['3 款額外手冊模版（極簡等寬、包浩斯幾何、深色高級）','完整手冊 PDF 下載（A4 橫向，10 頁）','全部頁面 PNG 輸出','2480px 高清輸出']);
+ ['3 extra manual templates (Minimal Mono, Bauhaus Geometry, Dark Premium)','Full-manual PDF download (A4 landscape, 23 pages)','Export all pages as PNG','High-resolution 2480px exports'],
+ ['3 款額外手冊模版（極簡等寬、包浩斯幾何、深色高級）','完整手冊 PDF 下載（A4 橫向，23 頁）','全部頁面 PNG 輸出','2480px 高清輸出']);
 MGLPro.init();
 </script>
 </body>
