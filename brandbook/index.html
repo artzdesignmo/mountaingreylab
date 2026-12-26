@@ -131,7 +131,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- i18n ---------- */
 const I18N={
 en:{step1:'1 · Your logo',dropB:'Upload your logo',dropS:'Drag & drop or tap · PNG, JPG or SVG<br>The manual rebuilds itself instantly.',brandName:'Brand name',tagline:'Tagline',step2:'2 · Template',step3:'3 · Palette',primaryAdj:'Adjust primary colour',palNote:'Colours are extracted from your logo. Tap a swatch to copy its HEX.',step4:'4 · Export',pngBtn:'Download this page · PNG',allPngBtn:'All pages · PNG',pdfBtn:'Full manual · PDF',privacy:'Your logo never leaves this device. Everything is generated locally in your browser — no upload, no account.',copied:'Copied ',page:'Page',of:'of',
-pages:['Cover','Contents','Introduction','Keywords','Brand Logo','Design Theme','Construction','Clear Space','Logo Backgrounds','Logo Variations','Chinese Logo','Brand Colours','Tagline','Typography','Font','Graphic Element','Pattern','Applications','Stationery','Packaging','Uniform & Merch','Signage','Thank You'],
+pages:['Cover','Contents','Introduction','Keywords','Brand Logo','Design Theme','Construction','Clear Space','Logo Backgrounds','Logo Variations','Logo Lockup','Brand Colours','Tagline','Typography','Font','Graphic Element','Pattern','Applications','Stationery','Packaging','Uniform & Merch','Signage','Thank You'],
 tpls:[['Swiss Grid','Grid · Helvetica spirit'],['Editorial Serif','Magazine · serif'],['Bold Poster','Loud · oversized type'],['Minimal Mono','Quiet · monospace'],['Bauhaus Geometry','Shapes · primary play'],['Dark Premium','Black · gold foil feel'],['CI Manual','Classic guide · pill swatches']]},
 zh:{step1:'1 · 你嘅 Logo',dropB:'上載你嘅 Logo',dropS:'拖放或者撳一下 · PNG、JPG 或 SVG<br>手冊會即刻自動重建。',brandName:'品牌名稱',tagline:'標語',step2:'2 · 模版',step3:'3 · 色板',primaryAdj:'調整主色',palNote:'顏色由你嘅 Logo 自動抽取。撳色塊複製 HEX。',step4:'4 · 輸出',pngBtn:'下載呢一頁 · PNG',allPngBtn:'全部頁面 · PNG',pdfBtn:'完整手冊 · PDF',privacy:'你嘅 Logo 唔會離開呢部裝置。全部喺瀏覽器本機生成——唔上載、唔使帳戶。',copied:'已複製 ',page:'第',of:'頁，共',
 pages:['封面','目錄','簡介','性格關鍵詞','品牌標誌','設計主題','結構','安全距離','標誌底色','標誌變化版','中文標誌','品牌色彩','標語','字體','字體系統','圖形元素','圖案','應用','文具','包裝','制服與周邊','招牌','謝謝'],
@@ -842,8 +842,45 @@ function pageBackgrounds(t,idx){
   });
   return s;
 }
+/* 11 · EN: logo lockup usage (English only) */
+function pageLockupEN(t,idx){
+  const ink=inkOf(t),acc=accOf(t);
+  const latin=v=>String(v||'').replace(/[\u3400-\u9fff\uf900-\ufaff]/g,'').replace(/\s+/g,' ').trim();
+  const name=latin(state.name)||'Brand Name';
+  const tag=latin(state.tag)||'Brand tagline';
+  const origName=state.name;state.name=name;
+  let s=shell(t,idx,'Logo Lockup Usage','How the mark locks up with the name: horizontal first, stacked for square spaces, icon-only at small sizes.');
+  state.name=origName;
+  /* horizontal lockup with spacing diagram */
+  s+=`<rect x="70" y="285" width="660" height="215" fill="${t.id==='poster'?'#FFFFFF':pal.paper}"/>`
+    +`<rect x="92" y="307" width="616" height="171" fill="none" stroke="${acc}" stroke-width="1.4" stroke-dasharray="7 6"/>`
+    +logoImg(225,392,190)
+    +`<line x1="355" y1="325" x2="355" y2="460" stroke="${acc}" stroke-width="3"/>`
+    +txt(390,398,name,fitSize(name,300,54),'#1A1A1A',t.disp,t.dispW)
+    +txt(392,440,tag.toUpperCase(),15,mutOf(t),t.mono,600,'start','0.16em')
+    +txt(104,330,'x',16,acc,t.mono,700)
+    +txt(688,330,'x',16,acc,t.mono,700,'end')
+    +txt(104,468,'x',16,acc,t.mono,700)
+    +capLabel(t,70,532,'Horizontal lockup (primary)');
+  /* stacked lockup */
+  s+=`<rect x="790" y="285" width="380" height="430" fill="${pal.primary}"/>`
+    +logoImg(980,405,180,'monoW');
+  wrap(name,16).slice(0,3).forEach((l,i)=>{
+    s+=txt(980,548+i*52,l,fitSize(l,320,44),'#FFFFFF',t.disp,t.dispW,'middle');
+  });
+  s+=txt(980,548+Math.min(3,wrap(name,16).length)*52+6,tag.toUpperCase(),14,'rgba(255,255,255,.85)',t.mono,600,'middle','0.16em')
+    +capLabel(t,790,748,'Stacked lockup (square formats)');
+  /* icon-only + spacing rules */
+  s+=`<rect x="70" y="575" width="170" height="150" rx="26" fill="${pal.primary}"/>`
+    +logoImg(155,650,105,'monoW')
+    +capLabel(t,70,758,'Icon only');
+  s+=txt(285,605,'Spacing rules',26,ink,t.disp,t.dispW)
+    +para(285,650,'Keep 1x clear space on every side (x = quarter of the mark height, dashed line above). The gap between mark and name is 1x; never stretch, outline or re-space the lockup. Below 24 px, drop the name and use the icon only.',19,ink,t.body,52,30);
+  return s;
+}
 /* 11 · Chinese logo usage */
 function pageChineseLogo(t,idx){
+  if(lang!=='zh')return pageLockupEN(t,idx);
   const zh=lang==='zh',ink=inkOf(t),acc=accOf(t);
   const hasCJK=/[\u4e00-\u9fff]/.test(state.name);
   const cnName=hasCJK?state.name:'品牌名稱';
