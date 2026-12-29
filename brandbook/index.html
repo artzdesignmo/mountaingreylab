@@ -113,9 +113,9 @@ section.stage{padding:22px;display:flex;flex-direction:column;gap:14px;min-width
   </div>
   <input type="file" id="fileIn" accept="image/png,image/jpeg,image/svg+xml,.svg" hidden>
   <label class="f" for="nameIn" data-i18n="brandName">Brand name</label>
-  <input type="text" id="nameIn" value="North Peak Studio" maxlength="40">
+  <input type="text" id="nameIn" value="" placeholder="Brand name (optional)" maxlength="40">
   <label class="f" for="tagIn" data-i18n="tagline">Tagline</label>
-  <input type="text" id="tagIn" value="Clarity, built to last." maxlength="60">
+  <input type="text" id="tagIn" value="" placeholder="Tagline (optional)" maxlength="60">
   <h2 data-i18n="step2">2 · Template</h2>
   <div class="tpl-grid" id="tplGrid"></div>
   <h2 data-i18n="step3">3 · Palette</h2>
@@ -153,11 +153,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- i18n ---------- */
 const I18N={
-en:{step1:'1 · Your logo',dropB:'Upload your logo',dropS:'Drag & drop or tap · PNG, JPG or SVG<br>The manual rebuilds itself instantly.',brandName:'Brand name',tagline:'Tagline',step2:'2 · Template',step3:'3 · Palette',primaryAdj:'Adjust primary colour',palNote:'Colours are extracted from your logo. Tap a swatch to copy its HEX.',step4:'4 · Export',pngBtn:'Download this page · PNG',allPngBtn:'All pages · PNG',pdfBtn:'Full manual · PDF',editablePdfBtn:'Editable PDF · vector text',privacy:'Your logo never leaves this device. Everything is generated locally in your browser — no upload, no account.',copied:'Copied ',page:'Page',of:'of',
-pages:['Cover','Contents','Introduction','Keywords','Brand Logo','Design Theme','Construction','Clear Space','Logo Backgrounds','Logo Variations','Logo Lockup','Brand Colours','Tagline','Typography','Font','Graphic Element','Pattern','Applications','Stationery','Packaging','Uniform & Merch','Signage','Thank You'],
+en:{step1:'1 · Your logo',dropB:'Upload your logo',dropS:'Drag & drop or tap · PNG, JPG or SVG<br>The manual rebuilds itself instantly.',brandName:'Brand name',tagline:'Tagline',namePh:'Brand name (optional)',tagPh:'Tagline (optional)',step2:'2 · Template',step3:'3 · Palette',primaryAdj:'Adjust primary colour',palNote:'Colours are extracted from your logo. Tap a swatch to copy its HEX.',step4:'4 · Export',pngBtn:'Download this page · PNG',allPngBtn:'All pages · PNG',pdfBtn:'Full manual · PDF',editablePdfBtn:'Editable PDF · vector text',privacy:'Your logo never leaves this device. Everything is generated locally in your browser — no upload, no account.',copied:'Copied ',page:'Page',of:'of',
+pages:['Cover','Contents','Introduction','Keywords','Brand Logo','Design Theme','Construction','Clear Space','Logo Backgrounds','Logo Variations','Logo Lockup','Brand Colours','Tagline','Typography','Font','Graphic Element','Pattern','Applications','Packaging','Uniform & Merch','Signage','Thank You'],
 tpls:[['Swiss Grid','Grid · Helvetica spirit'],['Editorial Serif','Magazine · serif'],['Bold Poster','Loud · oversized type'],['Minimal Mono','Quiet · monospace'],['Bauhaus Geometry','Shapes · primary play'],['Dark Premium','Black · gold foil feel'],['CI Manual','Classic guide · pill swatches']]},
-zh:{step1:'1 · 你嘅 Logo',dropB:'上載你嘅 Logo',dropS:'拖放或者撳一下 · PNG、JPG 或 SVG<br>手冊會即刻自動重建。',brandName:'品牌名稱',tagline:'標語',step2:'2 · 模版',step3:'3 · 色板',primaryAdj:'調整主色',palNote:'顏色由你嘅 Logo 自動抽取。撳色塊複製 HEX。',step4:'4 · 輸出',pngBtn:'下載呢一頁 · PNG',allPngBtn:'全部頁面 · PNG',pdfBtn:'完整手冊 · PDF',editablePdfBtn:'可編輯 PDF · 向量文字',privacy:'你嘅 Logo 唔會離開呢部裝置。全部喺瀏覽器本機生成——唔上載、唔使帳戶。',copied:'已複製 ',page:'第',of:'頁，共',
-pages:['封面','目錄','簡介','性格關鍵詞','品牌標誌','設計主題','結構','安全距離','標誌底色','標誌變化版','中文標誌','品牌色彩','標語','字體','字體系統','圖形元素','圖案','應用','文具','包裝','制服與周邊','招牌','謝謝'],
+zh:{step1:'1 · 你嘅 Logo',dropB:'上載你嘅 Logo',dropS:'拖放或者撳一下 · PNG、JPG 或 SVG<br>手冊會即刻自動重建。',brandName:'品牌名稱',tagline:'標語',namePh:'品牌名稱（可留空）',tagPh:'標語（可留空）',step2:'2 · 模版',step3:'3 · 色板',primaryAdj:'調整主色',palNote:'顏色由你嘅 Logo 自動抽取。撳色塊複製 HEX。',step4:'4 · 輸出',pngBtn:'下載呢一頁 · PNG',allPngBtn:'全部頁面 · PNG',pdfBtn:'完整手冊 · PDF',editablePdfBtn:'可編輯 PDF · 向量文字',privacy:'你嘅 Logo 唔會離開呢部裝置。全部喺瀏覽器本機生成——唔上載、唔使帳戶。',copied:'已複製 ',page:'第',of:'頁，共',
+pages:['封面','目錄','簡介','性格關鍵詞','品牌標誌','設計主題','結構','安全距離','標誌底色','標誌變化版','中文標誌','品牌色彩','標語','字體','字體系統','圖形元素','圖案','應用','包裝','制服與周邊','招牌','謝謝'],
 tpls:[['瑞士格線','格線 · 理性排版'],['編輯襯線','雜誌 · 襯線字'],['大膽海報','響亮 · 巨型字'],['極簡等寬','安靜 · 等寬字'],['包浩斯幾何','形狀 · 原色遊戲'],['深色高級','黑底 · 燙金感'],['手冊式','經典 CI · 藥丸色塊']]}
 };
 let lang=localStorage.getItem('openx-lang')||'en';
@@ -221,7 +221,7 @@ const TEMPLATES=[
 ];
 /* ---------- state ---------- */
 const seedLogo='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><path d="M20 200 L95 60 L135 130 L160 88 L220 200 Z" fill="#1D4E5F"/><circle cx="178" cy="52" r="24" fill="#E8A33D"/><path d="M95 60 L112 92 L95 104 L78 92 Z" fill="#FFFFFF"/></svg>');
-const state={logo:seedLogo,logoRatio:1,name:'North Peak Studio',tag:'Clarity, built to last.',tpl:0,page:0,extracted:['#1D4E5F','#E8A33D','#3E7C8C'],primary:'#1D4E5F'};
+const state={logo:seedLogo,logoRatio:1,name:'',tag:'',tpl:0,page:0,extracted:['#1D4E5F','#E8A33D','#3E7C8C'],primary:'#1D4E5F'};
 let pal=buildPalette(state.primary,state.extracted);
 const W=1240,H=877;
 </script>
@@ -235,7 +235,31 @@ function txt(x,y,s,size,fill,family,weight,anchor,ls,style){
   return `<text x="${x}" y="${y}" font-family="'${family}','Noto Sans TC',sans-serif" font-size="${size}" font-weight="${weight||400}" fill="${fill}" text-anchor="${anchor||'start'}"${ls?` letter-spacing="${ls}"`:''}${style?` style="${style}"`:''}>${esc(s)}</text>`;
 }
 function wrap(s,max){const words=String(s).split(/\s+/);const lines=[];let cur='';for(const w of words){if((cur+' '+w).trim().length>max&&cur){lines.push(cur);cur=w}else cur=(cur+' '+w).trim()}if(cur)lines.push(cur);return lines}
-function para(x,y,s,size,fill,family,max,lh,weight){return wrap(s,max).map((l,i)=>txt(x,y+i*lh,l,size,fill,family,weight||400)).join('')}
+/* Body copy renders at half size (reference-manual tiny text); pass keep=true for specimens. */
+function charW(ch,size){
+  if(/[\u3400-\u9fff\uf900-\ufaff]/.test(ch))return size;
+  if(ch===' ')return size*0.28;
+  if(/[A-Z]/.test(ch))return size*0.64;
+  if(/[0-9]/.test(ch))return size*0.56;
+  if(/[.,;:!?'"’“”()\-]/.test(ch))return size*0.32;
+  return size*0.5;
+}
+function wrapBody(s,widthPx,size){
+  const tokens=String(s).match(/[\u3400-\u9fff\uf900-\ufaff]|[^\s\u3400-\u9fff\uf900-\ufaff]+|\s+/g)||[];
+  const lines=[];let cur='',curW=0;
+  for(const tok of tokens){
+    const tw=[...tok].reduce((a,c)=>a+charW(c,size),0);
+    if(cur&&curW+tw>widthPx&&tok.trim()){lines.push(cur.trimEnd());cur=tok.trimStart();curW=[...cur].reduce((a,c)=>a+charW(c,size),0)}
+    else{cur+=tok;curW+=tw}
+  }
+  if(cur.trim())lines.push(cur.trim());
+  return lines;
+}
+function para(x,y,s,size,fill,family,max,lh,weight,keep){
+  if(keep)return wrap(s,max).map((l,i)=>txt(x,y+i*lh,l,size,fill,family,weight||400)).join('');
+  const bs=Math.max(8,size/2),widthPx=max*size*0.5,blh=bs*1.6;
+  return wrapBody(s,widthPx,bs).map((l,i)=>txt(x,y+i*blh,l,bs,fill,family,weight||400)).join('');
+}
 function logoImg(cx,cy,w,filter,extra){
   const h=w/state.logoRatio;
   return `<image href="${state.logo}" x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"${filter?` filter="url(#${filter})"`:''}${extra||''}/>`;
@@ -256,7 +280,7 @@ function furniture(t,idx,title){
   if(t.rule==='hair')s+=`<line x1="70" y1="76" x2="1170" y2="76" stroke="${t.mut}" stroke-width="1"/>`;
   if(t.rule==='gold')s+=`<line x1="70" y1="76" x2="1170" y2="76" stroke="#C9A45C" stroke-width="1.4"/>`;
   if(t.rule==='shapes')s+=`<circle cx="92" cy="66" r="17" fill="${pal.accent}"/><rect x="118" y="49" width="34" height="34" fill="${pal.primary}"/><path d="M162 83 L180 49 L198 83 Z" fill="${pal.secondary}"/>`;
-  s+=txt(t.rule==='shapes'?222:70,52,(t.upper?state.name.toUpperCase():state.name),15,t.mut,t.mono,600,'start','0.14em');
+  if(hasName())s+=txt(t.rule==='shapes'?222:70,52,(t.upper?state.name.toUpperCase():state.name),15,t.mut,t.mono,600,'start','0.14em');
   s+=txt(1170,52,(lang==='zh'?'品牌形象手冊':'BRAND IDENTITY MANUAL'),15,t.mut,t.mono,600,'end','0.14em');
   const folio=t.folio==='roman'?['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI','XXII','XXIII'][idx]:String(idx+1).padStart(2,'0');
   if(t.folio==='big')s+=txt(1170,845,folio,54,acc,t.disp,t.dispW,'end');
@@ -269,6 +293,8 @@ function head(t,title,sub){
   return txt(70,168,t.upper?title.toUpperCase():title,t.id==='poster'?64:52,ink,t.disp,t.dispW,'start',t.ls)
     +(sub?para(70,212,sub,21,t.mut,t.body,86,30):'');
 }
+const hasName=()=>!!state.name.trim();
+const hasTag=()=>!!state.tag.trim();
 const L={
  cover:()=>lang==='zh'?'品牌形象手冊':'Brand Identity Manual',
  idea:()=>lang==='zh'?'品牌理念':'The Idea',
@@ -277,30 +303,32 @@ const L={
 function pageCover(t){
   const ink=inkOn(t),acc=accentOn(t);let s=`<rect width="${W}" height="${H}" fill="${pageBg(t)}"/>`;
   if(t.cover==='grid'){
-    s+=`<rect x="70" y="70" width="1100" height="10" fill="${ink}"/>`+logoImg(300,360,300)
-      +txt(70,620,state.name.toUpperCase(),72,ink,t.disp,t.dispW,'start',t.ls)
-      +txt(70,678,state.tag,27,pal.primary,t.body,500)
+    s+=`<rect x="70" y="70" width="1100" height="10" fill="${ink}"/>`+logoImg(300,(hasName()||hasTag())?360:420,(hasName()||hasTag())?300:360)
+      +(hasName()?txt(70,620,state.name.toUpperCase(),72,ink,t.disp,t.dispW,'start',t.ls):'')
+      +(hasTag()?txt(70,hasName()?678:640,state.tag,27,pal.primary,t.body,500):'')
       +txt(70,790,L.cover().toUpperCase(),20,t.mut,t.mono,600,'start','0.22em')
       +txt(1170,790,String(new Date().getFullYear()),20,t.mut,t.mono,600,'end');
   }else if(t.cover==='centre'){
     s+=`<rect x="46" y="46" width="${W-92}" height="${H-92}" fill="none" stroke="${acc}" stroke-width="1.4"/>`
-      +logoImg(620,320,270)
-      +txt(620,540,state.name,64,ink,t.disp,t.dispW,'middle',t.ls)
-      +`<line x1="520" y1="578" x2="720" y2="578" stroke="${acc}" stroke-width="2"/>`
-      +txt(620,630,state.tag,25,t.mut,t.body,400,'middle')
+      +logoImg(620,(hasName()||hasTag())?320:400,(hasName()||hasTag())?270:330)
+      +(hasName()?txt(620,540,state.name,64,ink,t.disp,t.dispW,'middle',t.ls):'')
+      +((hasName()||hasTag())?`<line x1="520" y1="578" x2="720" y2="578" stroke="${acc}" stroke-width="2"/>`:'')
+      +(hasTag()?txt(620,630,state.tag,25,t.mut,t.body,400,'middle'):'')
       +txt(620,762,L.cover().toUpperCase(),18,t.mut,t.mono,600,'middle','0.3em');
   }else if(t.cover==='loud'){
-    s+=`<circle cx="1020" cy="180" r="260" fill="${pal.accent}"/>`+logoImg(300,300,330,'monoW')
+    s+=`<circle cx="1020" cy="180" r="260" fill="${pal.accent}"/>`+logoImg(300,hasName()?300:420,hasName()?330:420,'monoW')
       +wrap(state.name.toUpperCase(),12).map((l,i)=>txt(66,600+i*104,l,96,'#FFFFFF',t.disp,t.dispW)).join('')
-      +txt(70,830,(L.cover()+' · '+state.tag).toUpperCase(),21,'rgba(255,255,255,.85)',t.mono,600,'start','0.12em');
+      +txt(70,830,(L.cover()+(hasTag()?' · '+state.tag:'')).toUpperCase(),21,'rgba(255,255,255,.85)',t.mono,600,'start','0.12em');
   }else if(t.cover==='quiet'){
-    s+=logoImg(620,330,210)+txt(620,520,state.name,40,ink,t.disp,t.dispW,'middle')
-      +txt(620,566,state.tag,19,t.mut,t.body,400,'middle')
+    s+=logoImg(620,(hasName()||hasTag())?330:410,(hasName()||hasTag())?210:280)
+      +(hasName()?txt(620,520,state.name,40,ink,t.disp,t.dispW,'middle'):'')
+      +(hasTag()?txt(620,hasName()?566:540,state.tag,19,t.mut,t.body,400,'middle'):'')
       +txt(620,790,(L.cover()+' — '+new Date().getFullYear()).toLowerCase(),15,t.mut,t.mono,400,'middle','0.18em');
   }else if(t.cover==='shapes'){
     s+=`<circle cx="1010" cy="640" r="190" fill="${pal.accent}"/><rect x="830" y="90" width="230" height="230" fill="${pal.primary}"/><path d="M120 760 L300 470 L480 760 Z" fill="${pal.secondary}"/>`
-      +logoImg(330,300,300)+txt(70,560,state.name.toUpperCase(),66,ink,t.disp,t.dispW,'start',t.ls)
-      +txt(70,616,state.tag,26,t.mut,t.body,500)+txt(70,790,L.cover().toUpperCase(),19,t.mut,t.mono,600,'start','0.22em');
+      +logoImg(330,(hasName()||hasTag())?300:390,(hasName()||hasTag())?300:370)
+      +(hasName()?txt(70,560,state.name.toUpperCase(),66,ink,t.disp,t.dispW,'start',t.ls):'')
+      +(hasTag()?txt(70,hasName()?616:590,state.tag,26,t.mut,t.body,500):'')+txt(70,790,L.cover().toUpperCase(),19,t.mut,t.mono,600,'start','0.22em');
   }
   return s;
 }
@@ -314,7 +342,7 @@ function pageContents(t,idx){
   });
   s+=`<rect x="70" y="640" width="1100" height="150" fill="${t.id==='poster'?'rgba(255,255,255,.14)':pal.paper}"/>`
     +txt(104,692,L.idea().toUpperCase(),17,acc,t.mono,600,'start','0.2em')
-    +para(104,732,lang==='zh'?`${state.name} 以清晰、可靠、經得起時間考驗嘅設計說話。每一個接觸點——由招牌到螢幕——都應該一眼認得出，感覺一致。`:`${state.name} speaks with clarity and confidence. Every touchpoint — from signage to screen — should be recognisable at a glance and feel unmistakably consistent.`,21,ink,t.body,92,31);
+    +para(104,732,lang==='zh'?`${hasName()?state.name+' ':''}以清晰、可靠、經得起時間考驗嘅設計說話。每一個接觸點——由招牌到螢幕——都應該一眼認得出，感覺一致。`:`${hasName()?state.name+' speaks':'Speaking'} with clarity and confidence. Every touchpoint — from signage to screen — should be recognisable at a glance and feel unmistakably consistent.`,21,ink,t.body,92,31);
   return s;
 }
 function pagePrimary(t,idx){
@@ -322,7 +350,7 @@ function pagePrimary(t,idx){
   let s=`<rect width="${W}" height="${H}" fill="${pageBg(t)}"/>`+furniture(t,idx,T().pages[idx])
     +head(t,lang==='zh'?'主 Logo':'Primary Logo',lang==='zh'?'主標誌係品牌最重要嘅資產。永遠使用原檔，唔好重畫、拉伸或加效果。':'The primary mark is the brand’s most valuable asset. Always use the master artwork — never redraw, stretch or decorate it.');
   s+=`<rect x="270" y="290" width="700" height="400" fill="${t.id==='dark'?'#FFFFFF':(t.id==='poster'?'#FFFFFF':pal.paper)}"/>`+logoImg(620,490,380)
-    +txt(620,752,state.name,30,ink,t.disp,t.dispW,'middle')+txt(620,788,state.tag,18,t.mut,t.body,400,'middle');
+    +(hasName()?txt(620,752,state.name,30,ink,t.disp,t.dispW,'middle'):'')+(hasTag()?txt(620,788,state.tag,18,t.mut,t.body,400,'middle'):'');
   return s;
 }
 function pageVariations(t,idx){
@@ -392,7 +420,7 @@ function pageType(t,idx){
   let s=`<rect width="${W}" height="${H}" fill="${pageBg(t)}"/>`+furniture(t,idx,T().pages[idx])
     +head(t,lang==='zh'?'字體':'Typography');
   s+=txt(70,300,(lang==='zh'?'標題字體':'DISPLAY')+' — '+t.disp,17,acc,t.mono,600,'start','0.16em')
-    +txt(70,392,state.name,76,ink,t.disp,t.dispW,'start',t.ls)
+    +txt(70,392,hasName()?state.name:'Aa',76,ink,t.disp,t.dispW,'start',t.ls)
     +txt(70,452,'AaBbCcDdEeFfGg 0123456789',34,ink,t.disp,t.dispW)
     +`<line x1="70" y1="500" x2="1170" y2="500" stroke="${t.mut}" stroke-width="0.8"/>`
     +txt(70,552,(lang==='zh'?'內文字體':'TEXT')+' — '+t.body,17,acc,t.mono,600,'start','0.16em')
@@ -498,17 +526,19 @@ function pageApps(t,idx){
 function pageColophon(t,idx){
   const ink=inkOn(t),acc=accentOn(t);
   let s=`<rect width="${W}" height="${H}" fill="${pageBg(t)}"/>`+furniture(t,idx,T().pages[idx]);
-  s+=logoImg(620,330,200)+txt(620,500,state.name,44,ink,t.disp,t.dispW,'middle',t.ls)
-    +txt(620,548,state.tag,21,t.mut,t.body,400,'middle')
-    +`<line x1="520" y1="592" x2="720" y2="592" stroke="${acc}" stroke-width="2"/>`
-    +txt(620,648,(L.cover()+' · Version 1.0 · '+new Date().getFullYear()),18,t.mut,t.mono,600,'middle','0.14em')
-    +para(370,700,lang==='zh'?'本手冊由標誌自動生成。顏色同字體規格以本文件為準；如有疑問，請聯絡品牌負責人。':'This manual was generated from the master logo. Colour and type specifications in this document are definitive; for questions, contact the brand owner.',18,t.mut,t.body,58,28);
+  const bare=!hasName()&&!hasTag();
+  s+=logoImg(620,bare?380:330,bare?260:200)
+    +(hasName()?txt(620,500,state.name,44,ink,t.disp,t.dispW,'middle',t.ls):'')
+    +(hasTag()?txt(620,hasName()?548:520,state.tag,21,t.mut,t.body,400,'middle'):'')
+    +`<line x1="520" y1="${bare?545:592}" x2="720" y2="${bare?545:592}" stroke="${acc}" stroke-width="2"/>`
+    +txt(620,bare?600:648,(L.cover()+' · Version 1.0 · '+new Date().getFullYear()),18,t.mut,t.mono,600,'middle','0.14em')
+    +para(370,bare?650:700,lang==='zh'?'本手冊由標誌自動生成。顏色同字體規格以本文件為準；如有疑問，請聯絡品牌負責人。':'This manual was generated from the master logo. Colour and type specifications in this document are definitive; for questions, contact the brand owner.',18,t.mut,t.body,58,28);
   return s;
 }
 /* ---------- CI Manual template v2: faithful format imitation of a classic 25-page CI guide.
-   Format/method only — all copy generic, placeholder brand "The Company". ---------- */
+   Format/method only — all copy generic; empty name/tagline are simply not shown. ---------- */
 const CI_CHAR='#3A3A3A',CI_GREY='#D9D9D9',CI_FONT='Poppins';
-const ciName=()=>state.name==='North Peak Studio'?'The Company':state.name;
+const ciName=()=>state.name;
 const ciTag=()=>state.tag;
 function ciOn(hex){return contrast(hex,'#FFFFFF')>=contrast(hex,CI_CHAR)?'#FFFFFF':CI_CHAR}
 function ciDate(){const d=new Date();return String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()}
@@ -554,8 +584,8 @@ function ci2Cover(t,idx){
     +logoImg(900,396,440,on==='#FFFFFF'?'monoW':'monoB')
     +`<line x1="76" y1="742" x2="1164" y2="742" stroke="${on}" stroke-width="1.4" opacity="0.9"/>`
     +txt(76,778,'CONTACT',12,on,CI_FONT,600,'start','0.22em')
-    +txt(76,808,ciName(),19,on,CI_FONT,600)
-    +txt(1164,778,ciTag(),16,on,CI_FONT,400,'end')
+    +(hasName()?txt(76,808,ciName(),19,on,CI_FONT,600):'')
+    +(hasTag()?txt(1164,778,ciTag(),16,on,CI_FONT,400,'end'):'')
     +txt(1164,808,String(new Date().getFullYear()),16,on,CI_FONT,400,'end');
   return s;
 }
@@ -603,9 +633,9 @@ function ci2Intro(t,idx){
   const zh=lang==='zh',acc=pal.primary,name=ciName(),tag=ciTag();
   let s=ciPage(idx,zh?'簡介':'Introduction');
   const cards=[
-    ['Brand Personality',zh?`${name} 聰明、沉穩、帶一點俏皮。唔喧嘩，靜靜做好每一件小事，令人記得住。`:`${name} is clever, calm and slightly cheeky. It does not shout — it raises one eyebrow and gets on with the work.`,CI_CHAR],
-    ['BRAND NAME',zh?`${name}\n一個清楚易記嘅名字，直接講出品牌做甚麼，簡單易讀、容易傳播。`:`${name}\nA clear, memorable name that says what the brand does — simple to say, easy to spread.`,acc],
-    ['TAGLINE',zh?`${tag}\n直接而難忘，一句講清品牌對顧客嘅承諾。`:`${tag}\nDirect and memorable — the brand promise to the audience, in one line.`,acc],
+    ['Brand Personality',zh?`${name?name+' ':''}聰明、沉穩、帶一點俏皮。唔喧嘩，靜靜做好每一件小事，令人記得住。`:`${name?name+' is':'C'}lever, calm and slightly cheeky. It does not shout — it raises one eyebrow and gets on with the work.`,CI_CHAR],
+    ['BRAND NAME',zh?`${name?name+'\n':''}一個清楚易記嘅名字，直接講出品牌做甚麼，簡單易讀、容易傳播。`:`${name?name+'\n':''}A clear, memorable name that says what the brand does — simple to say, easy to spread.`,acc],
+    ['TAGLINE',zh?`${tag?tag+'\n':''}直接而難忘，一句講清品牌對顧客嘅承諾。`:`${tag?tag+'\n':''}Direct and memorable — the brand promise to the audience, in one line.`,acc],
     ['CORE VIBE',zh?'現代簡約，加一點俏皮超現實。乾淨嘅版面，溫暖嘅語氣。':'Modern minimalism with a playful twist. Clean layouts, a warm tone of voice.',CI_CHAR]
   ];
   cards.forEach((c,i)=>{
@@ -613,7 +643,8 @@ function ci2Intro(t,idx){
     s+=`<rect x="${x}" y="${y}" width="540" height="300" rx="36" fill="${c[2]}"/>`
       +txt(x+44,y+80,zh?['品牌個性','品牌名稱','標語','核心氛圍'][i]:c[0],31,on,CI_FONT,600);
     c[1].split('\n').forEach((part,pi)=>{
-      s+=para(x+44,y+140+pi*86,part,pi===0&&i>0&&i<3?25:21,on,CI_FONT,42,34,pi===0&&i>0&&i<3?600:400);
+      const disp=pi===0&&i>0&&i<3&&(i===1?name:tag);
+      s+=para(x+44,y+(disp?140:(pi===0?150:232)),part,disp?25:21,on,CI_FONT,42,34,disp?600:400,!!disp);
     });
   });
   return s;
@@ -628,8 +659,8 @@ function ci2Keywords(t,idx){
     s+=`<rect x="${cx-122}" y="${cy-30}" width="244" height="60" rx="30" fill="${bg}"/>`
       +txt(cx,cy+8,k,21,on,CI_FONT,500,'middle');
   });
-  s+=para(300,540,zh?`${name} 講究沉穩、簡約同巧思，帶住溫暖同趣味。設計唔喧嘩，但一眼認得出；每一個接觸點都輕鬆、清晰、令人安心。`
-    :`${name} is all about calm, simple moments with a clever charm. We blend laid-back fun with a warm, hand-crafted feel — no fuss, just good work and easygoing energy.`,20,CI_CHAR,CI_FONT,66,32);
+  s+=para(300,540,zh?`${name?name+' ':''}講究沉穩、簡約同巧思，帶住溫暖同趣味。設計唔喧嘩，但一眼認得出；每一個接觸點都輕鬆、清晰、令人安心。`
+    :`${name?name+' is':'A'}ll about calm, simple moments with a clever charm. We blend laid-back fun with a warm, hand-crafted feel — no fuss, just good work and easygoing energy.`,20,CI_CHAR,CI_FONT,66,32);
   return s;
 }
 /* 7 · Design Theme */
@@ -638,7 +669,7 @@ function ci2Theme(t,idx){
   let s=ciPage(idx,zh?'設計主題':'Design Theme');
   s+=logoImg(620,350,470)
     +txt(56,682,zh?'概念':'Concept',27,CI_CHAR,CI_FONT,600)
-    +para(56,726,zh?`${name} 嘅標誌擁抱簡約線條與手作感字形，剝走多餘裝飾，讓真誠自己說話。乾淨嘅筆觸溫暖親切，將簡單形狀變成獨一無二嘅視覺簽名；沉穩簡約之中，帶住俏皮嘅能量。`
+    +para(56,726,zh?`${name?name+' 嘅':''}標誌擁抱簡約線條與手作感字形，剝走多餘裝飾，讓真誠自己說話。乾淨嘅筆觸溫暖親切，將簡單形狀變成獨一無二嘅視覺簽名；沉穩簡約之中，帶住俏皮嘅能量。`
       :`This logo embraces minimalist line work and a hand-crafted spirit, stripped of unnecessary decoration to let authenticity shine. Clean, warm strokes turn simple shapes into a unique visual signature — calm simplicity, balanced with playful energy.`,19,'#555555',CI_FONT,84,30);
   return s;
 }
@@ -710,22 +741,21 @@ function ci2Backgrounds(t,idx){
 function ci2Usage(t,idx){
   const zh=lang==='zh';
   const latin=v=>String(v||'').replace(/[　-鿿豈-﫿]/g,'').replace(/\s+/g,' ').trim();
-  const name=zh?ciName():(latin(ciName())||'The Company');
-  const tag=zh?ciTag():(latin(ciTag())||'Brand tagline');
-  const cnName=/[一-鿿]/.test(state.name)?state.name:'品牌名稱';
+  const name=zh?ciName():latin(ciName());
+  const tag=zh?ciTag():latin(ciTag());
   let s=ciPage(idx,zh?'中文標誌使用':'Logo Lockup');
   /* left: grid lockup */
   let g='';
   for(let gx=90;gx<=510;gx+=42)g+=`<line x1="${gx}" y1="170" x2="${gx}" y2="450" stroke="#C9C9C9" stroke-width="1.1"/>`;
   for(let gy=170;gy<=450;gy+=40)g+=`<line x1="90" y1="${gy}" x2="510" y2="${gy}" stroke="#C9C9C9" stroke-width="1.1"/>`;
   s+=g+`<rect x="90" y="170" width="420" height="280" fill="none" stroke="#8A8A8A" stroke-width="1.6"/>`
-    +logoImg(300,282,190)
-    +txt(300,412,zh?cnName:name,fitSize(zh?cnName:name,360,40),CI_CHAR,zh?'Noto Sans TC':CI_FONT,600,'middle')
-    +txt(300,440,tag.toUpperCase(),13,'#8A8A8A',CI_FONT,500,'middle','0.16em');
+    +(name?logoImg(300,282,190):logoImg(300,310,230))
+    +(name?txt(300,412,name,fitSize(name,360,40),CI_CHAR,zh?'Noto Sans TC':CI_FONT,600,'middle'):'')
+    +(tag?txt(300,440,tag.toUpperCase(),13,'#8A8A8A',CI_FONT,500,'middle','0.16em'):'');
   /* right: clean lockup */
-  s+=logoImg(880,300,320)
-    +txt(880,512,zh?cnName:name,fitSize(zh?cnName:name,420,54),CI_CHAR,zh?'Noto Sans TC':CI_FONT,600,'middle')
-    +txt(880,552,tag,19,'#777777',CI_FONT,400,'middle');
+  s+=logoImg(880,name?300:360,name?320:380)
+    +(name?txt(880,512,name,fitSize(name,420,54),CI_CHAR,zh?'Noto Sans TC':CI_FONT,600,'middle'):'')
+    +(tag?txt(880,name?552:540,tag,19,'#777777',CI_FONT,400,'middle'):'');
   /* about */
   s+=txt(56,600,zh?'關於組合':'About',26,CI_CHAR,CI_FONT,600)
     +para(56,644,zh?'原有標誌保持不變，中文名稱置於標誌下方，形成雙語組合。精準間距與比例保留負空間與節奏，令版面乾淨、平衡、易讀。'
@@ -743,9 +773,9 @@ function ci2Variations(t,idx){
     +txt(300,452,'+',40,CI_CHAR,CI_FONT,500,'middle')
     +`<circle cx="300" cy="590" r="96" fill="${CI_GREY}"/>`
     +txt(300,598,'ICON',19,CI_CHAR,CI_FONT,600,'middle','0.14em')
-    +logoImg(850,360,380)
-    +txt(850,640,name,fitSize(name,520,58),CI_CHAR,CI_FONT,600,'middle')
-    +txt(850,686,ciTag(),20,'#777777',CI_FONT,400,'middle');
+    +logoImg(850,name?360:440,name?380:440)
+    +(name?txt(850,640,name,fitSize(name,520,58),CI_CHAR,CI_FONT,600,'middle'):'')
+    +(ciTag()?txt(850,name?686:660,ciTag(),20,'#777777',CI_FONT,400,'middle'):'');
   return s;
 }
 /* 13 · Brand Colors */
@@ -772,10 +802,11 @@ function ci2Colors(t,idx){
 function ci2Tagline(t,idx){
   const zh=lang==='zh',tag=ciTag();
   let s=ciPage(idx,zh?'標語':'Tagline');
+  const spec=tag||'Aa';
   s+=txt(120,250,'Poppins SemiBold',14,'#9A9A9A',CI_FONT,400)
-    +txt(120,330,tag,fitSize(tag,1000,58),CI_CHAR,CI_FONT,600)
+    +txt(120,330,spec,fitSize(spec,1000,58),CI_CHAR,CI_FONT,600)
     +txt(120,470,'Poppins Light Italic',14,'#9A9A9A',CI_FONT,400)
-    +txt(120,550,tag,fitSize(tag,1000,58),CI_CHAR,CI_FONT,300,'start','0','font-style:italic')
+    +txt(120,550,spec,fitSize(spec,1000,58),CI_CHAR,CI_FONT,300,'start','0','font-style:italic')
     +txt(56,712,zh?'概念':'Concept',26,CI_CHAR,CI_FONT,600)
     +para(56,756,zh?'直接而難忘，一句講清品牌對顧客嘅承諾。':'Direct, memorable brand promise to the audience.',19,'#555555',CI_FONT,84,30);
   return s;
@@ -793,9 +824,9 @@ function ci2Font(t,idx){
       :'Poppins is a geometric sans with rounded, friendly forms that echo the line work of the mark. One type system everywhere, from signage to packaging.',17.5,'#555555',CI_FONT,34,28);
   s+=txt(500,150,'Poppins',26,CI_CHAR,CI_FONT,600)
     +txt(500,196,'SemiBold',13,'#9A9A9A',CI_FONT,400)
-    +para(500,240,'ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz',25,CI_CHAR,CI_FONT,17,38,600)
+    +para(500,240,'ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz',25,CI_CHAR,CI_FONT,17,38,600,true)
     +txt(500,430,'Regular',13,'#9A9A9A',CI_FONT,400)
-    +para(500,474,'ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz',25,CI_CHAR,CI_FONT,17,38,400)
+    +para(500,474,'ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz',25,CI_CHAR,CI_FONT,17,38,400,true)
     +txt(500,700,'1234567890',25,CI_CHAR,CI_FONT,400)
     +txt(500,742,'!@#$%^&*()_+',25,CI_CHAR,CI_FONT,400);
   s+=txt(880,150,'Noto Sans TC',26,CI_CHAR,CI_FONT,600)
@@ -803,7 +834,7 @@ function ci2Font(t,idx){
     +['品牌形象手冊設計字體','排版清晰可靠專業溫度','簡約巧思沉穩有趣'].map((l,i)=>txt(880,244+i*42,l,25,CI_CHAR,'Noto Sans TC',700)).join('')
     +txt(880,500,zh?'常規':'Regular',13,'#9A9A9A',CI_FONT,400)
     +['品牌形象手冊設計字體','排版清晰可靠專業溫度','簡約巧思沉穩有趣'].map((l,i)=>txt(880,548+i*42,l,25,CI_CHAR,'Noto Sans TC',400)).join('')
-    +txt(880,742,name,19,'#777777',CI_FONT,500);
+    +(name?txt(880,742,name,19,'#777777',CI_FONT,500):'');
   return s;
 }
 /* 19 · Pattern */
@@ -822,7 +853,7 @@ function ci2Pattern(t,idx){
   };
   s+=tile(520,140,640,400,acc,ciOn(acc)==='#FFFFFF'?'monoW':'monoB',6,4,78)
     +tile(56,500,440,260,'#F2F2F2','monoG',5,3,62)
-    +txt(560,640,name,22,CI_CHAR,CI_FONT,600)
+    +(name?txt(560,640,name,22,CI_CHAR,CI_FONT,600):'')
     +para(560,684,zh?'彩色圖案用於包裝與封面；單色圖案用於內頁與文件。保持間距一致，唔好改色或拉伸。'
       :'Colour pattern for packaging and covers; mono pattern for liners and documents. Keep spacing even — never recolour or stretch.',18,'#555555',CI_FONT,52,29);
   return s;
@@ -838,8 +869,8 @@ function ci2Cups(t,idx){
     +OLr(246,342,208,32,9,c,'rgba(255,255,255,0.35)')
     +OL('M262 374 L438 374 L416 640 L284 640 Z',c,2.4,'rgba(255,255,255,0.35)')
     +OL('M272 462 L428 462 L420 578 L280 578 Z',c,2.2)
-    +logoImg(350,508,92,'monoP')
-    +txt(350,562,name,fitSize(name,140,16),CI_CHAR,CI_FONT,600,'middle')
+    +logoImg(350,name?508:526,92,'monoP')
+    +(name?txt(350,562,name,fitSize(name,140,16),CI_CHAR,CI_FONT,600,'middle'):'')
     +ciCap(350,716,zh?'紙杯':'Paper cup');
   /* plastic cup */
   s+=OL('M858 330 L888 330 L862 486 L838 486 Z',c,2.2,'rgba(255,255,255,0.35)')
@@ -859,8 +890,8 @@ function ci2Bag(t,idx){
       +OL(`M${cx-72} 392 a40 52 0 0 1 80 0 M${cx-8} 392 a40 52 0 0 1 80 0`,c,2.4)
       +OL(`M${cx-128} 388 L${cx+128} 388 L${cx+144} 648 L${cx-144} 648 Z`,c,2.4,'rgba(255,255,255,0.35)')
       +OL(`M${cx-132} 440 L${cx+132} 440`,c,1.8,null,0.8)
-      +logoImg(cx,522,116,'monoP')
-      +txt(cx,612,name,fitSize(name,210,21),CI_CHAR,CI_FONT,600,'middle')
+      +logoImg(cx,name?522:552,116,'monoP')
+      +(name?txt(cx,612,name,fitSize(name,210,21),CI_CHAR,CI_FONT,600,'middle'):'')
       +`</g>`;
   };
   s+=bag(430,-8,0.92)+bag(790,6,1)
@@ -900,8 +931,8 @@ function ci2Lightbox(t,idx){
     +[700,800,900,1000,1100].map(x=>`<line x1="${x}" y1="130" x2="${x}" y2="690" stroke="#CFCFCF" stroke-width="2"/>`).join('')
     +`<rect x="620" y="130" width="540" height="560" fill="none" stroke="${acc}" stroke-width="2.4" stroke-dasharray="9 7"/>`
     +`<circle cx="890" cy="410" r="196" fill="${acc}"/>`
-    +logoImg(890,372,220,ciOn(acc)==='#FFFFFF'?'monoW':'monoB')
-    +txt(890,532,name,fitSize(name,300,34),ciOn(acc),CI_FONT,600,'middle')
+    +logoImg(890,name?372:410,name?220:260,ciOn(acc)==='#FFFFFF'?'monoW':'monoB')
+    +(name?txt(890,532,name,fitSize(name,300,34),ciOn(acc),CI_FONT,600,'middle'):'')
     +ciCap(890,736,zh?'圓形燈箱招牌':'Round lightbox sign');
   return s;
 }
@@ -910,7 +941,7 @@ function ci2Thanks(t,idx){
   const acc=pal.primary,zh=lang==='zh',on=ciOn(acc);
   return `<rect width="${W}" height="${H}" fill="${acc}"/>`
     +txt(150,486,zh?'謝謝':'Thank You',112,on,CI_FONT,600)
-    +txt(156,796,ciName()+'  ·  '+ciDate(),17,on,CI_FONT,500);
+    +txt(156,796,(hasName()?ciName()+'  ·  ':'')+ciDate(),17,on,CI_FONT,500);
 }
 const CI_FNS=[ci2Cover,ci2Index,ciDivider('Introduction','簡介'),ci2Intro,ci2Keywords,
   ciDivider('Brand Logo','品牌標誌'),ci2Theme,ci2Construction,ci2CleanSpace,ci2Backgrounds,
@@ -919,7 +950,7 @@ const CI_FNS=[ci2Cover,ci2Index,ciDivider('Introduction','簡介'),ci2Intro,ci2K
   ciDivider('Application','應用'),ci2Cups,ci2Bag,ci2Uniform,ci2Lightbox,ci2Thanks];
 
 /* ---------- complete manual: shared helpers + new pages (generic structure, original copy) ---------- */
-const NPAGES=23;
+const NPAGES=22;
 function nPages(){return isCI(tpl())?25:NPAGES}
 function pageTitles(){return isCI(tpl())?CI_PAGES[lang]:T().pages}
 const isCI=t=>t.id==='ci';
@@ -953,10 +984,10 @@ function gradDefs(){
 }
 const capLabel=(t,x,y,s)=>txt(x,y,s.toUpperCase(),14,mutOf(t),t.mono,600,'start','0.14em');
 
-/* 2 · Contents (all 23) */
+/* 2 · Contents (all 22) */
 function pageContentsFull(t,idx){
   const zh=lang==='zh',ink=inkOf(t),acc=accOf(t);
-  let s=shell(t,idx,zh?'目錄':'Contents',zh?'完整品牌形象手冊，合共 23 頁。':'The complete brand identity manual — 23 pages.');
+  let s=shell(t,idx,zh?'目錄':'Contents',zh?'完整品牌形象手冊，合共 22 頁。':'The complete brand identity manual — 22 pages.');
   T().pages.forEach((p,i)=>{
     const col=Math.floor(i/8),row=i%8,x=70+col*385,y=300+row*62;
     s+=txt(x,y,String(i+1).padStart(2,'0'),17,acc,t.mono,600)+txt(x+48,y,p,20,ink,t.body,500)
@@ -970,9 +1001,9 @@ function pageIntro(t,idx){
   const ink=inkOf(t),acc=accOf(t);
   let s=shell(t,idx,zh?'簡介':'Introduction');
   const cards=[
-    [zh?'品牌個性':'Brand Personality',zh?`${state.name} 親切、可靠、有自己嘅節奏，唔追潮流，專注做好每一件小事。`:`${state.name} is warm, dependable and quietly confident — never chasing trends, always sweating the small things.`],
-    [zh?'品牌名稱':'Brand Name',zh?`「${state.name}」簡潔易記，讀音清晰，喺任何語言環境都容易傳播。`:`“${state.name}” is short, memorable and easy to say in any market.`],
-    [zh?'標語':'Tagline',zh?`「${state.tag}」一句講清品牌承諾，用於封面、招牌同主要宣傳位置。`:`“${state.tag}” states the promise in one line — for covers, signage and hero placements.`],
+    [zh?'品牌個性':'Brand Personality',zh?`${hasName()?state.name+' ':''}親切、可靠、有自己嘅節奏，唔追潮流，專注做好每一件小事。`:`${hasName()?state.name+' is':'W'}arm, dependable and quietly confident — never chasing trends, always sweating the small things.`],
+    [zh?'品牌名稱':'Brand Name',zh?hasName()?'「'+state.name+'」簡潔易記，讀音清晰，喺任何語言環境都容易傳播。':'簡潔易記嘅名字，讀音清晰，喺任何語言環境都容易傳播。':`${hasName()?'“'+state.name+'” is':'A'} short, memorable name, easy to say in any market.`],
+    [zh?'標語':'Tagline',zh?hasTag()?'「'+state.tag+'」一句講清品牌承諾，用於封面、招牌同主要宣傳位置。':'一句講清品牌承諾，用於封面、招牌同主要宣傳位置。':`${hasTag()?'“'+state.tag+'” states':'Stating'} the promise in one line — for covers, signage and hero placements.`],
     [zh?'核心氛圍':'Core Vibe',zh?'簡約之中有巧思，專業之中有溫度，令顧客記得住、信得過。':'Simple with a twist, professional with warmth — made to be remembered and trusted.']
   ];
   cards.forEach((c,i)=>{
@@ -994,7 +1025,7 @@ function pageKeywords(t,idx){
     s+=`<rect x="${x}" y="${y}" width="${w}" height="96" rx="48" fill="${bg}"/>`
       +txt(x+w/2,y+62,k,30,on,t.body,700,'middle');
   });
-  s+=para(70,700,zh?`${state.name} 講究簡約同巧思，態度沉穩而有趣。設計唔喧嘩，但一眼認得出；服務可靠清晰，令人安心再嚟。`:`${state.name} is simple and clever, calm yet fun. The design never shouts, but it is recognised at a glance; the service is reliable and clear, so people come back.`,22,ink,t.body,86,34);
+  s+=para(70,700,zh?`${hasName()?state.name+' ':''}講究簡約同巧思，態度沉穩而有趣。設計唔喧嘩，但一眼認得出；服務可靠清晰，令人安心再嚟。`:`${hasName()?state.name+' is':'S'}imple and clever, calm yet fun. The design never shouts, but it is recognised at a glance; the service is reliable and clear, so people come back.`,22,ink,t.body,86,34);
   return s;
 }
 /* section divider */
@@ -1015,7 +1046,7 @@ function pageDivider(titleEn,titleZh,subEn,subZh){
     let s=`<rect width="${W}" height="${H}" fill="${bgOf(t)}"/>`+furnOf(t,idx);
     s+=`<rect x="70" y="330" width="150" height="12" fill="${acc}"/>`
       +txt(70,470,t.upper?title.toUpperCase():title,fitSize(title,1000,92),ink,t.disp,t.dispW,'start',t.ls)
-      +txt(72,540,sub,24,mutOf(t),t.body,400)
+      +txt(72,536,sub,12,mutOf(t),t.body,400)
       +logoImg(1020,760,150);
     return s;
   };
@@ -1026,7 +1057,7 @@ function pageConcept(t,idx){
   let s=shell(t,idx,zh?'設計主題':'Design Theme',zh?'標誌概念與設計理念。':'The idea behind the mark.');
   s+=`<rect x="70" y="270" width="640" height="430" fill="${t.id==='poster'?'#FFFFFF':pal.paper}"/>`+logoImg(390,485,400)
     +txt(770,330,zh?'概念':'Concept',30,ink,t.disp,t.dispW)
-    +para(770,382,zh?`${state.name} 嘅標誌以最少筆觸講清品牌性格：幾何、平衡、易認。乾淨嘅線條帶住溫度，令簡單形狀成為獨一無二嘅視覺簽名。`:`The ${state.name} mark says the most with the least: geometric, balanced, instantly recognisable. Clean strokes with warmth turn a simple shape into a unique visual signature.`,21,ink,t.body,34,33)
+    +para(770,382,zh?`${hasName()?state.name+' 嘅':''}標誌以最少筆觸講清品牌性格：幾何、平衡、易認。乾淨嘅線條帶住溫度，令簡單形狀成為獨一無二嘅視覺簽名。`:`The mark says the most with the least: geometric, balanced, instantly recognisable. Clean strokes with warmth turn a simple shape into a unique visual signature.`,21,ink,t.body,34,33)
     +txt(770,600,zh?'原則':'Principles',30,ink,t.disp,t.dispW)
     +para(770,650,zh?'一、少即是多。 二、任何尺寸都清晰。 三、黑白都成立。':'1. Less, but better.  2. Clear at any size.  3. Works in black and white.',21,ink,t.body,34,33);
   return s;
@@ -1074,29 +1105,29 @@ function pageBackgrounds(t,idx){
 function pageLockupEN(t,idx){
   const ink=inkOf(t),acc=accOf(t);
   const latin=v=>String(v||'').replace(/[\u3400-\u9fff\uf900-\ufaff]/g,'').replace(/\s+/g,' ').trim();
-  const name=latin(state.name)||'Brand Name';
-  const tag=latin(state.tag)||'Brand tagline';
+  const name=latin(state.name);
+  const tag=latin(state.tag);
   const origName=state.name;state.name=name;
   let s=shell(t,idx,'Logo Lockup Usage','How the mark locks up with the name: horizontal first, stacked for square spaces, icon-only at small sizes.');
   state.name=origName;
   /* horizontal lockup with spacing diagram */
   s+=`<rect x="70" y="285" width="660" height="215" fill="${t.id==='poster'?'#FFFFFF':pal.paper}"/>`
     +`<rect x="92" y="307" width="616" height="171" fill="none" stroke="${acc}" stroke-width="1.4" stroke-dasharray="7 6"/>`
-    +logoImg(225,392,190)
-    +`<line x1="355" y1="325" x2="355" y2="460" stroke="${acc}" stroke-width="3"/>`
-    +txt(390,398,name,fitSize(name,300,54),'#1A1A1A',t.disp,t.dispW)
-    +txt(392,440,tag.toUpperCase(),15,mutOf(t),t.mono,600,'start','0.16em')
+    +(name?logoImg(225,392,190):logoImg(400,392,200))
+    +(name?`<line x1="355" y1="325" x2="355" y2="460" stroke="${acc}" stroke-width="3"/>`:'')
+    +(name?txt(390,tag?398:410,name,fitSize(name,300,54),'#1A1A1A',t.disp,t.dispW):'')
+    +(tag?txt(name?392:400,440,tag.toUpperCase(),15,mutOf(t),t.mono,600,name?'start':'middle','0.16em'):'')
     +txt(104,330,'x',16,acc,t.mono,700)
     +txt(688,330,'x',16,acc,t.mono,700,'end')
     +txt(104,468,'x',16,acc,t.mono,700)
     +capLabel(t,70,532,'Horizontal lockup (primary)');
   /* stacked lockup */
   s+=`<rect x="790" y="285" width="380" height="430" fill="${pal.primary}"/>`
-    +logoImg(980,405,180,'monoW');
+    +logoImg(980,name?405:500,name?180:230,'monoW');
   wrap(name,16).slice(0,3).forEach((l,i)=>{
     s+=txt(980,548+i*52,l,fitSize(l,320,44),'#FFFFFF',t.disp,t.dispW,'middle');
   });
-  s+=txt(980,548+Math.min(3,wrap(name,16).length)*52+6,tag.toUpperCase(),14,'rgba(255,255,255,.85)',t.mono,600,'middle','0.16em')
+  s+=(tag?txt(980,name?548+Math.min(3,wrap(name,16).length)*52+6:660,tag.toUpperCase(),14,'rgba(255,255,255,.85)',t.mono,600,'middle','0.16em'):'')
     +capLabel(t,790,748,'Stacked lockup (square formats)');
   /* icon-only + spacing rules */
   s+=`<rect x="70" y="575" width="170" height="150" rx="26" fill="${pal.primary}"/>`
@@ -1111,20 +1142,23 @@ function pageChineseLogo(t,idx){
   if(lang!=='zh')return pageLockupEN(t,idx);
   const zh=lang==='zh',ink=inkOf(t),acc=accOf(t);
   const hasCJK=/[\u4e00-\u9fff]/.test(state.name);
-  const cnName=hasCJK?state.name:'品牌名稱';
+  const cnName=state.name;
   let s=shell(t,idx,zh?'中文標誌使用':'Chinese Logo Usage',zh?'中文名稱與標誌嘅組合方式：橫排為主，直排用於招牌同窄版面。':'How the Chinese name locks up with the mark: horizontal first, vertical for signage and narrow layouts.');
   /* horizontal lockup */
   s+=`<rect x="70" y="285" width="660" height="215" fill="${t.id==='poster'?'#FFFFFF':pal.paper}"/>`
-    +logoImg(225,392,190)
-    +`<line x1="355" y1="325" x2="355" y2="460" stroke="${acc}" stroke-width="3"/>`
-    +txt(390,408,cnName,fitSize(cnName,300,64),'#1A1A1A','Noto Sans TC',700)
-    +txt(392,452,state.name.toUpperCase(),17,mutOf(t),t.mono,600,'start','0.18em')
+    +(cnName?logoImg(225,392,190):logoImg(400,392,200))
+    +(cnName?`<line x1="355" y1="325" x2="355" y2="460" stroke="${acc}" stroke-width="3"/>`:'')
+    +(cnName?txt(390,408,cnName,fitSize(cnName,300,64),'#1A1A1A','Noto Sans TC',700):'')
+    +(cnName&&hasCJK?txt(392,452,state.name.toUpperCase(),17,mutOf(t),t.mono,600,'start','0.18em'):'')
     +capLabel(t,70,532,zh?'橫排組合（主要）':'Horizontal lockup (primary)');
   /* vertical lockup */
   s+=`<rect x="790" y="285" width="380" height="430" fill="${pal.primary}"/>`
-    +logoImg(980,400,170,'monoW');
-  const chars=cnName.split('').slice(0,4);
-  chars.forEach((ch,i)=>{s+=txt(980,552+i*50,ch,44,'#FFFFFF','Noto Sans TC',700,'middle')});
+    +logoImg(980,cnName?400:500,cnName?170:230,'monoW');
+  if(hasCJK){
+    cnName.split('').slice(0,4).forEach((ch,i)=>{s+=txt(980,552+i*50,ch,44,'#FFFFFF','Noto Sans TC',700,'middle')});
+  }else if(cnName){
+    wrap(cnName,16).slice(0,3).forEach((l,i)=>{s+=txt(980,560+i*48,l,fitSize(l,320,40),'#FFFFFF','Noto Sans TC',700,'middle')});
+  }
   s+=capLabel(t,790,748,zh?'直排組合（招牌）':'Vertical lockup (signage)');
   /* spacing rules */
   s+=txt(70,600,zh?'間距規則':'Spacing rules',26,ink,t.disp,t.dispW)
@@ -1135,7 +1169,7 @@ function pageChineseLogo(t,idx){
 function pageTagline(t,idx){
   const zh=lang==='zh',ink=inkOf(t),acc=accOf(t);
   let s=shell(t,idx,zh?'標語':'Tagline');
-  const tag=state.tag||state.name;
+  const tag=state.tag||'Aa';
   s+=logoImg(170,360,150)
     +wrap(tag,20).slice(0,3).map((l,i)=>txt(70,540+i*96,l,fitSize(l,1060,84),ink,t.disp,t.dispW,'start',t.ls)).join('')
     +`<rect x="74" y="${560+Math.min(3,wrap(tag,20).length)*96-56}" width="340" height="10" fill="${acc}"/>`
@@ -1159,7 +1193,7 @@ function pageGraphic(t,idx){
   s+=txt(70,690,zh?'使用示範':'In use',26,ink,t.disp,t.dispW)
     +`<rect x="70" y="720" width="1100" height="64" fill="${pal.primary}"/>`
     +logoImg(150,752,64,'monoW')
-    +txt(205,762,state.name,26,'#FFFFFF',t.disp,t.dispW)
+    +(hasName()?txt(205,762,state.name,26,'#FFFFFF',t.disp,t.dispW):'')
     +`<circle cx="1080" cy="752" r="26" fill="${pal.secondary}"/><path d="M950 784 A32 32 0 0 1 1014 784 Z" fill="${pal.accent}"/>`;
   return s;
 }
@@ -1178,39 +1212,6 @@ function pagePattern(t,idx){
   s+=tile(70,285,660,430,pal.paper,null,5,4,86)+capLabel(t,70,748,zh?'彩色圖案':'Colour pattern')
     +tile(770,285,400,205,pal.primary,'monoW',4,2,64)+capLabel(t,770,522,zh?'反白圖案':'Reversed pattern')
     +tile(770,560,400,155,'#1A1A1A','monoW',5,2,52)+capLabel(t,770,748,zh?'單色圖案':'Mono pattern');
-  return s;
-}
-/* 19 · Stationery */
-function pageStationery(t,idx){
-  const zh=lang==='zh';
-  let s=shell(t,idx,zh?'文具':'Stationery',zh?'名片與信紙：標誌、顏色同字體保持一致。':'Business card and letterhead: one mark, one palette, one type system.')+gradDefs();
-  if(isCI(t))s+=`<rect x="0" y="245" width="${W}" height="545" fill="#EFEFEF"/>`;
-  /* card back + front */
-  s+=`<g transform="rotate(3 400 520)" filter="url(#cardSh)"><rect x="190" y="400" width="440" height="248" rx="12" fill="url(#gSign)"/></g>`
-    +`<g transform="rotate(3 400 520)">`+logoImg(470,500,118,'monoW')
-    +txt(470,596,state.name,fitSize(state.name,280,24),'#FFFFFF',t.disp,t.dispW,'middle',t.ls)+`</g>`
-    +`<g transform="rotate(-4 310 430)" filter="url(#cardSh)"><rect x="90" y="305" width="440" height="248" rx="12" fill="url(#gCard)"/></g>`
-    +`<g transform="rotate(-4 310 430)"><rect x="90" y="305" width="440" height="13" rx="6" fill="${pal.primary}"/>`
-    +logoImg(180,420,112)
-    +txt(126,510,state.name,fitSize(state.name,380,29),'#17191D',t.disp,t.dispW,'start',t.ls)
-    +txt(126,536,state.tag,16,'#6B7078',t.body,400)
-    +txt(500,362,'hello@'+state.name.toLowerCase().replace(/[^a-z0-9]+/g,'')+'.com',13,'#8A8F98',t.mono,400,'end')
-    +txt(500,384,'+853 6800 0000',13,'#8A8F98',t.mono,400,'end')+`</g>`
-    +capLabel(t,70,720,zh?'名片（正／背面）':'Business card — front & back');
-  /* letterhead */
-  s+=`<g transform="rotate(-1.4 880 520)" filter="url(#cardSh)"><rect x="730" y="300" width="300" height="420" fill="url(#gPaper)"/></g>`
-    +`<g transform="rotate(-1.4 880 520)">`
-    +logoImg(786,362,62)
-    +txt(830,356,state.name,fitSize(state.name,180,19),'#17191D',t.disp,t.dispW)
-    +txt(830,380,state.tag,12.5,'#8A8F98',t.body,400)
-    +`<rect x="756" y="402" width="248" height="3" fill="${pal.primary}"/>`
-    +[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="756" y="${430+i*24}" width="${248-(i%3)*52}" height="7" rx="3" fill="#C9CED6"/>`).join('')
-    +txt(756,694,'hello@'+state.name.toLowerCase().replace(/[^a-z0-9]+/g,'')+'.com',11.5,'#8A8F98',t.mono,400)+`</g>`
-    +capLabel(t,730,756,zh?'信紙':'Letterhead');
-  /* envelope strip */
-  s+=`<g filter="url(#cardSh)"><rect x="250" y="742" width="440" height="62" rx="6" fill="url(#gPaper)"/></g>`
-    +`<path d="M250 742 L470 794 L690 742" fill="none" stroke="#D5D9DE" stroke-width="2"/>`
-    +logoImg(300,773,44)+txt(332,781,state.name,fitSize(state.name,300,17),'#17191D',t.disp,t.dispW);
   return s;
 }
 /* 20–22 · dashed-outline specification pages */
@@ -1246,8 +1247,8 @@ function pagePackaging(t,idx){
     +OLr(166,300,208,32,9,c,o.tint)
     +OL('M182 332 L358 332 L336 714 L204 714 Z',c,2.4,o.tint)
     +OL('M191 448 L349 448 L341 604 L199 604 Z',c,2.2)
-    +logoImg(270,508,96,o.logoF)
-    +txt(270,576,state.name,fitSize(state.name,146,17),o.ink,t.disp,t.dispW,'middle')
+    +logoImg(270,hasName()?508:540,96,o.logoF)
+    +(hasName()?txt(270,576,state.name,fitSize(state.name,146,17),o.ink,t.disp,t.dispW,'middle'):'')
     +dimH(t,182,358,744,c,'90 MM')
     +capLabel(t,150,786,zh?'紙杯':'Paper cup');
   /* plastic cup */
@@ -1258,8 +1259,8 @@ function pagePackaging(t,idx){
     +OLe(620,392,86,11,c,null,1.6)
     +OL('M536 472 L704 472',c,1.6,null,0.7)
     +[[562,506,-14],[622,492,10],[592,556,18]].map(([x,y,r])=>`<rect x="${x-21}" y="${y-21}" width="42" height="42" rx="9" fill="none" stroke="${c}" stroke-width="1.8" stroke-dasharray="7 6" stroke-linejoin="round" opacity="0.75" transform="rotate(${r} ${x} ${y})"/>`).join('')
-    +logoImg(620,624,84,o.logoF)
-    +txt(620,686,state.name,fitSize(state.name,136,15),o.ink,t.disp,t.dispW,'middle')
+    +logoImg(620,hasName()?624:648,84,o.logoF)
+    +(hasName()?txt(620,686,state.name,fitSize(state.name,136,15),o.ink,t.disp,t.dispW,'middle'):'')
     +dimH(t,524,716,744,c,'95 MM')
     +capLabel(t,510,786,zh?'膠杯':'Plastic cup');
   /* paper bag */
@@ -1268,9 +1269,9 @@ function pagePackaging(t,idx){
     +OL('M856 398 L1104 398 L1122 714 L838 714 Z',c,2.4,o.tint)
     +OL('M852 450 L1108 450',c,1.8,null,0.8)
     +OL('M900 450 L892 714 M1060 450 L1068 714',c,1.6,null,0.55)
-    +logoImg(980,548,132,o.logoF)
-    +txt(980,646,state.name,fitSize(state.name,216,22),o.ink,t.disp,t.dispW,'middle')
-    +txt(980,674,state.tag,14,o.mut,t.body,400,'middle')
+    +logoImg(980,hasName()?548:582,132,o.logoF)
+    +(hasName()?txt(980,646,state.name,fitSize(state.name,216,22),o.ink,t.disp,t.dispW,'middle'):'')
+    +(hasTag()?txt(980,hasName()?674:660,state.tag,14,o.mut,t.body,400,'middle'):'')
     +dimH(t,856,1104,744,c,'260 MM')
     +capLabel(t,850,786,zh?'紙袋':'Paper bag');
   return s;
@@ -1285,8 +1286,8 @@ function pageMerch(t,idx){
     +OL('M225 322 Q255 352 285 322 M234 332 Q255 354 276 332',c,2)
     +OL('M108 448 L172 478 M402 448 L338 478',c,1.6,null,0.7)
     +OL('M155 674 L355 674',c,1.6,null,0.7)
-    +logoImg(255,518,126,o.logoF)
-    +txt(255,612,state.name,fitSize(state.name,196,20),o.ink,t.disp,t.dispW,'middle')
+    +logoImg(255,hasName()?518:562,126,o.logoF)
+    +(hasName()?txt(255,612,state.name,fitSize(state.name,196,20),o.ink,t.disp,t.dispW,'middle'):'')
     +capLabel(t,85,748,zh?'制服 T 恤':'Staff tee')
     +specNote(t,85,776,zh?'胸口置中':'Chest · centred');
   /* cap */
@@ -1315,8 +1316,8 @@ function pageMerch(t,idx){
     +OL('M1028 424 a34 44 0 0 1 68 0 M1084 424 a34 44 0 0 1 68 0',c,2.4)
     +OL('M990 420 L1190 420 L1202 700 L978 700 Z',c,2.4,o.tint)
     +OL('M986 468 L1194 468',c,1.8,null,0.8)
-    +logoImg(1090,556,104,o.logoF)
-    +txt(1090,640,state.name,fitSize(state.name,178,18),o.ink,t.disp,t.dispW,'middle')
+    +logoImg(1090,hasName()?556:588,104,o.logoF)
+    +(hasName()?txt(1090,640,state.name,fitSize(state.name,178,18),o.ink,t.disp,t.dispW,'middle'):'')
     +capLabel(t,978,748,zh?'手提袋':'Tote bag')
     +specNote(t,978,776,zh?'正面':'Front');
   return s;
@@ -1334,8 +1335,8 @@ function storefrontOutline(t,x,y,w,h,night){
   }
   const bandY=y+h*0.46,bandH=h*0.2;
   s+=OLr(x,bandY,w,bandH,0,c,night?null:pal.primary+'14')
-    +logoImg(x+58,bandY+bandH/2,50,night?'monoW':o.logoF)
-    +txt(x+96,bandY+bandH/2+12,state.name,fitSize(state.name,w-140,32),night?'#FFFFFF':o.ink,t.disp,t.dispW,'start',t.ls);
+    +logoImg(hasName()?x+58:x+w/2,bandY+bandH/2,50,night?'monoW':o.logoF)
+    +(hasName()?txt(x+96,bandY+bandH/2+12,state.name,fitSize(state.name,w-140,32),night?'#FFFFFF':o.ink,t.disp,t.dispW,'start',t.ls):'');
   const gy=y+h*0.7,gh=h*0.24;
   s+=OLr(x+24,gy,w-48,gh,0,c,null,2)
     +[0.28,0.52,0.76].map(f=>OL(`M${x+w*f} ${gy} L${x+w*f} ${gy+gh}`,c,1.7,null,0.8)).join('')
@@ -1364,7 +1365,7 @@ const PAGE_FNS=[
   pageDivider('Typography','字體','Type system and specimens.','字體系統與樣張。'),
   pageType, pageGraphic, pagePattern,
   pageDivider('Applications','應用','The identity in the real world.','品牌走進真實世界。'),
-  pageStationery, pagePackaging, pageMerch, pageSignage, pageColophon
+  pagePackaging, pageMerch, pageSignage, pageColophon
 ];
 function pageSVG(i){
   const t=tpl();
@@ -1414,6 +1415,7 @@ function applyLang(){
   document.documentElement.lang=lang==='zh'?'zh-Hant':'en';
   document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(T()[k])el.innerHTML=T()[k]});
   $('langBtn').textContent=lang==='zh'?'EN':'繁中';
+  $('nameIn').placeholder=T().namePh;$('tagIn').placeholder=T().tagPh;
   render();
 }
 $('langBtn').onclick=()=>{lang=lang==='zh'?'en':'zh';localStorage.setItem('openx-lang',lang);applyLang()};
@@ -1428,8 +1430,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft')$('prevBtn').click();
   if(e.key==='ArrowRight')$('nextBtn').click();
 });
-$('nameIn').addEventListener('input',e=>{state.name=e.target.value.trim()||'Your Brand';render()});
-$('tagIn').addEventListener('input',e=>{state.tag=e.target.value;render()});
+$('nameIn').addEventListener('input',e=>{state.name=e.target.value.trim();render()});
+$('tagIn').addEventListener('input',e=>{state.tag=e.target.value.trim();render()});
 $('primaryIn').addEventListener('input',e=>{state.primary=e.target.value.toUpperCase();render()});
 /* upload */
 function handleFile(file){
@@ -1459,7 +1461,8 @@ $('fileIn').onchange=e=>handleFile(e.target.files[0]);
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
 /* ---------- export ---------- */
-function slugName(){return state.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'brand'}
+function slugName(){return state.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function fileBase(){const s=slugName();return s?s+'-brandbook':'brandbook'}
 function download(blob,filename){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
@@ -1479,13 +1482,13 @@ const canvasBlob=(c,type,q)=>new Promise(res=>c.toBlob(res,type,q));
 $('pngBtn').onclick=async()=>{
   const pro=window.MGLPro.isPro();
   const c=await renderPageCanvas(state.page,pro?2480:1240);
-  download(await canvasBlob(c,'image/png'),`${slugName()}-brandbook-p${state.page+1}.png`);
+  download(await canvasBlob(c,'image/png'),`${fileBase()}-p${state.page+1}.png`);
   toast(lang==='zh'?'PNG 已下載':'PNG downloaded');
 };
 $('allPngBtn').onclick=()=>window.MGLPro.needPro(async()=>{
   for(let i=0;i<nPages();i++){
     const c=await renderPageCanvas(i,2480);
-    download(await canvasBlob(c,'image/png'),`${slugName()}-brandbook-p${i+1}.png`);
+    download(await canvasBlob(c,'image/png'),`${fileBase()}-p${i+1}.png`);
     await new Promise(r=>setTimeout(r,350));
   }
   toast(lang==='zh'?'全部 PNG 已下載':'All PNG pages downloaded');
@@ -1519,7 +1522,7 @@ $('pdfBtn').onclick=()=>window.MGLPro.needPro(async()=>{
     const blob=await canvasBlob(c,'image/jpeg',0.88);
     jpegs.push(new Uint8Array(await blob.arrayBuffer()));
   }
-  download(buildPDF(jpegs),`${slugName()}-brandbook.pdf`);
+  download(buildPDF(jpegs),`${fileBase()}.pdf`);
   toast(lang==='zh'?'PDF 已下載':'PDF downloaded');
 });
 /* Editable PDF: print route — real SVG <text> + vector shapes, browser saves as PDF */
@@ -1674,8 +1677,8 @@ window.MGLPro = (function () {
 </script>
 <script>
 MGLPro.setFeatures(
- ['3 extra manual templates (Minimal Mono, Bauhaus Geometry, Dark Premium)','Full-manual PDF download (A4 landscape, 23–25 pages)','Editable PDF with selectable vector text','Export all pages as PNG','High-resolution 2480px exports'],
- ['3 款額外手冊模版（極簡等寬、包浩斯幾何、深色高級）','完整手冊 PDF 下載（A4 橫向，23–25 頁）','可編輯 PDF，文字可選取、圖形向量','全部頁面 PNG 輸出','2480px 高清輸出']);
+ ['3 extra manual templates (Minimal Mono, Bauhaus Geometry, Dark Premium)','Full-manual PDF download (A4 landscape, 22–25 pages)','Editable PDF with selectable vector text','Export all pages as PNG','High-resolution 2480px exports'],
+ ['3 款額外手冊模版（極簡等寬、包浩斯幾何、深色高級）','完整手冊 PDF 下載（A4 橫向，22–25 頁）','可編輯 PDF，文字可選取、圖形向量','全部頁面 PNG 輸出','2480px 高清輸出']);
 MGLPro.init();
 </script>
 </body>
