@@ -67,6 +67,23 @@ section.stage{padding:22px;display:flex;flex-direction:column;gap:14px;min-width
 .thumb span{display:block;font-size:10px;color:var(--muted);padding:4px 2px;text-align:center;background:var(--panel)}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:90}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#printBook{display:none}
+#printHint{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9998;padding:18px}
+#printHint.open{display:flex}
+#printHintCard{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+#printHintCard h2{margin:0 0 10px;font-size:20px}
+#printHintCard p{font-size:14px;line-height:1.65;margin:0 0 8px}
+#printHintCard .row{display:flex;gap:9px;margin-top:16px}
+#printHintCard .row .btn{margin-top:0}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html,body{margin:0!important;padding:0!important;background:#fff!important}
+  body>*:not(#printBook){display:none!important}
+  #printBook{display:block!important}
+  .print-page{width:297mm;height:210mm;overflow:hidden;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-page:last-child{page-break-after:auto;break-after:auto}
+  .print-page svg{width:297mm;height:210mm;display:block}
+}
 @media(max-width:900px){
  main{grid-template-columns:1fr}
  aside{border-right:0;border-bottom:1px solid var(--line);max-height:none;overflow:visible}
@@ -109,6 +126,7 @@ section.stage{padding:22px;display:flex;flex-direction:column;gap:14px;min-width
   <button class="btn" id="pngBtn" data-i18n="pngBtn">Download this page · PNG</button>
   <button class="btn" id="allPngBtn"><span data-i18n="allPngBtn">All pages · PNG</span><span class="pro-tag">PRO</span></button>
   <button class="btn solid" id="pdfBtn"><span data-i18n="pdfBtn">Full manual · PDF</span><span class="pro-tag">PRO</span></button>
+  <button class="btn" id="editablePdfBtn"><span data-i18n="editablePdfBtn">Editable PDF · vector text</span><span class="pro-tag">PRO</span></button>
   <p class="privacy" data-i18n="privacy">Your logo never leaves this device. Everything is generated locally in your browser — no upload, no account.</p>
 </aside>
 <section class="stage">
@@ -123,6 +141,11 @@ section.stage{padding:22px;display:flex;flex-direction:column;gap:14px;min-width
   <div id="thumbs"></div>
 </section>
 </main>
+<div id="printBook" aria-hidden="true"></div>
+<div id="printHint" role="dialog" aria-modal="true"><div id="printHintCard">
+  <h2 id="printHintTitle"></h2><div id="printHintBody"></div>
+  <div class="row"><button class="btn" id="printHintCancel"></button><button class="btn solid" id="printHintGo"></button></div>
+</div></div>
 <div id="toast"></div>
 <script>
 'use strict';
@@ -130,10 +153,10 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- i18n ---------- */
 const I18N={
-en:{step1:'1 · Your logo',dropB:'Upload your logo',dropS:'Drag & drop or tap · PNG, JPG or SVG<br>The manual rebuilds itself instantly.',brandName:'Brand name',tagline:'Tagline',step2:'2 · Template',step3:'3 · Palette',primaryAdj:'Adjust primary colour',palNote:'Colours are extracted from your logo. Tap a swatch to copy its HEX.',step4:'4 · Export',pngBtn:'Download this page · PNG',allPngBtn:'All pages · PNG',pdfBtn:'Full manual · PDF',privacy:'Your logo never leaves this device. Everything is generated locally in your browser — no upload, no account.',copied:'Copied ',page:'Page',of:'of',
+en:{step1:'1 · Your logo',dropB:'Upload your logo',dropS:'Drag & drop or tap · PNG, JPG or SVG<br>The manual rebuilds itself instantly.',brandName:'Brand name',tagline:'Tagline',step2:'2 · Template',step3:'3 · Palette',primaryAdj:'Adjust primary colour',palNote:'Colours are extracted from your logo. Tap a swatch to copy its HEX.',step4:'4 · Export',pngBtn:'Download this page · PNG',allPngBtn:'All pages · PNG',pdfBtn:'Full manual · PDF',editablePdfBtn:'Editable PDF · vector text',privacy:'Your logo never leaves this device. Everything is generated locally in your browser — no upload, no account.',copied:'Copied ',page:'Page',of:'of',
 pages:['Cover','Contents','Introduction','Keywords','Brand Logo','Design Theme','Construction','Clear Space','Logo Backgrounds','Logo Variations','Logo Lockup','Brand Colours','Tagline','Typography','Font','Graphic Element','Pattern','Applications','Stationery','Packaging','Uniform & Merch','Signage','Thank You'],
 tpls:[['Swiss Grid','Grid · Helvetica spirit'],['Editorial Serif','Magazine · serif'],['Bold Poster','Loud · oversized type'],['Minimal Mono','Quiet · monospace'],['Bauhaus Geometry','Shapes · primary play'],['Dark Premium','Black · gold foil feel'],['CI Manual','Classic guide · pill swatches']]},
-zh:{step1:'1 · 你嘅 Logo',dropB:'上載你嘅 Logo',dropS:'拖放或者撳一下 · PNG、JPG 或 SVG<br>手冊會即刻自動重建。',brandName:'品牌名稱',tagline:'標語',step2:'2 · 模版',step3:'3 · 色板',primaryAdj:'調整主色',palNote:'顏色由你嘅 Logo 自動抽取。撳色塊複製 HEX。',step4:'4 · 輸出',pngBtn:'下載呢一頁 · PNG',allPngBtn:'全部頁面 · PNG',pdfBtn:'完整手冊 · PDF',privacy:'你嘅 Logo 唔會離開呢部裝置。全部喺瀏覽器本機生成——唔上載、唔使帳戶。',copied:'已複製 ',page:'第',of:'頁，共',
+zh:{step1:'1 · 你嘅 Logo',dropB:'上載你嘅 Logo',dropS:'拖放或者撳一下 · PNG、JPG 或 SVG<br>手冊會即刻自動重建。',brandName:'品牌名稱',tagline:'標語',step2:'2 · 模版',step3:'3 · 色板',primaryAdj:'調整主色',palNote:'顏色由你嘅 Logo 自動抽取。撳色塊複製 HEX。',step4:'4 · 輸出',pngBtn:'下載呢一頁 · PNG',allPngBtn:'全部頁面 · PNG',pdfBtn:'完整手冊 · PDF',editablePdfBtn:'可編輯 PDF · 向量文字',privacy:'你嘅 Logo 唔會離開呢部裝置。全部喺瀏覽器本機生成——唔上載、唔使帳戶。',copied:'已複製 ',page:'第',of:'頁，共',
 pages:['封面','目錄','簡介','性格關鍵詞','品牌標誌','設計主題','結構','安全距離','標誌底色','標誌變化版','中文標誌','品牌色彩','標語','字體','字體系統','圖形元素','圖案','應用','文具','包裝','制服與周邊','招牌','謝謝'],
 tpls:[['瑞士格線','格線 · 理性排版'],['編輯襯線','雜誌 · 襯線字'],['大膽海報','響亮 · 巨型字'],['極簡等寬','安靜 · 等寬字'],['包浩斯幾何','形狀 · 原色遊戲'],['深色高級','黑底 · 燙金感'],['手冊式','經典 CI · 藥丸色塊']]}
 };
@@ -1499,6 +1522,33 @@ $('pdfBtn').onclick=()=>window.MGLPro.needPro(async()=>{
   download(buildPDF(jpegs),`${slugName()}-brandbook.pdf`);
   toast(lang==='zh'?'PDF 已下載':'PDF downloaded');
 });
+/* Editable PDF: print route — real SVG <text> + vector shapes, browser saves as PDF */
+function buildPrintBook(){
+  const box=$('printBook');
+  box.innerHTML=Array.from({length:nPages()},(_,i)=>`<div class="print-page">${pageSVG(i)}</div>`).join('');
+  return box;
+}
+window.__buildPrintBook=buildPrintBook;
+function clearPrintBook(){$('printBook').innerHTML=''}
+window.addEventListener('afterprint',clearPrintBook);
+$('editablePdfBtn').onclick=()=>window.MGLPro.needPro(()=>{
+  const zh=lang==='zh';
+  $('printHintTitle').textContent=zh?'可編輯 PDF':'Editable PDF';
+  $('printHintBody').innerHTML=zh
+    ?'<p>文字保持可選取、可編輯，圖形保持向量，唔係圖片。</p><p>喺列印對話框揀：<b>儲存為 PDF</b>、<b>A4 橫向</b>、邊界<b>無</b>，並開啟<b>背景圖形</b>。</p>'
+    :'<p>Text stays selectable and editable, shapes stay vector — not page images.</p><p>In the print dialog choose: <b>Save as PDF</b>, <b>A4 landscape</b>, margins <b>None</b>, and turn <b>Background graphics</b> ON.</p>';
+  $('printHintCancel').textContent=zh?'取消':'Cancel';
+  $('printHintGo').textContent=zh?'列印 / 儲存 PDF':'Print / Save PDF';
+  $('printHint').classList.add('open');
+});
+$('printHintCancel').onclick=()=>$('printHint').classList.remove('open');
+$('printHint').addEventListener('click',e=>{if(e.target.id==='printHint')$('printHint').classList.remove('open')});
+$('printHintGo').onclick=async()=>{
+  $('printHint').classList.remove('open');
+  buildPrintBook();
+  if(document.fonts&&document.fonts.ready){try{await document.fonts.ready}catch(e){}}
+  setTimeout(()=>window.print(),60);
+};
 /* ---------- init ---------- */
 applyTheme();
 applyLang();
@@ -1624,8 +1674,8 @@ window.MGLPro = (function () {
 </script>
 <script>
 MGLPro.setFeatures(
- ['3 extra manual templates (Minimal Mono, Bauhaus Geometry, Dark Premium)','Full-manual PDF download (A4 landscape, 23–25 pages)','Export all pages as PNG','High-resolution 2480px exports'],
- ['3 款額外手冊模版（極簡等寬、包浩斯幾何、深色高級）','完整手冊 PDF 下載（A4 橫向，23–25 頁）','全部頁面 PNG 輸出','2480px 高清輸出']);
+ ['3 extra manual templates (Minimal Mono, Bauhaus Geometry, Dark Premium)','Full-manual PDF download (A4 landscape, 23–25 pages)','Editable PDF with selectable vector text','Export all pages as PNG','High-resolution 2480px exports'],
+ ['3 款額外手冊模版（極簡等寬、包浩斯幾何、深色高級）','完整手冊 PDF 下載（A4 橫向，23–25 頁）','可編輯 PDF，文字可選取、圖形向量','全部頁面 PNG 輸出','2480px 高清輸出']);
 MGLPro.init();
 </script>
 </body>
