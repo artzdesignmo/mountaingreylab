@@ -56,6 +56,14 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .sw.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--panel)}
 .paperSw{width:30px;height:30px;border-radius:8px}
 .note{font-size:12px;color:var(--muted);line-height:1.6}
+.dropzone{border:1.5px dashed var(--line);border-radius:12px;padding:10px;margin-bottom:10px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.dropzone:hover,.dropzone.drag{border-color:var(--accent)}
+.dropzone img{width:46px;height:58px;object-fit:cover;border-radius:6px;background:var(--bg);display:none}
+.dropzone.has img{display:block}
+.dropzone .dz-t{font-size:13px;font-weight:600}
+.dropzone .dz-s{font-size:11.5px;color:var(--muted);margin-top:2px}
+.twoctl{display:none;margin:-4px 0 12px;padding:0 2px}
+.twoctl .row{margin-bottom:6px}
 footer{padding:8px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;flex:none}
 @media(max-width:820px){main{flex-direction:column}aside{width:auto;border-left:0;border-top:1px solid var(--line);flex:1}#cv{max-height:46dvh}.tag{display:none}}
 </style>
@@ -86,10 +94,28 @@ footer{padding:8px 16px;border-top:1px solid var(--line);font-size:11.5px;color:
         <button class="chip on" data-mode="seed" data-i="mSeed"></button>
         <button class="chip" data-mode="type" data-i="mType"></button>
         <button class="chip" data-mode="upload" data-i="mUpload"></button>
+        <button class="chip" data-mode="two" data-i="mTwo"></button>
       </div>
       <input type="text" id="typeText" value="PRINT" maxlength="14" style="display:none">
       <button class="ghost" id="uploadBtn" style="display:none" data-i="uploadBtn"></button>
       <input type="file" id="fileIn" accept="image/*" hidden>
+      <div id="twoPanel" style="display:none">
+        <div class="dropzone" id="dz0"><img id="thumb0" alt=""><div><div class="dz-t" data-i="plateAImg"></div><div class="dz-s" data-i="dzHint"></div></div></div>
+        <div class="twoctl" id="tc0">
+          <div class="row"><button class="chip" id="inv0" data-i="invert"></button></div>
+          <div class="ctl"><label><span data-i="imgScale"></span><b id="vScale0"></b></label><input type="range" id="rScale0" min="50" max="150" step="5" value="100"></div>
+          <div class="ctl"><label><span data-i="imgDens"></span><b id="vDens0"></b></label><input type="range" id="rDens0" min="40" max="180" step="5" value="100"></div>
+        </div>
+        <div class="dropzone" id="dz1"><img id="thumb1" alt=""><div><div class="dz-t" data-i="plateBImg"></div><div class="dz-s" data-i="dzHint"></div></div></div>
+        <div class="twoctl" id="tc1">
+          <div class="row"><button class="chip" id="inv1" data-i="invert"></button></div>
+          <div class="ctl"><label><span data-i="imgScale"></span><b id="vScale1"></b></label><input type="range" id="rScale1" min="50" max="150" step="5" value="100"></div>
+          <div class="ctl"><label><span data-i="imgDens"></span><b id="vDens1"></b></label><input type="range" id="rDens1" min="40" max="180" step="5" value="100"></div>
+        </div>
+        <input type="file" id="fileA" accept="image/*" hidden>
+        <input type="file" id="fileB" accept="image/*" hidden>
+        <p class="note" data-i="twoHint"></p>
+      </div>
       <div class="row">
         <button class="chip" id="holdSrc" data-i="holdSrc"></button>
         <button class="chip" id="reseed" data-i="reseed"></button>
@@ -142,8 +168,8 @@ const INKS=[["Fluorescent Pink","#FF48B0"],["Teal","#00838A"],["Federal Blue","#
 const PAPERS=[["Warm White","#f7f2e7"],["Cream","#f3e5c3"],["Kraft","#c8a87e"],["Grey","#c9ccd1"],["Black","#17181c"]];
 const COMBOS=[[["Pink + Teal","#FF48B0","#00838A"],0],[["Blue + Fluoro Pink","#3D5588","#FF48B0"],0],[["Burgundy + Yellow","#914E72","#FFE800"],1],[["Black + Red","#000000","#E03C31"],1],[["Aqua + Purple","#5EC8E5","#765BA7"],1],[["Kelly + Orange","#67B346","#FF7477"],1]];
 const I18N={
-en:{tag:"Risograph plate-separation studio",drop:"Drop image to separate",h1:"Two plates.\nOne happy accident.",sub:"Split artwork into translucent ink plates with halftone screens, then let the second pass drift — the misregistration is the print.",sSource:"Source",mSeed:"Seed poster",mType:"Type",mUpload:"Upload",uploadBtn:"Choose image… (or drop on canvas)",holdSrc:"Hold: source",reseed:"New seed",local:"Everything runs locally — your image never leaves this device.",sPlates:"Ink plates",addPlate:"Add third plate",sCombos:"Ink combos",sMisreg:"Misregistration",refeed:"↻ Re-feed paper (random drift)",dragNote:"Drag on the poster to shift the selected plate. Sliders fine-tune each pass.",sScreen:"Screen & ink",cDot:"Dot size",cGain:"Dot gain",cBalance:"Plate balance",cGrain:"Paper grain",sPaper:"Paper",sExport:"Export",expPng:"Download PNG",expHi:"Hi-res PNG 2×",expPlates:"Plate separations (greyscale)",foot1:"Soy inks, second passes, happy accidents.",plate:"Plate",solo:"Solo",opacity:"Ink opacity",offX:"Offset X",offY:"Offset Y",rot:"Rotation",typePh:"Your headline"},
-zh:{tag:"Risograph 色版分離工作室",drop:"放開圖片即分版",h1:"兩塊色版。\n一次美麗意外。",sub:"將作品分拆成半透明油墨色版加網點，再等第二轉輕微走位——套色偏差就係印刷本身。",sSource:"來源",mSeed:"種子海報",mType:"文字",mUpload:"上載",uploadBtn:"揀圖片…（或拖去畫布）",holdSrc:"按住：原圖",reseed:"新種子",local:"全部本機運作——你嘅圖片唔會離開呢部裝置。",sPlates:"油墨色版",addPlate:"加第三塊色版",sCombos:"油墨組合",sMisreg:"套色偏差",refeed:"↻ 重新入紙（隨機走位）",dragNote:"喺海報上拖動嚟移所選色版；滑桿逐轉微調。",sScreen:"網點與油墨",cDot:"網點大細",cGain:"網點擴大",cBalance:"色版平衡",cGrain:"紙紋顆粒",sPaper:"紙張",sExport:"輸出",expPng:"下載 PNG",expHi:"高清 PNG 2×",expPlates:"分版灰階圖",foot1:"大豆油墨、第二轉、美麗意外。",plate:"色版",solo:"單睇",opacity:"油墨濃度",offX:"橫移 X",offY:"直移 Y",rot:"旋轉",typePh:"你嘅標題"}};
+en:{tag:"Risograph plate-separation studio",drop:"Drop image to separate",h1:"Two plates.\nOne happy accident.",sub:"Split artwork into translucent ink plates with halftone screens, then let the second pass drift — the misregistration is the print.",sSource:"Source",mSeed:"Seed poster",mType:"Type",mUpload:"Upload",mTwo:"Two images",plateAImg:"Plate A image",plateBImg:"Plate B image",dzHint:"Click or drop an image",invert:"Invert",imgScale:"Image scale",imgDens:"Ink density",twoHint:"Each image becomes one plate: dark areas print in that ink. One image only? The other plate stays blank paper.",uploadBtn:"Choose image… (or drop on canvas)",holdSrc:"Hold: source",reseed:"New seed",local:"Everything runs locally — your image never leaves this device.",sPlates:"Ink plates",addPlate:"Add third plate",sCombos:"Ink combos",sMisreg:"Misregistration",refeed:"↻ Re-feed paper (random drift)",dragNote:"Drag on the poster to shift the selected plate. Sliders fine-tune each pass.",sScreen:"Screen & ink",cDot:"Dot size",cGain:"Dot gain",cBalance:"Plate balance",cGrain:"Paper grain",sPaper:"Paper",sExport:"Export",expPng:"Download PNG",expHi:"Hi-res PNG 2×",expPlates:"Plate separations (greyscale)",foot1:"Soy inks, second passes, happy accidents.",plate:"Plate",solo:"Solo",opacity:"Ink opacity",offX:"Offset X",offY:"Offset Y",rot:"Rotation",typePh:"Your headline"},
+zh:{tag:"Risograph 色版分離工作室",drop:"放開圖片即分版",h1:"兩塊色版。\n一次美麗意外。",sub:"將作品分拆成半透明油墨色版加網點，再等第二轉輕微走位——套色偏差就係印刷本身。",sSource:"來源",mSeed:"種子海報",mType:"文字",mUpload:"上載",mTwo:"雙圖疊印",plateAImg:"色版 A 圖片",plateBImg:"色版 B 圖片",dzHint:"撳或者拖圖片入嚟",invert:"反相",imgScale:"圖片大細",imgDens:"油墨密度",twoHint:"每張圖變一塊色版：深色位就係嗰版油墨。只上載一張，另一版就係白紙。",uploadBtn:"揀圖片…（或拖去畫布）",holdSrc:"按住：原圖",reseed:"新種子",local:"全部本機運作——你嘅圖片唔會離開呢部裝置。",sPlates:"油墨色版",addPlate:"加第三塊色版",sCombos:"油墨組合",sMisreg:"套色偏差",refeed:"↻ 重新入紙（隨機走位）",dragNote:"喺海報上拖動嚟移所選色版；滑桿逐轉微調。",sScreen:"網點與油墨",cDot:"網點大細",cGain:"網點擴大",cBalance:"色版平衡",cGrain:"紙紋顆粒",sPaper:"紙張",sExport:"輸出",expPng:"下載 PNG",expHi:"高清 PNG 2×",expPlates:"分版灰階圖",foot1:"大豆油墨、第二轉、美麗意外。",plate:"色版",solo:"單睇",opacity:"油墨濃度",offX:"橫移 X",offY:"直移 Y",rot:"旋轉",typePh:"你嘅標題"}};
 let lang=localStorage.getItem("openx-lang")==="zh"?"zh":"en";
 let theme=localStorage.getItem("mgl-theme")||"silver";
 document.documentElement.dataset.theme=theme;
@@ -195,15 +221,53 @@ function drawType(){
   c.fillText("S E T   I N   T W O   I N K S",W/2,1050);
 }
 let uploaded=null;
+const twoImgs=[null,null],twoInv=[false,false],twoScale=[1,1],twoDens=[1,1];
 function drawUpload(){
   const c=src.getContext("2d");c.fillStyle="#efe9dc";c.fillRect(0,0,W,H);
   if(!uploaded)return;
   const s=Math.max(W/uploaded.width,H/uploaded.height),w=uploaded.width*s,h=uploaded.height*s;
   c.drawImage(uploaded,(W-w)/2,(H-h)/2,w,h);
 }
-function buildSource(){state.mode==="seed"?drawSeed():state.mode==="type"?drawType():drawUpload();separate()}
+function drawCover(c,img,scale){
+  const s=Math.max(W/img.width,H/img.height)*scale,w=img.width*s,h=img.height*s;
+  c.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+}
+function buildSource(){
+  if(state.mode==="two"){
+    const c=src.getContext("2d");c.fillStyle="#ffffff";c.fillRect(0,0,W,H);
+    twoImgs.forEach((img,p)=>{if(img){c.save();if(p)c.globalCompositeOperation="multiply";drawCover(c,img,twoScale[p]);c.restore()}});
+    separate();return;
+  }
+  state.mode==="seed"?drawSeed():state.mode==="type"?drawType():drawUpload();separate()
+}
 /* ---------- separation ---------- */
 function separate(){
+  if(state.mode==="two"){
+    const n=state.plates.length;densCv=[];
+    for(let p=0;p<n;p++){
+      const d=document.createElement("canvas");d.width=W;d.height=H;densCv.push(d);
+      const dc=d.getContext("2d"),out=dc.createImageData(W,H);
+      const image=p<2?twoImgs[p]:null;
+      if(image){
+        const tmp=document.createElement("canvas");tmp.width=W;tmp.height=H;
+        const tc=tmp.getContext("2d");tc.fillStyle="#ffffff";tc.fillRect(0,0,W,H);drawCover(tc,image,twoScale[p]);
+        const data=tc.getImageData(0,0,W,H).data;
+        for(let i=0;i<W*H;i++){
+          const a=data[i*4+3]/255;
+          const L=((0.299*data[i*4]+0.587*data[i*4+1]+0.114*data[i*4+2])*a+255*(1-a))/255;
+          let v=twoInv[p]?L:1-L;
+          v=Math.min(1,Math.max(0,v*twoDens[p]));
+          v=Math.min(1,Math.max(0,(v-0.5)*(1+state.balance*0.6)+0.5));
+          const g=Math.round(v*255);
+          out.data[i*4]=out.data[i*4+1]=out.data[i*4+2]=g;out.data[i*4+3]=255;
+        }
+      }else{
+        for(let i=0;i<W*H;i++){out.data[i*4+3]=255}
+      }
+      dc.putImageData(out,0,0);
+    }
+    renderPlates();return;
+  }
   const sc=src.getContext("2d"),img=sc.getImageData(0,0,W,H).data;
   const n=state.plates.length;densCv=[];
   for(let p=0;p<n;p++){const d=document.createElement("canvas");d.width=W;d.height=H;densCv.push(d)}
@@ -344,6 +408,7 @@ document.querySelectorAll("#modeRow .chip").forEach(ch=>ch.onclick=()=>{
   state.mode=ch.dataset.mode;
   $("typeText").style.display=state.mode==="type"?"":"none";
   $("uploadBtn").style.display=state.mode==="upload"?"":"none";
+  $("twoPanel").style.display=state.mode==="two"?"":"none";
   buildSource();
 });
 $("typeText").oninput=()=>debounceSep2();
@@ -358,7 +423,27 @@ function loadFile(f){
 const wrap=$("wrap");
 ["dragenter","dragover"].forEach(ev=>wrap.addEventListener(ev,e=>{e.preventDefault();wrap.classList.add("drag")}));
 ["dragleave","drop"].forEach(ev=>wrap.addEventListener(ev,e=>{e.preventDefault();wrap.classList.remove("drag")}));
-wrap.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)loadFile(f)});
+wrap.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;state.mode==="two"?loadTwo(Math.min(1,state.sel),f):loadFile(f)});
+function loadTwo(p,f){
+  const img=new Image();
+  img.onload=()=>{twoImgs[p]=img;
+    const th=$("thumb"+p);th.src=img.src;
+    $("dz"+p).classList.add("has");$("tc"+p).style.display="block";
+    state.sel=p;buildPlatesUI();buildSource()};
+  img.src=URL.createObjectURL(f);
+}
+[0,1].forEach(p=>{
+  const dz=$("dz"+p),fi=$(p?"fileB":"fileA");
+  dz.onclick=()=>fi.click();
+  fi.onchange=e=>{if(e.target.files[0])loadTwo(p,e.target.files[0])};
+  ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("drag")}));
+  ["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("drag")}));
+  dz.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)loadTwo(p,f)});
+  $("inv"+p).onclick=()=>{twoInv[p]=!twoInv[p];$("inv"+p).classList.toggle("on",twoInv[p]);separate()};
+  $("rScale"+p).oninput=e=>{twoScale[p]=parseFloat(e.target.value)/100;$("vScale"+p).textContent=e.target.value+"%";debounceSep()};
+  $("rDens"+p).oninput=e=>{twoDens[p]=parseFloat(e.target.value)/100;$("vDens"+p).textContent=e.target.value+"%";debounceSep()};
+  $("vScale"+p).textContent="100%";$("vDens"+p).textContent="100%";
+});
 $("reseed").onclick=()=>{state.seed=Math.floor(Math.random()*9999)+1;buildSource()};
 const hold=$("holdSrc");
 hold.addEventListener("pointerdown",()=>{state.showSrc=true;composite()});
