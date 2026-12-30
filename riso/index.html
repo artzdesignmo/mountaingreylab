@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="silver">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Riso — Mountain Grey Lab</title>
+<meta name="description" content="Risograph plate-separation studio: split artwork into translucent ink plates, halftone screens and misregistration drift.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAEDEF;--panel:#f4f5f7;--ink:#1c1e22;--muted:#6b7078;--line:#d3d7dd;--accent:#FF48B0;--accent2:#00838A}
+html[data-theme="white"]{--bg:#ffffff;--panel:#ffffff;--ink:#16181c;--muted:#6b7078;--line:#e2e4e8}
+html[data-theme="black"]{--bg:#101114;--panel:#17181d;--ink:#eceef2;--muted:#9aa0aa;--line:#2a2c33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans TC",system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}
+.mgl-home{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+.mgl-home svg{height:26px;width:auto}
+.mgl-home b{font-family:"Dela Gothic One",sans-serif;font-size:20px;letter-spacing:.02em;font-weight:400}
+.tag{color:var(--muted);font-size:12.5px}
+.spacer{flex:1}
+.iconbtn{width:34px;height:34px;border:1px solid var(--line);background:transparent;color:#8a867e;border-radius:9px;cursor:pointer;display:grid;place-items:center;font-size:13px;font-weight:600}
+.iconbtn:hover{color:var(--ink)}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;display:grid;place-items:center;padding:18px;min-width:0;background:radial-gradient(120% 120% at 50% 0%,transparent 60%,rgba(0,0,0,.05))}
+#wrap{position:relative;line-height:0}
+#cv{max-width:100%;max-height:calc(100dvh - 130px);width:auto;height:auto;box-shadow:0 18px 50px rgba(20,22,30,.28),0 2px 8px rgba(20,22,30,.18);cursor:grab;touch-action:none;background:#f7f2e7}
+#cv:active{cursor:grabbing}
+#dropHint{position:absolute;inset:0;display:none;place-items:center;background:rgba(255,72,176,.14);border:3px dashed var(--accent);color:var(--ink);font-weight:700;font-size:18px;pointer-events:none}
+#wrap.drag #dropHint{display:grid}
+aside{width:330px;flex:none;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:16px 16px 28px}
+h1{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:26px;margin:2px 0 4px;line-height:1.1}
+.sub{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 14px}
+.sec{border-top:1px solid var(--line);padding:14px 0 4px;margin-top:12px}
+.sec h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+button.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.chip .pro{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.06em;margin-left:5px}
+button.big{width:100%;padding:12px;border:0;border-radius:11px;background:var(--ink);color:var(--bg);font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:8px}
+button.ghost{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--ink);font-size:14px;cursor:pointer;font-family:inherit;margin-bottom:8px}
+button.ghost .pro{color:var(--accent);font-size:10px;font-weight:800;margin-left:6px;letter-spacing:.06em}
+input[type=text]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--ink);font-size:15px;font-family:inherit;margin-bottom:10px}
+.ctl{margin-bottom:11px}
+.ctl label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.ctl label b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+.plate{border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:10px}
+.plate.sel{border-color:var(--ink)}
+.plate h3{margin:0 0 9px;font-size:13.5px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.15)}
+.plate h3 .solo{margin-left:auto;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:transparent;cursor:pointer;font-family:inherit}
+.plate h3 .solo.on{background:var(--ink);color:var(--bg)}
+.swatches{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--panel)}
+.paperSw{width:30px;height:30px;border-radius:8px}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+footer{padding:8px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;flex:none}
+@media(max-width:820px){main{flex-direction:column}aside{width:auto;border-left:0;border-top:1px solid var(--line);flex:1}#cv{max-height:46dvh}.tag{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="mgl-home" href="https://mountaingrey.org/" aria-label="Mountain Grey Lab home"><svg viewBox="0 0 532 339" fill="currentColor" aria-hidden="true"><path d="M238.85,6.9c2.05,.03,4.1,.07,6.15,.1c1.68,3.79,2.48,7.3,3.09,11.39c3.27,20.21,8.63,39.41,14.97,58.86c.4,1.21,.79,2.42,1.19,3.66c6.8,20.82,6.8,20.82,10.81,30.95c3.21,8.35,5.42,16.93,7.75,25.56c3.59,13.25,7.73,26.31,11.94,39.37c1.08,3.37,2.16,6.75,3.23,10.12c1.34,4.18,2.68,8.37,4.01,12.55c4.3,13.42,8.55,26.85,12.78,40.29c1.49,4.72,2.98,9.44,4.47,14.16c.68,2.14,1.36,4.29,2.03,6.43c1.43,4.56,2.87,9.12,4.38,13.66c.24,.74,.48,1.49,.73,2.26c.63,1.92,1.27,3.83,1.91,5.75c.71,3.01,.57,4.13-.29,6.99c-.58,.01-1.16,.02-1.76,.03c-6.09,.11-12.17,.22-18.25,.34c-2.27,.05-4.54,.09-6.8,.13c-3.27,.06-6.54,.12-9.81,.18c-.5,.01-.5,.01-3.04,.05c-.96,.02-1.92,.04-2.91,.06c-.83,.02-1.67,.04-2.53,.05c-2.36,.13-4.65,.37-7,.67c-5.59,.64-11.14,.62-16.75,.6c-1.16,0-2.31,0-3.5,0c-3.78,0-7.56,0-11.34-.01c-2.63,0-5.27-.01-7.9-.01c-6.2,0-12.41-.01-18.61-.02c-7.07-.01-14.14-.01-21.21-.02c-14.53-.01-29.06-.03-43.59-.05c-.15,1.09-.3,2.17-.45,3.29c-.54,3.61-1.35,6.95-2.36,10.45c-.36,1.23-.71,2.46-1.07,3.73c-.19,.63-.37,1.26-.56,1.91c-.56,1.94-1.12,3.89-1.68,5.83c-2.73,9.5-2.73,9.5-3.88,11.79c62.33,0,124.67,0,187,0c.66-1.65,1.32-3.3,2-5c.96-1.84,1.94-3.67,2.95-5.48c.59-1.07,1.19-2.14,1.8-3.24c.64-1.14,1.28-2.29,1.94-3.47c.67-1.21,1.35-2.42,2.02-3.63c3.31-5.94,6.66-11.84,10.13-17.69c6.78-11.45,12.89-22.92,18.35-35.05c4.84-10.77,10.28-20.34,17.49-29.7c13.68-18.06,24.09-38.9,32.41-59.88c.46-1.13,.92-2.26,1.39-3.42c.39-1,.78-2.01,1.19-3.04c1.48-2.68,2.49-3.38,5.33-4.4c19.44,24.34,34.5,51.52,49,79c.39,.74,.78,1.47,1.18,2.23c3.27,6.24,6.33,12.5,9,19.02c4.8,11.64,10.28,22.16,17.13,32.74c6.11,9.48,11.37,19.33,16.39,29.43c.9,1.79,1.84,3.57,2.81,5.32c.24,.44,.24,.44,1.45,2.67c.44,.79,.88,1.58,1.33,2.39C526,329,526,329,524,333c-128.67,0-257.33,0-386,0c-1.04-5.2-.41-8.19,1.05-13.07c.23-.77,.45-1.53,.67-2.32c.71-2.44,1.43-4.87,2.16-7.3c.47-1.64,.95-3.29,1.43-4.94c3.48-11.95,3.48-11.95,4.69-14.37c-.59,.01-1.19,.01-1.8,.02c-14.55,.17-29.11,.33-43.66,.47c-7.04,.08-14.08,.15-21.11,.23c-6.81,.09-13.62,.15-20.43,.22c-2.58,.02-5.16,.05-7.74,.09C13.08,292.54,13.08,292.54,6,289c1.79-5.66,3.82-11.19,6-16.72c.27-.7,.55-1.41,.83-2.14c1.16-2.94,2.31-5.89,3.48-8.83c3.15-7.9,5.86-15.55,7.54-23.9c1.42-6.88,3.97-12.18,7.59-18.16c5.01-8.41,8.14-17.52,11.5-26.69c1.03-2.78,2.07-5.56,3.12-8.35c.68-1.83,1.36-3.66,2.05-5.49c2.85-7.66,5.83-15.26,8.89-22.84c.41-1.03,.83-2.06,1.26-3.12c.91-2.26,1.82-4.51,2.74-6.76c2.31,.18,2.31,.18,5,1c1.65,2.21,1.65,2.21,3.09,5.16c.53,1.09,1.07,2.18,1.62,3.31c.55,1.18,1.1,2.37,1.67,3.59c.28,.61,.57,1.22,.87,1.84c4.32,9.15,7.62,18.35,10.21,28.14c3.57,13.3,8.92,26.07,14.64,38.58c2.06,4.58,3.58,9.28,5.09,14.07c2.54,7.83,5.37,15.5,8.5,23.12c.37,.9,.73,1.8,1.11,2.73c1.7,4.07,3.46,8.05,5.47,11.97C120,283,120,283,120,285c10,0,20,0,30,0c.33-2.31,.66-4.62,1-7c.78-2.48,1.59-4.92,2.45-7.37c1.86-5.65,3.05-11.05,3.6-16.98c.07-.7,.14-1.4,.2-2.13c.14-1.44,.27-2.89,.41-4.34c1.8-18.42,7.75-32.67,16.54-48.76c5.39-10.24,9.19-20.97,12.49-32.04c.21-.69,.41-1.38,.63-2.09c3.76-12.52,6.99-25.16,10.12-37.85c7.54-30.58,15.05-60.7,27.09-89.86c1.5-3.66,2.96-7.33,4.42-11.01c3.58-9.07,3.58-9.07,5.19-13.09c.33-.85,.67-1.69,1.02-2.56c1.27-2.89,1.27-2.89,3.69-3.02Z"/></svg><b>Riso</b></a>
+  <span class="tag" data-i="tag"></span>
+  <div class="spacer"></div>
+  <a class="iconbtn" href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener" aria-label="Buy me a coffee" style="text-decoration:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8zm13 1h2.5a2.5 2.5 0 0 1 0 5H17v-2h2.5a.5.5 0 0 0 0-1H17V9zM6 2h2v3H6V2zm4 0h2v3h-2V2zm4 0h2v3h-2V2z"/></svg></a>
+  <button class="iconbtn" id="themeBtn" aria-label="Theme">◐</button>
+  <button class="iconbtn" id="langBtn" style="width:auto;padding:0 11px">繁</button>
+</header>
+<main>
+  <section id="stage">
+    <div id="wrap">
+      <canvas id="cv" width="900" height="1125"></canvas>
+      <div id="dropHint" data-i="drop"></div>
+    </div>
+  </section>
+  <aside>
+    <h1 data-i="h1"></h1>
+    <p class="sub" data-i="sub"></p>
+
+    <div class="sec" style="border-top:0;margin-top:0;padding-top:0">
+      <h2 data-i="sSource"></h2>
+      <div class="row" id="modeRow">
+        <button class="chip on" data-mode="seed" data-i="mSeed"></button>
+        <button class="chip" data-mode="type" data-i="mType"></button>
+        <button class="chip" data-mode="upload" data-i="mUpload"></button>
+      </div>
+      <input type="text" id="typeText" value="PRINT" maxlength="14" style="display:none">
+      <button class="ghost" id="uploadBtn" style="display:none" data-i="uploadBtn"></button>
+      <input type="file" id="fileIn" accept="image/*" hidden>
+      <div class="row">
+        <button class="chip" id="holdSrc" data-i="holdSrc"></button>
+        <button class="chip" id="reseed" data-i="reseed"></button>
+      </div>
+      <p class="note" data-i="local"></p>
+    </div>
+
+    <div class="sec">
+      <h2 data-i="sPlates"></h2>
+      <div id="plates"></div>
+      <button class="ghost" id="addPlate"><span data-i="addPlate"></span><span class="pro">PRO</span></button>
+      <h2 data-i="sCombos" style="margin-top:14px"></h2>
+      <div class="row" id="combos"></div>
+    </div>
+
+    <div class="sec">
+      <h2 data-i="sMisreg"></h2>
+      <button class="big" id="refeed" data-i="refeed"></button>
+      <p class="note" data-i="dragNote"></p>
+    </div>
+
+    <div class="sec">
+      <h2 data-i="sScreen"></h2>
+      <div class="ctl"><label><span data-i="cDot"></span><b id="vDot"></b></label><input type="range" id="rDot" min="4" max="14" step="0.5" value="7"></div>
+      <div class="ctl"><label><span data-i="cGain"></span><b id="vGain"></b></label><input type="range" id="rGain" min="0.6" max="1.6" step="0.05" value="1.05"></div>
+      <div class="ctl"><label><span data-i="cBalance"></span><b id="vBalance"></b></label><input type="range" id="rBalance" min="-1" max="1" step="0.05" value="0"></div>
+      <div class="ctl"><label><span data-i="cGrain"></span><b id="vGrain"></b></label><input type="range" id="rGrain" min="0" max="1" step="0.05" value="0.35"></div>
+      <h2 data-i="sPaper" style="margin-top:14px"></h2>
+      <div class="swatches" id="papers"></div>
+    </div>
+
+    <div class="sec">
+      <h2 data-i="sExport"></h2>
+      <button class="big" id="expPng" data-i="expPng"></button>
+      <button class="ghost" id="expHi"><span data-i="expHi"></span><span class="pro">PRO</span></button>
+      <button class="ghost" id="expPlates"><span data-i="expPlates"></span><span class="pro">PRO</span></button>
+    </div>
+  </aside>
+</main>
+<footer>
+  <span data-i="foot1"></span>
+  <span>Technique inspired by risograph misregistration</span>
+  <span>Mountain Grey Lab</span>
+</footer>
+<script>
+"use strict";
+const W=900,H=1125;
+const $=id=>document.getElementById(id);
+const INKS=[["Fluorescent Pink","#FF48B0"],["Teal","#00838A"],["Federal Blue","#3D5588"],["Burgundy","#914E72"],["Yellow","#FFE800"],["Kelly Green","#67B346"],["Orange","#FF7477"],["Black","#000000"],["Aqua","#5EC8E5"],["Purple","#765BA7"],["Red","#E03C31"],["Green","#00A95C"]];
+const PAPERS=[["Warm White","#f7f2e7"],["Cream","#f3e5c3"],["Kraft","#c8a87e"],["Grey","#c9ccd1"],["Black","#17181c"]];
+const COMBOS=[[["Pink + Teal","#FF48B0","#00838A"],0],[["Blue + Fluoro Pink","#3D5588","#FF48B0"],0],[["Burgundy + Yellow","#914E72","#FFE800"],1],[["Black + Red","#000000","#E03C31"],1],[["Aqua + Purple","#5EC8E5","#765BA7"],1],[["Kelly + Orange","#67B346","#FF7477"],1]];
+const I18N={
+en:{tag:"Risograph plate-separation studio",drop:"Drop image to separate",h1:"Two plates.\nOne happy accident.",sub:"Split artwork into translucent ink plates with halftone screens, then let the second pass drift — the misregistration is the print.",sSource:"Source",mSeed:"Seed poster",mType:"Type",mUpload:"Upload",uploadBtn:"Choose image… (or drop on canvas)",holdSrc:"Hold: source",reseed:"New seed",local:"Everything runs locally — your image never leaves this device.",sPlates:"Ink plates",addPlate:"Add third plate",sCombos:"Ink combos",sMisreg:"Misregistration",refeed:"↻ Re-feed paper (random drift)",dragNote:"Drag on the poster to shift the selected plate. Sliders fine-tune each pass.",sScreen:"Screen & ink",cDot:"Dot size",cGain:"Dot gain",cBalance:"Plate balance",cGrain:"Paper grain",sPaper:"Paper",sExport:"Export",expPng:"Download PNG",expHi:"Hi-res PNG 2×",expPlates:"Plate separations (greyscale)",foot1:"Soy inks, second passes, happy accidents.",plate:"Plate",solo:"Solo",opacity:"Ink opacity",offX:"Offset X",offY:"Offset Y",rot:"Rotation",typePh:"Your headline"},
+zh:{tag:"Risograph 色版分離工作室",drop:"放開圖片即分版",h1:"兩塊色版。\n一次美麗意外。",sub:"將作品分拆成半透明油墨色版加網點，再等第二轉輕微走位——套色偏差就係印刷本身。",sSource:"來源",mSeed:"種子海報",mType:"文字",mUpload:"上載",uploadBtn:"揀圖片…（或拖去畫布）",holdSrc:"按住：原圖",reseed:"新種子",local:"全部本機運作——你嘅圖片唔會離開呢部裝置。",sPlates:"油墨色版",addPlate:"加第三塊色版",sCombos:"油墨組合",sMisreg:"套色偏差",refeed:"↻ 重新入紙（隨機走位）",dragNote:"喺海報上拖動嚟移所選色版；滑桿逐轉微調。",sScreen:"網點與油墨",cDot:"網點大細",cGain:"網點擴大",cBalance:"色版平衡",cGrain:"紙紋顆粒",sPaper:"紙張",sExport:"輸出",expPng:"下載 PNG",expHi:"高清 PNG 2×",expPlates:"分版灰階圖",foot1:"大豆油墨、第二轉、美麗意外。",plate:"色版",solo:"單睇",opacity:"油墨濃度",offX:"橫移 X",offY:"直移 Y",rot:"旋轉",typePh:"你嘅標題"}};
+let lang=localStorage.getItem("openx-lang")==="zh"?"zh":"en";
+let theme=localStorage.getItem("mgl-theme")||"silver";
+document.documentElement.dataset.theme=theme;
+const state={mode:"seed",seed:7,paper:"#f7f2e7",dot:7,gain:1.05,balance:0,grain:0.35,sel:1,solo:-1,showSrc:false,
+plates:[{ink:"#00838A",op:0.92,x:0,y:0,rot:0,angle:15},{ink:"#FF48B0",op:0.88,x:5,y:-4,rot:0,angle:75}]};
+const src=document.createElement("canvas");src.width=W;src.height=H;
+let plateCv=[],densCv=[];
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+/* ---------- source artwork ---------- */
+function drawSeed(){
+  const c=src.getContext("2d"),r=rng(state.seed*997+13);
+  c.fillStyle="#efe9dc";c.fillRect(0,0,W,H);
+  // sky bands
+  const bands=["#d8d2c4","#c9c2b2","#b7b09e"];
+  bands.forEach((b,i)=>{c.fillStyle=b;c.fillRect(0,90+i*86,W,58)});
+  // sun
+  c.fillStyle="#8f8a7c";c.beginPath();c.arc(590+r()*80,360,205,0,7);c.fill();
+  c.fillStyle="#6f6a5e";c.beginPath();c.arc(590,360,140,0,7);c.fill();
+  // mountains
+  const ridge=(base,amp,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);let y=base;c.lineTo(0,y);for(let x=0;x<=W;x+=60){y=base+(r()-0.5)*amp;c.lineTo(x,y)}c.lineTo(W,H);c.closePath();c.fill()};
+  ridge(560,170,"#55524a");ridge(670,140,"#33312c");ridge(775,100,"#171713");
+  c.fillStyle="#efe9dc";c.fillRect(0,905,W,220);
+  // figure silhouette
+  c.fillStyle="#0d0d0c";const fx=250+r()*120,fy=610;
+  c.beginPath();c.arc(fx,fy-150,34,0,7);c.fill();
+  c.beginPath();c.moveTo(fx-16,fy-118);c.lineTo(fx+18,fy-118);c.lineTo(fx+30,fy+40);c.lineTo(fx+52,fy+190);c.lineTo(fx+18,fy+190);c.lineTo(fx,fy+60);c.lineTo(fx-20,fy+190);c.lineTo(fx-54,fy+190);c.lineTo(fx-30,fy+40);c.closePath();c.fill();
+  // birds
+  c.strokeStyle="#22221f";c.lineWidth=7;c.lineCap="round";
+  for(let i=0;i<5;i++){const bx=120+r()*640,by=140+r()*220,s=16+r()*16;c.beginPath();c.moveTo(bx-s,by);c.quadraticCurveTo(bx-s/2,by-s*0.7,bx,by);c.quadraticCurveTo(bx+s/2,by-s*0.7,bx+s,by);c.stroke()}
+  // word
+  c.fillStyle="#0a0a09";c.textAlign="center";c.textBaseline="middle";
+  c.font='190px "Dela Gothic One",sans-serif';c.fillText("RISO",W/2,985);
+  c.font='600 30px Inter,sans-serif';c.fillStyle="#3c3a34";
+  c.fillText("T W O   P L A T E S  ·  O N E   P A S S   A T   A   T I M E",W/2,1082);
+}
+function drawType(){
+  const c=src.getContext("2d"),r=rng(state.seed*331+5);
+  c.fillStyle="#efe9dc";c.fillRect(0,0,W,H);
+  c.fillStyle="#8f8a7c";c.beginPath();c.arc(680,300,230,0,7);c.fill();
+  c.fillStyle="#55524a";c.fillRect(0,820,W,305);
+  const t=($("typeText").value||"PRINT").toUpperCase();
+  c.fillStyle="#0a0a09";c.textAlign="center";c.textBaseline="middle";
+  let size=300;c.font=size+'px "Dela Gothic One",sans-serif';
+  while(c.measureText(t).width>W-90&&size>40){size-=10;c.font=size+'px "Dela Gothic One",sans-serif'}
+  const words=t.split(/\s+/);
+  if(words.length>1&&c.measureText(t).width>W-90){words.forEach((w,i)=>c.fillText(w,W/2,H/2+(i-(words.length-1)/2)*(size*1.05)))}
+  else c.fillText(t,W/2,H/2);
+  c.font='600 28px Inter,sans-serif';c.fillStyle="#3c3a34";
+  c.fillText("S E T   I N   T W O   I N K S",W/2,1050);
+}
+let uploaded=null;
+function drawUpload(){
+  const c=src.getContext("2d");c.fillStyle="#efe9dc";c.fillRect(0,0,W,H);
+  if(!uploaded)return;
+  const s=Math.max(W/uploaded.width,H/uploaded.height),w=uploaded.width*s,h=uploaded.height*s;
+  c.drawImage(uploaded,(W-w)/2,(H-h)/2,w,h);
+}
+function buildSource(){state.mode==="seed"?drawSeed():state.mode==="type"?drawType():drawUpload();separate()}
+/* ---------- separation ---------- */
+function separate(){
+  const sc=src.getContext("2d"),img=sc.getImageData(0,0,W,H).data;
+  const n=state.plates.length;densCv=[];
+  for(let p=0;p<n;p++){const d=document.createElement("canvas");d.width=W;d.height=H;densCv.push(d)}
+  const outs=densCv.map(d=>d.getContext("2d").createImageData(W,H));
+  const b=state.balance;
+  for(let i=0;i<W*H;i++){
+    const R=img[i*4],G=img[i*4+1],B=img[i*4+2];
+    const L=(0.299*R+0.587*G+0.114*B)/255,D=1-L;
+    const warm=Math.max(0,(R-B))/255,cool=Math.max(0,(B-R))/255;
+    let dA=Math.pow(Math.min(1,Math.max(0,(D-(0.32-b*0.22))/0.68)),1.15);
+    let dB=Math.exp(-Math.pow(D-0.46,2)/(2*0.21*0.21))*0.92+warm*0.35;
+    dB=Math.min(1,dB*(1-dA*0.55));
+    const ds=[dA,dB,Math.min(1,Math.max(0,(0.55-D)/0.55)*0.7+cool*0.4)];
+    for(let p=0;p<n;p++){const o=outs[p].data,v=Math.round(ds[p]*255);o[i*4]=o[i*4+1]=o[i*4+2]=v;o[i*4+3]=255}
+  }
+  densCv.forEach((d,p)=>d.getContext("2d").putImageData(outs[p],0,0));
+  renderPlates();
+}
+/* low-frequency ink-density noise */
+function noiseField(seed){
+  const r=rng(seed),g=[];for(let i=0;i<64;i++)g.push(r());
+  return(x,y)=>{const gx=x/W*7,gy=y/H*7,x0=Math.floor(gx),y0=Math.floor(gy),fx=gx-x0,fy=gy-y0;
+    const v=(a,b)=>g[((b%8)*8+(a%8))];
+    const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+    return v(x0,y0)*(1-sx)*(1-sy)+v(x0+1,y0)*sx*(1-sy)+v(x0,y0+1)*(1-sx)*sy+v(x0+1,y0+1)*sx*sy};
+}
+function hexRgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+function renderPlate(p,scale,grey){
+  const pl=state.plates[p],cell=state.dot*scale;
+  const cv=document.createElement("canvas");cv.width=W*scale;cv.height=H*scale;
+  const c=cv.getContext("2d");
+  const dc=densCv[p].getContext("2d"),data=dc.getImageData(0,0,W,H).data;
+  const noise=noiseField(state.seed*101+p*733);
+  const [ir,ig,ib]=grey?[0,0,0]:hexRgb(pl.ink);
+  const ang=pl.angle*Math.PI/180,cos=Math.cos(ang),sin=Math.sin(ang);
+  const diag=Math.ceil(Math.hypot(W,H));
+  for(let gy=-diag/2;gy<diag/2;gy+=state.dot){
+    for(let gx=-diag/2;gx<diag/2;gx+=state.dot){
+      const x=W/2+gx*cos-gy*sin,y=H/2+gx*sin+gy*cos;
+      if(x<-cell||y<-cell||x>W+cell||y>H+cell)continue;
+      const sx=Math.min(W-1,Math.max(0,Math.round(x))),sy=Math.min(H-1,Math.max(0,Math.round(y)));
+      const d=data[(sy*W+sx)*4]/255;if(d<0.02)continue;
+      const uneven=0.72+noise(x,y)*0.5;
+      const rad=cell*0.74*Math.sqrt(d)*state.gain;
+      const a=Math.min(1,pl.op*uneven*(0.35+d*0.75));
+      c.fillStyle=`rgba(${ir},${ig},${ib},${grey?Math.min(1,d*1.15):a})`;
+      c.beginPath();c.arc(x*scale,y*scale,rad,0,7);c.fill();
+    }
+  }
+  return cv;
+}
+function renderPlates(){plateCv=state.plates.map((_,p)=>renderPlate(p,1,false));composite()}
+let grainCv=null;
+function makeGrain(){
+  grainCv=document.createElement("canvas");grainCv.width=W;grainCv.height=H;
+  const c=grainCv.getContext("2d"),img=c.createImageData(W,H),r=rng(42);
+  for(let i=0;i<W*H;i++){const v=110+r()*90;img.data[i*4]=img.data[i*4+1]=img.data[i*4+2]=v;img.data[i*4+3]=255}
+  c.putImageData(img,0,0);
+}
+function compositeTo(c,scale,plates){
+  const dark=state.paper==="#17181c";
+  c.fillStyle=state.paper;c.fillRect(0,0,W*scale,H*scale);
+  if(state.showSrc&&scale===1){c.drawImage(src,0,0);return}
+  plates.forEach((pc,p)=>{
+    if(state.solo>=0&&state.solo!==p)return;
+    const pl=state.plates[p];
+    c.save();c.globalCompositeOperation=dark?"screen":"multiply";
+    c.translate(W*scale/2+pl.x*scale,H*scale/2+pl.y*scale);
+    c.rotate(pl.rot*Math.PI/180);c.translate(-W*scale/2,-H*scale/2);
+    c.drawImage(pc,0,0);c.restore();
+  });
+  if(state.grain>0&&grainCv){c.save();c.globalAlpha=state.grain*0.16;c.globalCompositeOperation=dark?"screen":"multiply";c.drawImage(grainCv,0,0,W*scale,H*scale);c.restore()}
+}
+function composite(){const c=$("cv").getContext("2d");c.clearRect(0,0,W,H);compositeTo(c,1,plateCv)}
+/* ---------- UI build ---------- */
+function t(k){return I18N[lang][k]}
+function applyLang(){
+  document.documentElement.lang=lang==="zh"?"zh-Hant":"en";
+  document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=t(el.dataset.i)});
+  $("langBtn").textContent=lang==="zh"?"EN":"繁";
+  $("typeText").placeholder=t("typePh");
+  buildPlatesUI();buildCombos();syncVals();
+}
+function buildPlatesUI(){
+  const box=$("plates");box.innerHTML="";
+  state.plates.forEach((pl,p)=>{
+    const d=document.createElement("div");d.className="plate"+(state.sel===p?" sel":"");
+    d.innerHTML=`<h3><span class="dot" style="background:${pl.ink}"></span>${t("plate")} ${"ABC"[p]} · ${INKS.find(i=>i[1]===pl.ink)?.[0]||pl.ink}
+      <button class="solo ${state.solo===p?"on":""}">${t("solo")}</button></h3>
+      <div class="swatches">${INKS.map(([n,h])=>`<button class="sw ${h===pl.ink?"on":""}" data-ink="${h}" title="${n}" style="background:${h}" aria-label="${n}"></button>`).join("")}</div>
+      <div class="ctl"><label><span>${t("opacity")}</span><b>${Math.round(pl.op*100)}%</b></label><input type="range" data-k="op" min="0.3" max="1" step="0.02" value="${pl.op}"></div>
+      <div class="ctl"><label><span>${t("offX")}</span><b>${pl.x}px</b></label><input type="range" data-k="x" min="-12" max="12" step="0.5" value="${pl.x}"></div>
+      <div class="ctl"><label><span>${t("offY")}</span><b>${pl.y}px</b></label><input type="range" data-k="y" min="-12" max="12" step="0.5" value="${pl.y}"></div>
+      <div class="ctl"><label><span>${t("rot")} <span style="color:var(--accent);font-weight:800;font-size:10px">PRO</span></span><b>${pl.rot.toFixed(2)}°</b></label><input type="range" data-k="rot" min="-1" max="1" step="0.05" value="${pl.rot}"></div>`;
+    d.querySelector("h3").onclick=e=>{if(e.target.classList.contains("solo"))return;state.sel=p;buildPlatesUI()};
+    d.querySelector(".solo").onclick=()=>{state.solo=state.solo===p?-1:p;buildPlatesUI();composite()};
+    d.querySelectorAll(".sw").forEach(s=>s.onclick=()=>{pl.ink=s.dataset.ink;state.sel=p;buildPlatesUI();renderPlates()});
+    d.querySelectorAll("input[type=range]").forEach(r=>{
+      r.oninput=()=>{
+        if(r.dataset.k==="rot"&&!MGLPro.isPro()){r.value=pl.rot;MGLPro.needPro(()=>{});return}
+        pl[r.dataset.k]=parseFloat(r.value);state.sel=p;
+        r.previousElementSibling.querySelector("b").textContent=r.dataset.k==="op"?Math.round(pl.op*100)+"%":r.dataset.k==="rot"?pl.rot.toFixed(2)+"°":pl[r.dataset.k]+"px";
+        if(r.dataset.k==="op")debouncePlates();else composite();
+      };
+    });
+    box.appendChild(d);
+  });
+  $("addPlate").style.display=state.plates.length>=3?"none":"";
+}
+function buildCombos(){
+  const box=$("combos");box.innerHTML="";
+  COMBOS.forEach(([[name,a,b],pro])=>{
+    const btn=document.createElement("button");btn.className="chip";
+    btn.innerHTML=`<span class="dot" style="display:inline-block;vertical-align:-3px;width:13px;height:13px;background:linear-gradient(90deg,${a} 50%,${b} 50%)"></span> ${name}${pro?'<span class="pro">PRO</span>':""}`;
+    btn.onclick=()=>{
+      const apply=()=>{state.plates[0].ink=a;state.plates[1].ink=b;buildPlatesUI();renderPlates()};
+      pro&&!MGLPro.isPro()?MGLPro.needPro(apply):apply();
+    };
+    box.appendChild(btn);
+  });
+  const pb=$("papers");pb.innerHTML="";
+  PAPERS.forEach(([n,h])=>{
+    const s=document.createElement("button");s.className="sw paperSw"+(state.paper===h?" on":"");
+    s.style.background=h;s.title=n;s.setAttribute("aria-label",n);
+    s.onclick=()=>{state.paper=h;buildCombos();composite()};
+    pb.appendChild(s);
+  });
+}
+function syncVals(){
+  $("vDot").textContent=state.dot+"px";$("vGain").textContent=state.gain.toFixed(2);
+  $("vBalance").textContent=state.balance.toFixed(2);$("vGrain").textContent=Math.round(state.grain*100)+"%";
+}
+let deb=null;function debouncePlates(){clearTimeout(deb);deb=setTimeout(renderPlates,90)}
+let debSep=null;function debounceSep(){clearTimeout(debSep);debSep=setTimeout(separate,120)}
+/* ---------- events ---------- */
+document.querySelectorAll("#modeRow .chip").forEach(ch=>ch.onclick=()=>{
+  document.querySelectorAll("#modeRow .chip").forEach(x=>x.classList.toggle("on",x===ch));
+  state.mode=ch.dataset.mode;
+  $("typeText").style.display=state.mode==="type"?"":"none";
+  $("uploadBtn").style.display=state.mode==="upload"?"":"none";
+  buildSource();
+});
+$("typeText").oninput=()=>debounceSep2();
+let debT=null;function debounceSep2(){clearTimeout(debT);debT=setTimeout(buildSource,160)}
+$("uploadBtn").onclick=()=>$("fileIn").click();
+$("fileIn").onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0])};
+function loadFile(f){
+  const img=new Image();img.onload=()=>{uploaded=img;URL.revokeObjectURL(img.src);
+    if(state.mode!=="upload")document.querySelector('[data-mode="upload"]').click();else buildSource()};
+  img.src=URL.createObjectURL(f);
+}
+const wrap=$("wrap");
+["dragenter","dragover"].forEach(ev=>wrap.addEventListener(ev,e=>{e.preventDefault();wrap.classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>wrap.addEventListener(ev,e=>{e.preventDefault();wrap.classList.remove("drag")}));
+wrap.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)loadFile(f)});
+$("reseed").onclick=()=>{state.seed=Math.floor(Math.random()*9999)+1;buildSource()};
+const hold=$("holdSrc");
+hold.addEventListener("pointerdown",()=>{state.showSrc=true;composite()});
+["pointerup","pointerleave"].forEach(ev=>hold.addEventListener(ev,()=>{state.showSrc=false;composite()}));
+$("refeed").onclick=()=>{
+  state.plates.forEach((pl,p)=>{if(p===0){pl.x=0;pl.y=0}else{pl.x=Math.round((Math.random()*14-7)*2)/2;pl.y=Math.round((Math.random()*14-7)*2)/2;
+    if(MGLPro.isPro())pl.rot=Math.round((Math.random()*0.8-0.4)*20)/20}});
+  buildPlatesUI();composite();
+};
+$("addPlate").onclick=()=>{
+  const apply=()=>{state.plates.push({ink:"#FFE800",op:0.85,x:-4,y:5,rot:0,angle:45});state.sel=2;separate();buildPlatesUI()};
+  MGLPro.isPro()?apply():MGLPro.needPro(apply);
+};
+$("rDot").oninput=e=>{state.dot=parseFloat(e.target.value);syncVals();debouncePlates()};
+$("rGain").oninput=e=>{state.gain=parseFloat(e.target.value);syncVals();debouncePlates()};
+$("rBalance").oninput=e=>{state.balance=parseFloat(e.target.value);syncVals();debounceSep()};
+$("rGrain").oninput=e=>{state.grain=parseFloat(e.target.value);syncVals();composite()};
+/* drag selected plate */
+let drag=null;const cv=$("cv");
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,px:state.plates[state.sel].x,py:state.plates[state.sel].y};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{
+  if(!drag)return;const s=W/cv.getBoundingClientRect().width,pl=state.plates[state.sel];
+  pl.x=Math.max(-24,Math.min(24,Math.round((drag.px+(e.clientX-drag.x)*s)*2)/2));
+  pl.y=Math.max(-24,Math.min(24,Math.round((drag.py+(e.clientY-drag.y)*s)*2)/2));
+  composite();
+});
+cv.addEventListener("pointerup",()=>{drag=null;buildPlatesUI()});
+/* export */
+function download(cvEl,name){const a=document.createElement("a");a.download=name;a.href=cvEl.toDataURL("image/png");a.click()}
+$("expPng").onclick=()=>download(cv,"riso.png");
+$("expHi").onclick=()=>{
+  const go=()=>{const plates=state.plates.map((_,p)=>renderPlate(p,2,false));
+    const out=document.createElement("canvas");out.width=W*2;out.height=H*2;
+    compositeTo(out.getContext("2d"),2,plates);download(out,"riso-hires.png")};
+  MGLPro.isPro()?go():MGLPro.needPro(go);
+};
+$("expPlates").onclick=()=>{
+  const go=()=>{state.plates.forEach((pl,p)=>{
+    const pc=renderPlate(p,2,true);
+    const out=document.createElement("canvas");out.width=W*2;out.height=H*2;
+    const c=out.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,W*2,H*2);c.drawImage(pc,0,0);
+    setTimeout(()=>download(out,`riso-plate-${"ABC"[p]}.png`),p*350)})};
+  MGLPro.isPro()?go():MGLPro.needPro(go);
+};
+/* theme + lang */
+$("themeBtn").onclick=()=>{theme=theme==="silver"?"white":theme==="white"?"black":"silver";
+  document.documentElement.dataset.theme=theme;localStorage.setItem("mgl-theme",theme)};
+$("langBtn").onclick=()=>{lang=lang==="en"?"zh":"en";localStorage.setItem("openx-lang",lang);applyLang()};
+makeGrain();applyLang();buildSource();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state.mode!=="upload")buildSource()});
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="https://openx-mo.vercel.app/pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = 'https://openx-mo.vercel.app/api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
+</script>
+
+<script>
+MGLPro.setFeatures(
+["Third ink plate","Per-plate rotation drift","All ink combos","Hi-res PNG 2×","Greyscale plate separations for real riso printing"],
+["第三塊色版","逐版旋轉走位","全部油墨組合","高清 PNG 2×","灰階分版圖，真 riso 印刷用"]);
+MGLPro.init();
+</script>
+</body>
+</html>
