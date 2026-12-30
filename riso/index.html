@@ -23,7 +23,7 @@ header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:
 .iconbtn:hover{color:var(--ink)}
 main{flex:1;display:flex;min-height:0}
 #stage{flex:1;display:grid;place-items:center;padding:18px;min-width:0;background:radial-gradient(120% 120% at 50% 0%,transparent 60%,rgba(0,0,0,.05))}
-#wrap{position:relative;line-height:0}
+#wrap{position:relative;line-height:0;max-width:100%}
 #cv{max-width:100%;max-height:calc(100dvh - 130px);width:auto;height:auto;box-shadow:0 18px 50px rgba(20,22,30,.28),0 2px 8px rgba(20,22,30,.18);cursor:grab;touch-action:none;background:#f7f2e7}
 #cv:active{cursor:grabbing}
 #dropHint{position:absolute;inset:0;display:none;place-items:center;background:rgba(255,72,176,.14);border:3px dashed var(--accent);color:var(--ink);font-weight:700;font-size:18px;pointer-events:none}
@@ -89,6 +89,11 @@ footer{padding:8px 16px;border-top:1px solid var(--line);font-size:11.5px;color:
     <p class="sub" data-i="sub"></p>
 
     <div class="sec" style="border-top:0;margin-top:0;padding-top:0">
+      <h2 data-i="sSize"></h2>
+      <div class="row" id="sizeRow"></div>
+    </div>
+
+    <div class="sec">
       <h2 data-i="sSource"></h2>
       <div class="row" id="modeRow">
         <button class="chip on" data-mode="seed" data-i="mSeed"></button>
@@ -162,63 +167,65 @@ footer{padding:8px 16px;border-top:1px solid var(--line);font-size:11.5px;color:
 </footer>
 <script>
 "use strict";
-const W=900,H=1125;
+let W=1050,H=1400;
+const RATIOS=[["3:4","3:4",3,4],["a4p","a4p",1,1.4142],["a4l","a4l",1.4142,1],["1:1","sq",1,1],["4:5","social",4,5],["9:16","story",9,16],["16:9","wide",16,9],["2:3","poster",2,3]];
 const $=id=>document.getElementById(id);
 const INKS=[["Fluorescent Pink","#FF48B0"],["Teal","#00838A"],["Federal Blue","#3D5588"],["Burgundy","#914E72"],["Yellow","#FFE800"],["Kelly Green","#67B346"],["Orange","#FF7477"],["Black","#000000"],["Aqua","#5EC8E5"],["Purple","#765BA7"],["Red","#E03C31"],["Green","#00A95C"]];
 const PAPERS=[["Warm White","#f7f2e7"],["Cream","#f3e5c3"],["Kraft","#c8a87e"],["Grey","#c9ccd1"],["Black","#17181c"]];
 const COMBOS=[[["Pink + Teal","#FF48B0","#00838A"],0],[["Blue + Fluoro Pink","#3D5588","#FF48B0"],0],[["Burgundy + Yellow","#914E72","#FFE800"],1],[["Black + Red","#000000","#E03C31"],1],[["Aqua + Purple","#5EC8E5","#765BA7"],1],[["Kelly + Orange","#67B346","#FF7477"],1]];
 const I18N={
-en:{tag:"Risograph plate-separation studio",drop:"Drop image to separate",h1:"Two plates.\nOne happy accident.",sub:"Split artwork into translucent ink plates with halftone screens, then let the second pass drift — the misregistration is the print.",sSource:"Source",mSeed:"Seed poster",mType:"Type",mUpload:"Upload",mTwo:"Two images",plateAImg:"Plate A image",plateBImg:"Plate B image",dzHint:"Click or drop an image",invert:"Invert",imgScale:"Image scale",imgDens:"Ink density",twoHint:"Each image becomes one plate: dark areas print in that ink. One image only? The other plate stays blank paper.",uploadBtn:"Choose image… (or drop on canvas)",holdSrc:"Hold: source",reseed:"New seed",local:"Everything runs locally — your image never leaves this device.",sPlates:"Ink plates",addPlate:"Add third plate",sCombos:"Ink combos",sMisreg:"Misregistration",refeed:"↻ Re-feed paper (random drift)",dragNote:"Drag on the poster to shift the selected plate. Sliders fine-tune each pass.",sScreen:"Screen & ink",cDot:"Dot size",cGain:"Dot gain",cBalance:"Plate balance",cGrain:"Paper grain",sPaper:"Paper",sExport:"Export",expPng:"Download PNG",expHi:"Hi-res PNG 2×",expPlates:"Plate separations (greyscale)",foot1:"Soy inks, second passes, happy accidents.",plate:"Plate",solo:"Solo",opacity:"Ink opacity",offX:"Offset X",offY:"Offset Y",rot:"Rotation",typePh:"Your headline"},
-zh:{tag:"Risograph 色版分離工作室",drop:"放開圖片即分版",h1:"兩塊色版。\n一次美麗意外。",sub:"將作品分拆成半透明油墨色版加網點，再等第二轉輕微走位——套色偏差就係印刷本身。",sSource:"來源",mSeed:"種子海報",mType:"文字",mUpload:"上載",mTwo:"雙圖疊印",plateAImg:"色版 A 圖片",plateBImg:"色版 B 圖片",dzHint:"撳或者拖圖片入嚟",invert:"反相",imgScale:"圖片大細",imgDens:"油墨密度",twoHint:"每張圖變一塊色版：深色位就係嗰版油墨。只上載一張，另一版就係白紙。",uploadBtn:"揀圖片…（或拖去畫布）",holdSrc:"按住：原圖",reseed:"新種子",local:"全部本機運作——你嘅圖片唔會離開呢部裝置。",sPlates:"油墨色版",addPlate:"加第三塊色版",sCombos:"油墨組合",sMisreg:"套色偏差",refeed:"↻ 重新入紙（隨機走位）",dragNote:"喺海報上拖動嚟移所選色版；滑桿逐轉微調。",sScreen:"網點與油墨",cDot:"網點大細",cGain:"網點擴大",cBalance:"色版平衡",cGrain:"紙紋顆粒",sPaper:"紙張",sExport:"輸出",expPng:"下載 PNG",expHi:"高清 PNG 2×",expPlates:"分版灰階圖",foot1:"大豆油墨、第二轉、美麗意外。",plate:"色版",solo:"單睇",opacity:"油墨濃度",offX:"橫移 X",offY:"直移 Y",rot:"旋轉",typePh:"你嘅標題"}};
+en:{tag:"Risograph plate-separation studio",drop:"Drop image to separate",h1:"Two plates.\nOne happy accident.",sub:"Split artwork into translucent ink plates with halftone screens, then let the second pass drift — the misregistration is the print.",sSize:"Size",a4p:"A4 Portrait",a4l:"A4 Landscape",sq:"1:1 Square",social:"4:5 Social",story:"9:16 Story",wide:"16:9 Wide",poster:"2:3 Poster",sSource:"Source",mSeed:"Seed poster",mType:"Type",mUpload:"Upload",mTwo:"Two images",plateAImg:"Plate A image",plateBImg:"Plate B image",dzHint:"Click or drop an image",invert:"Invert",imgScale:"Image scale",imgDens:"Ink density",twoHint:"Each image becomes one plate: dark areas print in that ink. One image only? The other plate stays blank paper.",uploadBtn:"Choose image… (or drop on canvas)",holdSrc:"Hold: source",reseed:"New seed",local:"Everything runs locally — your image never leaves this device.",sPlates:"Ink plates",addPlate:"Add third plate",sCombos:"Ink combos",sMisreg:"Misregistration",refeed:"↻ Re-feed paper (random drift)",dragNote:"Drag on the poster to shift the selected plate. Sliders fine-tune each pass.",sScreen:"Screen & ink",cDot:"Dot size",cGain:"Dot gain",cBalance:"Plate balance",cGrain:"Paper grain",sPaper:"Paper",sExport:"Export",expPng:"Download PNG",expHi:"Hi-res PNG 2×",expPlates:"Plate separations (greyscale)",foot1:"Soy inks, second passes, happy accidents.",plate:"Plate",solo:"Solo",opacity:"Ink opacity",offX:"Offset X",offY:"Offset Y",rot:"Rotation",typePh:"Your headline"},
+zh:{tag:"Risograph 色版分離工作室",drop:"放開圖片即分版",h1:"兩塊色版。\n一次美麗意外。",sub:"將作品分拆成半透明油墨色版加網點，再等第二轉輕微走位——套色偏差就係印刷本身。",sSize:"尺寸",a4p:"A4 直向",a4l:"A4 橫向",sq:"1:1 正方",social:"4:5 社交",story:"9:16 限動",wide:"16:9 寬屏",poster:"2:3 海報",sSource:"來源",mSeed:"種子海報",mType:"文字",mUpload:"上載",mTwo:"雙圖疊印",plateAImg:"色版 A 圖片",plateBImg:"色版 B 圖片",dzHint:"撳或者拖圖片入嚟",invert:"反相",imgScale:"圖片大細",imgDens:"油墨密度",twoHint:"每張圖變一塊色版：深色位就係嗰版油墨。只上載一張，另一版就係白紙。",uploadBtn:"揀圖片…（或拖去畫布）",holdSrc:"按住：原圖",reseed:"新種子",local:"全部本機運作——你嘅圖片唔會離開呢部裝置。",sPlates:"油墨色版",addPlate:"加第三塊色版",sCombos:"油墨組合",sMisreg:"套色偏差",refeed:"↻ 重新入紙（隨機走位）",dragNote:"喺海報上拖動嚟移所選色版；滑桿逐轉微調。",sScreen:"網點與油墨",cDot:"網點大細",cGain:"網點擴大",cBalance:"色版平衡",cGrain:"紙紋顆粒",sPaper:"紙張",sExport:"輸出",expPng:"下載 PNG",expHi:"高清 PNG 2×",expPlates:"分版灰階圖",foot1:"大豆油墨、第二轉、美麗意外。",plate:"色版",solo:"單睇",opacity:"油墨濃度",offX:"橫移 X",offY:"直移 Y",rot:"旋轉",typePh:"你嘅標題"}};
 let lang=localStorage.getItem("openx-lang")==="zh"?"zh":"en";
 let theme=localStorage.getItem("mgl-theme")||"silver";
 document.documentElement.dataset.theme=theme;
-const state={mode:"seed",seed:7,paper:"#f7f2e7",dot:7,gain:1.05,balance:0,grain:0.35,sel:1,solo:-1,showSrc:false,
+const state={ratio:localStorage.getItem("riso-ratio")||"3:4",mode:"seed",seed:7,paper:"#f7f2e7",dot:7,gain:1.05,balance:0,grain:0.35,sel:1,solo:-1,showSrc:false,
 plates:[{ink:"#00838A",op:0.92,x:0,y:0,rot:0,angle:15},{ink:"#FF48B0",op:0.88,x:5,y:-4,rot:0,angle:75}]};
 const src=document.createElement("canvas");src.width=W;src.height=H;
 let plateCv=[],densCv=[];
 function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 /* ---------- source artwork ---------- */
 function drawSeed(){
-  const c=src.getContext("2d"),r=rng(state.seed*997+13);
+  const c=src.getContext("2d"),r=rng(state.seed*997+13),m=Math.min(W,H);
   c.fillStyle="#efe9dc";c.fillRect(0,0,W,H);
-  // sky bands
   const bands=["#d8d2c4","#c9c2b2","#b7b09e"];
-  bands.forEach((b,i)=>{c.fillStyle=b;c.fillRect(0,90+i*86,W,58)});
-  // sun
-  c.fillStyle="#8f8a7c";c.beginPath();c.arc(590+r()*80,360,205,0,7);c.fill();
-  c.fillStyle="#6f6a5e";c.beginPath();c.arc(590,360,140,0,7);c.fill();
-  // mountains
-  const ridge=(base,amp,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);let y=base;c.lineTo(0,y);for(let x=0;x<=W;x+=60){y=base+(r()-0.5)*amp;c.lineTo(x,y)}c.lineTo(W,H);c.closePath();c.fill()};
-  ridge(560,170,"#55524a");ridge(670,140,"#33312c");ridge(775,100,"#171713");
-  c.fillStyle="#efe9dc";c.fillRect(0,905,W,220);
-  // figure silhouette
-  c.fillStyle="#0d0d0c";const fx=250+r()*120,fy=610;
-  c.beginPath();c.arc(fx,fy-150,34,0,7);c.fill();
-  c.beginPath();c.moveTo(fx-16,fy-118);c.lineTo(fx+18,fy-118);c.lineTo(fx+30,fy+40);c.lineTo(fx+52,fy+190);c.lineTo(fx+18,fy+190);c.lineTo(fx,fy+60);c.lineTo(fx-20,fy+190);c.lineTo(fx-54,fy+190);c.lineTo(fx-30,fy+40);c.closePath();c.fill();
-  // birds
-  c.strokeStyle="#22221f";c.lineWidth=7;c.lineCap="round";
-  for(let i=0;i<5;i++){const bx=120+r()*640,by=140+r()*220,s=16+r()*16;c.beginPath();c.moveTo(bx-s,by);c.quadraticCurveTo(bx-s/2,by-s*0.7,bx,by);c.quadraticCurveTo(bx+s/2,by-s*0.7,bx+s,by);c.stroke()}
-  // word
+  bands.forEach((b,i)=>{c.fillStyle=b;c.fillRect(0,H*(0.08+i*0.077),W,H*0.052)});
+  const sunX=W*0.66+(r()-0.5)*W*0.06,sunY=H*0.32,sunR=m*0.23;
+  c.fillStyle="#8f8a7c";c.beginPath();c.arc(sunX,sunY,sunR,0,7);c.fill();
+  c.fillStyle="#6f6a5e";c.beginPath();c.arc(sunX,sunY,sunR*0.68,0,7);c.fill();
+  const ridge=(base,amp,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);let y=base;c.lineTo(0,y);for(let x=0;x<=W;x+=W/15){y=base+(r()-0.5)*amp;c.lineTo(x,y)}c.lineTo(W,H);c.closePath();c.fill()};
+  ridge(H*0.50,H*0.15,"#55524a");ridge(H*0.60,H*0.12,"#33312c");ridge(H*0.69,H*0.09,"#171713");
+  c.fillStyle="#efe9dc";c.fillRect(0,H*0.805,W,H*0.195);
+  const fs=H/1125,fx=W*0.28+(r()-0.5)*W*0.08,fy=H*0.545;
+  c.fillStyle="#0d0d0c";
+  c.beginPath();c.arc(fx,fy-150*fs,34*fs,0,7);c.fill();
+  c.beginPath();c.moveTo(fx-16*fs,fy-118*fs);c.lineTo(fx+18*fs,fy-118*fs);c.lineTo(fx+30*fs,fy+40*fs);c.lineTo(fx+52*fs,fy+190*fs);c.lineTo(fx+18*fs,fy+190*fs);c.lineTo(fx,fy+60*fs);c.lineTo(fx-20*fs,fy+190*fs);c.lineTo(fx-54*fs,fy+190*fs);c.lineTo(fx-30*fs,fy+40*fs);c.closePath();c.fill();
+  c.strokeStyle="#22221f";c.lineWidth=Math.max(3,m*0.008);c.lineCap="round";
+  for(let i=0;i<5;i++){const bx=W*(0.13+r()*0.7),by=H*(0.12+r()*0.2),bs=m*(0.018+r()*0.018);c.beginPath();c.moveTo(bx-bs,by);c.quadraticCurveTo(bx-bs/2,by-bs*0.7,bx,by);c.quadraticCurveTo(bx+bs/2,by-bs*0.7,bx+bs,by);c.stroke()}
   c.fillStyle="#0a0a09";c.textAlign="center";c.textBaseline="middle";
-  c.font='190px "Dela Gothic One",sans-serif';c.fillText("RISO",W/2,985);
-  c.font='600 30px Inter,sans-serif';c.fillStyle="#3c3a34";
-  c.fillText("T W O   P L A T E S  ·  O N E   P A S S   A T   A   T I M E",W/2,1082);
+  let size=H*0.17;c.font=size+'px "Dela Gothic One",sans-serif';
+  while(c.measureText("RISO").width>W*0.86&&size>30){size-=8;c.font=size+'px "Dela Gothic One",sans-serif'}
+  c.fillText("RISO",W/2,H*0.875);
+  let ss=Math.max(15,H*0.026);c.font='600 '+ss+'px Inter,sans-serif';c.fillStyle="#3c3a34";
+  while(c.measureText("T W O   P L A T E S  ·  O N E   P A S S   A   T I M E").width>W*0.92&&ss>9){ss-=1;c.font='600 '+ss+'px Inter,sans-serif'}
+  c.fillText("T W O   P L A T E S  ·  O N E   P A S S   A   T I M E",W/2,H*0.962);
 }
 function drawType(){
-  const c=src.getContext("2d"),r=rng(state.seed*331+5);
+  const c=src.getContext("2d"),r=rng(state.seed*331+5),m=Math.min(W,H);
   c.fillStyle="#efe9dc";c.fillRect(0,0,W,H);
-  c.fillStyle="#8f8a7c";c.beginPath();c.arc(680,300,230,0,7);c.fill();
-  c.fillStyle="#55524a";c.fillRect(0,820,W,305);
+  c.fillStyle="#8f8a7c";c.beginPath();c.arc(W*0.76,H*0.27,m*0.26,0,7);c.fill();
+  c.fillStyle="#55524a";c.fillRect(0,H*0.73,W,H*0.27);
   const t=($("typeText").value||"PRINT").toUpperCase();
   c.fillStyle="#0a0a09";c.textAlign="center";c.textBaseline="middle";
-  let size=300;c.font=size+'px "Dela Gothic One",sans-serif';
-  while(c.measureText(t).width>W-90&&size>40){size-=10;c.font=size+'px "Dela Gothic One",sans-serif'}
+  let size=H*0.27;c.font=size+'px "Dela Gothic One",sans-serif';
+  while(c.measureText(t).width>W*0.9&&size>30){size-=10;c.font=size+'px "Dela Gothic One",sans-serif'}
   const words=t.split(/\s+/);
-  if(words.length>1&&c.measureText(t).width>W-90){words.forEach((w,i)=>c.fillText(w,W/2,H/2+(i-(words.length-1)/2)*(size*1.05)))}
-  else c.fillText(t,W/2,H/2);
-  c.font='600 28px Inter,sans-serif';c.fillStyle="#3c3a34";
-  c.fillText("S E T   I N   T W O   I N K S",W/2,1050);
+  if(words.length>1&&c.measureText(t).width>W*0.9){
+    let ws=size;words.forEach(w=>{while(c.measureText(w).width>W*0.9&&ws>30){ws-=10;c.font=ws+'px "Dela Gothic One",sans-serif'}});
+    words.forEach((w,i)=>c.fillText(w,W/2,H/2+(i-(words.length-1)/2)*(ws*1.05)));
+  }else c.fillText(t,W/2,H/2);
+  c.font='600 '+Math.max(15,H*0.025)+'px Inter,sans-serif';c.fillStyle="#3c3a34";
+  c.fillText("S E T   I N   T W O   I N K S",W/2,H*0.933);
 }
 let uploaded=null;
 const twoImgs=[null,null],twoInv=[false,false],twoScale=[1,1],twoDens=[1,1];
@@ -349,7 +356,25 @@ function applyLang(){
   document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=t(el.dataset.i)});
   $("langBtn").textContent=lang==="zh"?"EN":"繁";
   $("typeText").placeholder=t("typePh");
-  buildPlatesUI();buildCombos();syncVals();
+  buildSizeUI();buildPlatesUI();buildCombos();syncVals();
+}
+function buildSizeUI(){
+  const box=$("sizeRow");box.innerHTML="";
+  RATIOS.forEach(([id,key])=>{
+    const b=document.createElement("button");b.className="chip"+(state.ratio===id?" on":"");
+    b.dataset.ratio=id;b.textContent=key.includes(":")?key:t(key);
+    b.onclick=()=>setSize(id);
+    box.appendChild(b);
+  });
+}
+function setSize(id){
+  const r=RATIOS.find(x=>x[0]===id)||RATIOS[0];
+  state.ratio=r[0];localStorage.setItem("riso-ratio",r[0]);
+  const long=1400;
+  if(r[2]>=r[3]){W=long;H=Math.round(long*r[3]/r[2])}else{H=long;W=Math.round(long*r[2]/r[3])}
+  const cvEl=$("cv");cvEl.width=W;cvEl.height=H;
+  src.width=W;src.height=H;
+  makeGrain();buildSizeUI();buildSource();
 }
 function buildPlatesUI(){
   const box=$("plates");box.innerHTML="";
@@ -492,7 +517,7 @@ $("expPlates").onclick=()=>{
 $("themeBtn").onclick=()=>{theme=theme==="silver"?"white":theme==="white"?"black":"silver";
   document.documentElement.dataset.theme=theme;localStorage.setItem("mgl-theme",theme)};
 $("langBtn").onclick=()=>{lang=lang==="en"?"zh":"en";localStorage.setItem("openx-lang",lang);applyLang()};
-makeGrain();applyLang();buildSource();
+applyLang();setSize(state.ratio);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(state.mode!=="upload")buildSource()});
 </script>
 <!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
