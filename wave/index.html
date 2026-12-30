@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wave — Pocket Ripple Tank</title>
+<meta name="description" content="Drag two wave sources and watch interference draw itself. A pocket ripple tank from Mountain Grey Lab: wavelength, fringes, diffraction slits, Doppler and beats, all computed live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAEDEF;--panel:#f6f8f9;--ink:#1c1e22;--muted:#6b7078;--line:#d5d9dc;--accent:#c8102e;--chip:#fff}
+[data-theme="white"]{--bg:#ffffff;--panel:#f7f7f7;--ink:#1c1e22;--muted:#6b7078;--line:#e2e2e2;--chip:#fff}
+[data-theme="black"]{--bg:#101114;--panel:#1a1c20;--ink:#eceef1;--muted:#9aa0a8;--line:#2c2f36;--chip:#22252b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif}
+#tank{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#tank:active{cursor:grabbing}
+header{position:fixed;top:0;left:0;right:0;height:54px;display:flex;align-items:center;gap:10px;padding:0 14px;z-index:20;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:12px;padding:6px 12px 6px 10px;backdrop-filter:blur(6px)}
+.brand svg{height:20px;width:auto;display:block}
+.brand b{font-family:"Dela Gothic One","Noto Sans TC",sans-serif;font-weight:400;font-size:19px;letter-spacing:.02em;line-height:1}
+.spacer{flex:1}
+.iconbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:#8a867e;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(6px);padding:0}
+.iconbtn svg{width:19px;height:19px;display:block}
+.iconbtn:hover{color:var(--ink)}
+#langBtn{width:auto;padding:0 12px;font-size:13px;font-weight:700;color:var(--ink);min-width:52px}
+#plate{position:fixed;left:14px;bottom:14px;z-index:15;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px);max-width:min(92vw,430px)}
+#plate h1{margin:0;font-family:"Dela Gothic One","Noto Sans TC",sans-serif;font-weight:400;font-size:17px;line-height:1.25}
+#plate p{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.55}
+#readout{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}
+#readout div{min-width:64px}
+#readout b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+#readout span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#scopeWrap{position:fixed;right:14px;bottom:14px;z-index:15;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:14px;padding:8px 10px 6px;backdrop-filter:blur(6px)}
+#scopeWrap label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:2px}
+#scope{display:block;width:210px;height:56px}
+#chips{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:16;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96vw}
+.chip{border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px)}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chip .pro{color:var(--accent);font-size:10px;font-weight:800;vertical-align:2px;margin-left:4px}
+.chip.on .pro{color:#ffb3c0}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,88vw);background:var(--panel);border-right:1px solid var(--line);z-index:30;transform:translateX(-105%);transition:transform .28s ease;overflow-y:auto;padding:66px 18px 24px}
+#drawer.open{transform:none;box-shadow:24px 0 60px rgba(0,0,0,.18)}
+#drawer h2{font-family:"Dela Gothic One","Noto Sans TC",sans-serif;font-weight:400;font-size:15px;margin:20px 0 8px}
+#drawer h2:first-child{margin-top:0}
+#drawer p.note{font-size:12px;color:var(--muted);line-height:1.6;margin:6px 0}
+.row{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px}
+.row label{flex:0 0 108px;color:var(--muted)}
+.row output{flex:0 0 58px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btn{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:9px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.btn.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn .pro{color:var(--accent);font-size:10px;font-weight:800;margin-left:4px}
+.btn.on .pro{color:#ffb3c0}
+#hint{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:14;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;color:var(--muted);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){
+  #plate{left:10px;bottom:62px;padding:8px 12px;max-width:86vw}
+  #plate p{display:none}
+  #scopeWrap{display:none}
+  #chips{bottom:10px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;left:8px;right:8px;transform:none;max-width:none;scrollbar-width:none}
+  #chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto}
+  #hint{top:60px;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){#drawer{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="tank" aria-label="Ripple tank"></canvas>
+<header>
+  <button class="iconbtn" id="menuBtn" aria-label="Controls"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>
+  <a class="brand" href="../" aria-label="Mountain Grey Lab home">
+    <svg viewBox="0 0 532 339" fill="currentColor" aria-hidden="true"><path d="M238.85,6.9c2.05,.03,4.1,.07,6.15,.1c1.68,3.79,2.48,7.3,3.09,11.39c3.27,20.21,8.63,39.41,14.97,58.86c.4,1.21,.79,2.42,1.19,3.66c6.8,20.82,6.8,20.82,10.81,30.95c3.21,8.35,5.42,16.93,7.75,25.56c3.59,13.25,7.73,26.31,11.94,39.37c1.08,3.37,2.16,6.75,3.23,10.12c1.34,4.18,2.68,8.37,4.01,12.55c4.3,13.42,8.55,26.85,12.78,40.29c1.49,4.72,2.98,9.44,4.47,14.16c.68,2.14,1.36,4.29,2.03,6.43c1.43,4.56,2.87,9.12,4.38,13.66c.24,.74,.48,1.49,.73,2.26c.63,1.92,1.27,3.83,1.91,5.75c.71,3.01,.57,4.13-.29,6.99c-.58,.01-1.16,.02-1.76,.03c-6.09,.11-12.17,.22-18.25,.34c-2.27,.05-4.54,.09-6.8,.13c-3.27,.06-6.54,.12-9.81,.18c-.5,.01-.5,.01-3.04,.05c-.96,.02-1.92,.04-2.91,.06c-.83,.02-1.67,.04-2.53,.05c-2.36,.13-4.65,.37-7,.67c-5.59,.64-11.14,.62-16.75,.6c-1.16,0-2.31,0-3.5,0c-3.78,0-7.56,0-11.34-.01c-2.63,0-5.27-.01-7.9-.01c-6.2,0-12.41-.01-18.61-.02c-7.07-.01-14.14-.01-21.21-.02c-14.53-.01-29.06-.03-43.59-.05c-.15,1.09-.3,2.17-.45,3.29c-.54,3.61-1.35,6.95-2.36,10.45c-.36,1.23-.71,2.46-1.07,3.73c-.19,.63-.37,1.26-.56,1.91c-.56,1.94-1.12,3.89-1.68,5.83c-2.73,9.5-2.73,9.5-3.88,11.79c62.33,0,124.67,0,187,0c.66-1.65,1.32-3.3,2-5c.96-1.84,1.94-3.67,2.95-5.48c.59-1.07,1.19-2.14,1.8-3.24c.64-1.14,1.28-2.29,1.94-3.47c.67-1.21,1.35-2.42,2.02-3.63c3.31-5.94,6.66-11.84,10.13-17.69c6.78-11.45,12.89-22.92,18.35-35.05c4.84-10.77,10.28-20.34,17.49-29.7c13.68-18.06,24.09-38.9,32.41-59.88c.46-1.13,.92-2.26,1.39-3.42c.39-1,.78-2.01,1.19-3.04c1.48-2.68,2.49-3.38,5.33-4.4c19.44,24.34,34.5,51.52,49,79c.39,.74,.78,1.47,1.18,2.23c3.27,6.24,6.33,12.5,9,19.02c4.8,11.64,10.28,22.16,17.13,32.74c6.11,9.48,11.37,19.33,16.39,29.43c.9,1.79,1.84,3.57,2.81,5.32c.24,.44,.24,.44,1.45,2.67c.44,.79,.88,1.58,1.33,2.39C526,329,526,329,524,333c-128.67,0-257.33,0-386,0c-1.04-5.2-.41-8.19,1.05-13.07c.23-.77,.45-1.53,.67-2.32c.71-2.44,1.43-4.87,2.16-7.3c.47-1.64,.95-3.29,1.43-4.94c3.48-11.95,3.48-11.95,4.69-14.37c-.59,.01-1.19,.01-1.8,.02c-14.55,.17-29.11,.33-43.66,.47c-7.04,.08-14.08,.15-21.11,.23c-6.81,.09-13.62,.15-20.43,.22c-2.58,.02-5.16,.05-7.74,.09C13.08,292.54,13.08,292.54,6,289c1.79-5.66,3.82-11.19,6-16.72c.27-.7,.55-1.41,.83-2.14c1.16-2.94,2.31-5.89,3.48-8.83c3.15-7.9,5.86-15.55,7.54-23.9c1.42-6.88,3.97-12.18,7.59-18.16c5.01-8.41,8.14-17.52,11.5-26.69c1.03-2.78,2.07-5.56,3.12-8.35c.68-1.83,1.36-3.66,2.05-5.49c2.85-7.66,5.83-15.26,8.89-22.84c.41-1.03,.83-2.06,1.26-3.12c.91-2.26,1.82-4.51,2.74-6.76c2.31,.18,2.31,.18,5,1c1.65,2.21,1.65,2.21,3.09,5.16c.53,1.09,1.07,2.18,1.62,3.31c.55,1.18,1.1,2.37,1.67,3.59c.28,.61,.57,1.22,.87,1.84c4.32,9.15,7.62,18.35,10.21,28.14c3.57,13.3,8.92,26.07,14.64,38.58c2.06,4.58,3.58,9.28,5.09,14.07c2.54,7.83,5.37,15.5,8.5,23.12c.37,.9,.73,1.8,1.11,2.73c1.7,4.07,3.46,8.05,5.47,11.97C120,283,120,283,120,285c10,0,20,0,30,0c.33-2.31,.66-4.62,1-7c.78-2.48,1.59-4.92,2.45-7.37c1.86-5.65,3.05-11.05,3.6-16.98c.07-.7,.14-1.4,.2-2.13c.14-1.44,.27-2.89,.41-4.34c1.8-18.42,7.75-32.67,16.54-48.76c5.39-10.24,9.19-20.97,12.49-32.04c.21-.69,.41-1.38,.63-2.09c3.76-12.52,6.99-25.16,10.12-37.85c7.54-30.58,15.05-60.7,27.09-89.86c1.5-3.66,2.96-7.33,4.42-11.01c3.58-9.07,3.58-9.07,5.19-13.09c.33-.85,.67-1.69,1.02-2.56c1.27-2.89,1.27-2.89,3.69-3.02Z"/></svg>
+    <b>Wave</b>
+  </a>
+  <div class="spacer"></div>
+  <button class="iconbtn" id="themeBtn" aria-label="Theme"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 0 1 0-16z"/></svg></button>
+  <button class="iconbtn" id="langBtn">繁中</button>
+  <a class="iconbtn" href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener" aria-label="Buy Me a Coffee"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zm13 1h2a3 3 0 0 1 0 6h-2V13h2a1 1 0 0 0 0-2h-2zM7 2h2v4H7zm4 0h2v4h-2z"/></svg></a>
+</header>
+<div id="hint"></div>
+<aside id="drawer" aria-label="Controls">
+  <h2 data-i18n="presets">Presets</h2>
+  <div class="btnrow" id="presetRow"></div>
+  <h2 data-i18n="sources">Sources</h2>
+  <div class="btnrow" id="sourceRow"></div>
+  <p class="note" data-i18n="dragNote">Drag a source anywhere in the tank. Drag the ring to move the probe.</p>
+  <h2 data-i18n="wave">Wave</h2>
+  <div class="row"><label data-i18n="freq">Frequency</label><input type="range" id="freq" min="0.4" max="3" step="0.05"><output id="freqOut"></output></div>
+  <div class="row"><label data-i18n="amp">Amplitude</label><input type="range" id="amp" min="0.2" max="1.6" step="0.05"><output id="ampOut"></output></div>
+  <div class="row"><label data-i18n="speed">Time scale</label><input type="range" id="speed" min="0.1" max="2" step="0.05"><output id="speedOut"></output></div>
+  <div class="row" id="detuneRow" style="display:none"><label data-i18n="detune">Detune (beats)</label><input type="range" id="detune" min="0" max="0.5" step="0.01"><output id="detuneOut"></output></div>
+  <div class="row" id="dopplerRow" style="display:none"><label data-i18n="dopplerSpeed">Source speed</label><input type="range" id="dopplerSpeed" min="0.1" max="0.85" step="0.01"><output id="dopplerOut"></output></div>
+  <div class="btnrow">
+    <button class="btn" id="pauseBtn"></button>
+    <button class="btn" id="stepBtn" data-i18n="step">Step ▸</button>
+  </div>
+  <h2 data-i18n="palette">Palette</h2>
+  <div class="btnrow" id="paletteRow"></div>
+  <h2 data-i18n="export">Export</h2>
+  <div class="btnrow">
+    <button class="btn" id="pngBtn">PNG 1024</button>
+    <button class="btn" id="png2Btn">PNG 2048<span class="pro">PRO</span></button>
+    <button class="btn" id="shareBtn"><span data-i18n="share">Share link</span><span class="pro">PRO</span></button>
+    <button class="btn" id="jsonBtn">JSON<span class="pro">PRO</span></button>
+  </div>
+  <p class="note" data-i18n="honest">A learning model: point sources on still water, amplitude fading as 1/√r. Slits re-radiate by Huygens' principle. Not a harbour engineering tool.</p>
+  <p class="note">Mountain Grey Lab · Wave</p>
+</aside>
+<div id="plate">
+  <h1 data-i18n="title">Pocket ripple tank</h1>
+  <p data-i18n="sub">Two sources, one tank of water. Where crests meet crests the water leaps; where crest meets trough it lies still — the fringe pattern draws itself.</p>
+  <div id="readout">
+    <div><b id="roLambda">–</b><span data-i18n="roLambda">wavelength</span></div>
+    <div><b id="roFreq">–</b><span data-i18n="roFreq">frequency</span></div>
+    <div><b id="roSep">–</b><span data-i18n="roSep">separation</span></div>
+    <div><b id="roProbe">–</b><span data-i18n="roProbe">probe height</span></div>
+  </div>
+</div>
+<div id="scopeWrap"><label data-i18n="scope">Probe oscilloscope</label><canvas id="scope" width="420" height="112"></canvas></div>
+<div id="chips"></div>
+<script>
+'use strict';
+/* Wave — pocket ripple tank. Analytic point-source field:
+   h(x,t) = Σ A·sin(k·r − ωt)/√r, precomputed as S·cosωt − C·sinωt grids.
+   Slits re-radiate by Huygens' principle; Doppler uses retarded position. */
+const C = 1.6;                       // wave speed, m/s (scaled tank)
+const T = {
+  en:{presets:'Presets',sources:'Sources',wave:'Wave',palette:'Palette',export:'Export',
+    dragNote:'Drag a source anywhere in the tank. Drag the ring to move the probe.',
+    freq:'Frequency',amp:'Amplitude',speed:'Time scale',detune:'Detune (beats)',dopplerSpeed:'Source speed',
+    step:'Step ▸',pause:'❚❚ Pause',play:'▶ Play',share:'Share link',
+    honest:"A learning model: point sources on still water, amplitude fading as 1/√r. Slits re-radiate by Huygens' principle. Not a harbour engineering tool.",
+    title:'Pocket ripple tank',
+    sub:'Two sources, one tank of water. Where crests meet crests the water leaps; where crest meets trough it lies still — the fringe pattern draws itself.',
+    roLambda:'wavelength',roFreq:'frequency',roSep:'separation',roProbe:'probe height',scope:'Probe oscilloscope',
+    hint:'Drag the sources — watch the fringes bend',
+    src1:'1 source',src2:'2 sources',src3:'3 sources',
+    p_ripple:'Ripple',p_interf:'Interference',p_single:'Single slit',p_double:'Double slit',p_doppler:'Doppler',p_beats:'Beats',p_harbor:'Harbour gap',
+    pal_ink:'Ink',pal_poster:'Poster',pal_lagoon:'Lagoon',pal_mono:'Mono',
+    copied:'Link copied',saved:'Saved'},
+  zh:{presets:'預設',sources:'波源',wave:'波浪',palette:'配色',export:'匯出',
+    dragNote:'喺水槽入面拖動波源；拖圓環移動探針。',
+    freq:'頻率',amp:'振幅',speed:'時間倍率',detune:'失諧（拍頻）',dopplerSpeed:'波源速度',
+    step:'逐格 ▸',pause:'❚❚ 暫停',play:'▶ 播放',share:'分享連結',
+    honest:'學習模型：靜水上嘅點波源，振幅隨 1/√r 衰減；狹縫按惠更斯原理再輻射。唔係港口工程工具。',
+    title:'口袋水波槽',
+    sub:'兩個波源，一槽水。波峰遇波峰，水面跳起；波峰遇波谷，水面靜止——干涉條紋自己畫出嚟。',
+    roLambda:'波長',roFreq:'頻率',roSep:'波源距離',roProbe:'探針高度',scope:'探針示波器',
+    hint:'拖動波源——睇住條紋點彎',
+    src1:'1 個波源',src2:'2 個波源',src3:'3 個波源',
+    p_ripple:'漣漪',p_interf:'干涉',p_single:'單縫',p_double:'雙縫',p_doppler:'多普勒',p_beats:'拍頻',p_harbor:'海港缺口',
+    pal_ink:'墨藍',pal_poster:'海報',pal_lagoon:'潟湖',pal_mono:'黑白',
+    copied:'連結已複製',saved:'已儲存'}
+};
+let lang = 'en';
+try{ const l = localStorage.getItem('openx-lang'); if(l==='zh'||l==='en') lang = l; }catch(e){}
+let theme = 'silver';
+try{ const t = localStorage.getItem('wave-theme'); if(['white','silver','black'].includes(t)) theme = t; }catch(e){}
+
+const state = {
+  preset:'interf', nSrc:2,
+  sources:[{x:-2.6,y:-1.15},{x:-2.6,y:1.15},{x:-4.6,y:0}],
+  probe:{x:3.4,y:0},
+  freq:1.4, amp:1, speed:1, detune:0.12, dopplerV:0.45,
+  barrier:null,            // {slits:[{y,w}]}
+  palette:'ink', paused:false, t:0
+};
+const PRESETS = {
+  ripple:{pro:false, apply(s){ s.nSrc=1; s.barrier=null; s.sources[0]={x:0,y:0}; s.freq=1.2; }},
+  interf:{pro:false, apply(s){ s.nSrc=2; s.barrier=null; s.sources[0]={x:-2.6,y:-1.15}; s.sources[1]={x:-2.6,y:1.15}; s.freq=1.4; }},
+  single:{pro:true, apply(s){ s.nSrc=1; s.barrier={slits:[{y:0,w:0.55}]}; s.sources[0]={x:-4.6,y:0}; s.freq=1.8; }},
+  double:{pro:true, apply(s){ s.nSrc=1; s.barrier={slits:[{y:-1.1,w:0.4},{y:1.1,w:0.4}]}; s.sources[0]={x:-4.6,y:0}; s.freq=1.8; }},
+  harbor:{pro:true, apply(s){ s.nSrc=1; s.barrier={slits:[{y:0.4,w:1.7}]}; s.sources[0]={x:-5.2,y:-0.6}; s.freq=1.1; }},
+  doppler:{pro:true, apply(s){ s.nSrc=1; s.barrier=null; s.freq=1.5; }},
+  beats:{pro:true, apply(s){ s.nSrc=2; s.barrier=null; s.sources[0]={x:-1.6,y:-1.5}; s.sources[1]={x:-1.6,y:1.5}; s.freq=1.4; s.detune=0.12; }}
+};
+const PALETTES = {
+  ink:{pro:false, stops:[[-1,[6,18,38]],[-0.45,[10,52,96]],[0,[16,84,140]],[0.45,[96,178,224]],[0.8,[214,240,252]],[1,[255,255,255]]]},
+  poster:{pro:false, stops:[[-1,[18,18,22]],[-0.4,[70,70,78]],[0,[150,150,156]],[0.4,[232,230,224]],[0.75,[255,244,230]],[1,[200,16,46]]]},
+  lagoon:{pro:true, stops:[[-1,[4,32,36]],[-0.45,[8,80,84]],[0,[14,128,122]],[0.45,[92,206,180]],[0.8,[222,250,232]],[1,[255,255,255]]]},
+  mono:{pro:true, stops:[[-1,[10,10,12]],[-0.4,[60,60,66]],[0,[128,128,134]],[0.4,[196,196,200]],[1,[255,255,255]]]}
+};
+function palColor(stops, v){
+  v = Math.max(-1, Math.min(1, v));
+  for(let i=1;i<stops.length;i++){
+    if(v <= stops[i][0]){
+      const [v0,c0]=stops[i-1], [v1,c1]=stops[i], f=(v-v0)/(v1-v0||1);
+      return [c0[0]+(c1[0]-c0[0])*f, c0[1]+(c1[1]-c0[1])*f, c0[2]+(c1[2]-c0[2])*f];
+    }
+  }
+  return stops[stops.length-1][1];
+}
+/* ---- field grids: components [{omega, S, C}] over gw×gh ---- */
+const tank = document.getElementById('tank'), ctx = tank.getContext('2d');
+const field = document.createElement('canvas'), fctx = field.getContext('2d');
+let W=0,H=0,DPR=1, worldW=16, worldH=10, gw=360, gh=225, comps=[], imgData=null, dirty=true;
+function resize(){
+  DPR = Math.min(2, window.devicePixelRatio||1);
+  W = window.innerWidth; H = window.innerHeight;
+  tank.width = W*DPR; tank.height = H*DPR;
+  worldH = worldW * H / W;
+  if(worldH > 18){ worldH = 18; worldW = 18 * W / H; } else worldW = 16;
+  gw = W < 760 ? 300 : 380;
+  gh = Math.max(120, Math.round(gw * H / W));
+  field.width = gw; field.height = gh;
+  imgData = fctx.createImageData(gw, gh);
+  dirty = true;
+}
+window.addEventListener('resize', resize);
+function cellXY(i,j){ return [ (i/(gw-1)-0.5)*worldW, (j/(gh-1)-0.5)*worldH ]; }
+function buildField(){
+  comps = [];
+  const k = 2*Math.PI*state.freq/C, om = 2*Math.PI*state.freq;
+  const srcs = state.sources.slice(0, state.nSrc);
+  const mk = (omega)=>{ const c={omega, S:new Float32Array(gw*gh), C:new Float32Array(gw*gh)}; comps.push(c); return c; };
+  if(state.preset==='doppler'){ dirty=false; return; }  // computed per frame
+  if(state.preset==='beats' && state.nSrc>=2){
+    const c1=mk(om), c2=mk(2*Math.PI*(state.freq+state.detune));
+    const k2 = 2*Math.PI*(state.freq+state.detune)/C;
+    for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){
+      const [x,y]=cellXY(i,j), idx=j*gw+i;
+      let r=Math.hypot(x-srcs[0].x,y-srcs[0].y)+0.12, a=state.amp/Math.sqrt(r*2.2);
+      c1.S[idx]=a*Math.sin(k*r); c1.C[idx]=a*Math.cos(k*r);
+      r=Math.hypot(x-srcs[1].x,y-srcs[1].y)+0.12; a=state.amp/Math.sqrt(r*2.2);
+      c2.S[idx]=a*Math.sin(k2*r); c2.C[idx]=a*Math.cos(k2*r);
+    }
+    dirty=false; return;
+  }
+  const c = mk(om);
+  // slit sample points with incident amplitude/phase (Huygens)
+  let slitPts = null;
+  if(state.barrier){
+    slitPts = [];
+    for(const sl of state.barrier.slits){
+      const n = Math.max(3, Math.round(sl.w/0.09));
+      for(let m=0;m<n;m++){
+        const y = sl.y - sl.w/2 + sl.w*(m+0.5)/n;
+        let re=0, im=0;
+        for(const s of srcs){
+          const r = Math.hypot(0-s.x, y-s.y)+0.12, a = 1/Math.sqrt(r*2.2);
+          re += a*Math.cos(k*r); im += a*Math.sin(k*r);
+        }
+        slitPts.push({y, amp:Math.hypot(re,im), phase:Math.atan2(im,re), w:sl.w/n});
+      }
+    }
+  }
+  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){
+    const [x,y]=cellXY(i,j), idx=j*gw+i;
+    let S=0, Cc=0;
+    if(state.barrier && x>0){
+      for(const p of slitPts){
+        const r = Math.hypot(x, y-p.y)+0.12;
+        const a = state.amp * p.amp * p.w * 5.5 / Math.sqrt(r*2.2);
+        const ph = k*r + p.phase;
+        S += a*Math.sin(ph); Cc += a*Math.cos(ph);
+      }
+    } else {
+      for(const s of srcs){
+        const r = Math.hypot(x-s.x, y-s.y)+0.12;
+        const a = state.amp/Math.sqrt(r*2.2);
+        S += a*Math.sin(k*r); Cc += a*Math.cos(k*r);
+      }
+    }
+    c.S[idx]=S; c.C[idx]=Cc;
+  }
+  dirty=false;
+}
+function heightAt(x,y,t){
+  if(dirty) buildField();
+  if(state.preset==='doppler'){
+    const om=2*Math.PI*state.freq, v=state.dopplerV*C;
+    const sx = dopplerX(t);
+    let r = Math.hypot(x-sx,y)+0.12;
+    const ex = sx - v*r/C;                       // emission point, one iteration
+    r = Math.hypot(x-ex,y)+0.12;
+    return state.amp*Math.sin(om*(t-r/C))/Math.sqrt(r*2.2);
+  }
+  // sample grids bilinearly
+  const fx=(x/worldW+0.5)*(gw-1), fy=(y/worldH+0.5)*(gh-1);
+  const i0=Math.max(0,Math.min(gw-2,Math.floor(fx))), j0=Math.max(0,Math.min(gh-2,Math.floor(fy)));
+  const tx=fx-i0, ty=fy-j0;
+  let h=0;
+  for(const c of comps){
+    const s00=c.S[j0*gw+i0],s10=c.S[j0*gw+i0+1],s01=c.S[(j0+1)*gw+i0],s11=c.S[(j0+1)*gw+i0+1];
+    const c00=c.C[j0*gw+i0],c10=c.C[j0*gw+i0+1],c01=c.C[(j0+1)*gw+i0],c11=c.C[(j0+1)*gw+i0+1];
+    const S=(s00*(1-tx)+s10*tx)*(1-ty)+(s01*(1-tx)+s11*tx)*ty;
+    const Cc=(c00*(1-tx)+c10*tx)*(1-ty)+(c01*(1-tx)+c11*tx)*ty;
+    h += S*Math.cos(c.omega*t) - Cc*Math.sin(c.omega*t);
+  }
+  return h;
+}
+function dopplerX(t){
+  const span = worldW*0.36, v = state.dopplerV*C;
+  const period = 2*span/v, ph = ((t % period)+period)%period;
+  return ph < period/2 ? -span + v*ph : span - v*(ph-period/2);
+}
+function renderField(t){
+  const stops = PALETTES[state.palette].stops, d = imgData.data;
+  if(state.preset==='doppler'){
+    for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){
+      const [x,y]=cellXY(i,j), idx=(j*gw+i)*4;
+      const col = palColor(stops, heightAt(x,y,t)*1.15);
+      d[idx]=col[0]; d[idx+1]=col[1]; d[idx+2]=col[2]; d[idx+3]=255;
+    }
+  } else {
+    const cs = comps.map(c=>({S:c.S,C:c.C,co:Math.cos(c.omega*t),si:Math.sin(c.omega*t)}));
+    for(let idx=0;idx<gw*gh;idx++){
+      let h=0;
+      for(const c of cs) h += c.S[idx]*c.co - c.C[idx]*c.si;
+      const col = palColor(stops, h*1.15), o=idx*4;
+      d[o]=col[0]; d[o+1]=col[1]; d[o+2]=col[2]; d[o+3]=255;
+    }
+  }
+  fctx.putImageData(imgData,0,0);
+}
+function w2s(x,y){ return [ (x/worldW+0.5)*W, (y/worldH+0.5)*H ]; }
+function s2w(px,py){ return [ (px/W-0.5)*worldW, (py/H-0.5)*worldH ]; }
+const scope = document.getElementById('scope'), sctx = scope.getContext('2d');
+let scopeData = [];
+function draw(t){
+  if(dirty) buildField();
+  renderField(t);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(field,0,0,W,H);
+  // barrier
+  if(state.barrier){
+    const [bx] = w2s(0,0);
+    ctx.fillStyle = 'rgba(12,14,18,0.92)';
+    let segs = [[-worldH/2, worldH/2]];
+    for(const sl of state.barrier.slits){
+      const next=[];
+      for(const [a,b] of segs){
+        if(sl.y-sl.w/2 > a) next.push([a, Math.min(b, sl.y-sl.w/2)]);
+        if(sl.y+sl.w/2 < b) next.push([Math.max(a, sl.y+sl.w/2), b]);
+      }
+      segs = next;
+    }
+    for(const [a,b] of segs){
+      const [,y0]=w2s(0,a), [,y1]=w2s(0,b);
+      ctx.fillRect(bx-4, y0, 8, y1-y0);
+    }
+    ctx.fillStyle='rgba(255,255,255,0.85)';
+    for(const sl of state.barrier.slits){
+      const [,y0]=w2s(0,sl.y-sl.w/2), [,y1]=w2s(0,sl.y+sl.w/2);
+      ctx.fillRect(bx-4,y0-2,8,2); ctx.fillRect(bx-4,y1,8,2);
+    }
+  }
+  // sources
+  const srcs = state.preset==='doppler' ? [{x:dopplerX(t),y:0}] : state.sources.slice(0,state.nSrc);
+  srcs.forEach((s,i)=>{
+    const [px,py]=w2s(s.x,s.y);
+    ctx.beginPath(); ctx.arc(px,py,11,0,7); ctx.fillStyle='#c8102e'; ctx.fill();
+    ctx.lineWidth=2.5; ctx.strokeStyle='#fff'; ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='700 11px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(String(i+1),px,py+0.5);
+  });
+  // probe
+  const [qx,qy]=w2s(state.probe.x,state.probe.y);
+  ctx.beginPath(); ctx.arc(qx,qy,13,0,7); ctx.lineWidth=2.5; ctx.strokeStyle='#fff'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(qx,qy,3,0,7); ctx.fillStyle='#fff'; ctx.fill();
+  // scope
+  const ph = heightAt(state.probe.x,state.probe.y,t);
+  scopeData.push(ph); if(scopeData.length>180) scopeData.shift();
+  sctx.clearRect(0,0,420,112);
+  sctx.strokeStyle='rgba(128,134,142,0.5)'; sctx.lineWidth=1;
+  sctx.beginPath(); sctx.moveTo(0,56); sctx.lineTo(420,56); sctx.stroke();
+  sctx.strokeStyle='#c8102e'; sctx.lineWidth=2.5; sctx.beginPath();
+  scopeData.forEach((v,i)=>{
+    const x=i/(179)*420, y=56-Math.max(-1.3,Math.min(1.3,v))*38;
+    i?sctx.lineTo(x,y):sctx.moveTo(x,y);
+  });
+  sctx.stroke();
+  // readouts
+  document.getElementById('roLambda').textContent = (C/state.freq).toFixed(2)+' m';
+  document.getElementById('roFreq').textContent = state.freq.toFixed(2)+' Hz';
+  document.getElementById('roSep').textContent = state.nSrc>=2 && state.preset!=='doppler'
+    ? Math.hypot(state.sources[0].x-state.sources[1].x, state.sources[0].y-state.sources[1].y).toFixed(2)+' m' : '—';
+  document.getElementById('roProbe').textContent = ph.toFixed(2);
+}
+</script>
+<!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
+<style>
+#mglProOverlay{position:fixed;inset:0;background:rgba(20,22,26,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:18px}
+#mglProOverlay.open{display:flex}
+#mglProCard{background:var(--panel,#fff);color:var(--ink,#1c1e22);border:1px solid var(--line,#d8dbe0);border-radius:16px;max-width:420px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25);font-family:inherit;position:relative}
+#mglProCard h2{margin:0 0 6px;font-size:22px}
+#mglProCard .mgl-sub{margin:0 0 14px;opacity:.75;font-size:14px;line-height:1.5}
+#mglProCard ul{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.65}
+#mglProCard .mgl-prices{display:flex;gap:8px;margin:0 0 14px}
+#mglProCard .mgl-price{flex:1;border:1px solid var(--line,#d8dbe0);border-radius:10px;padding:10px 6px;text-align:center;font-size:13px}
+#mglProCard .mgl-price b{display:block;font-size:16px}
+#mglProCard .mgl-buy{display:block;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink,#1c1e22);color:var(--panel,#fff);font-size:15px;cursor:pointer;text-align:center;text-decoration:none;box-sizing:border-box}
+#mglProCard .mgl-keyrow{display:flex;gap:8px;margin-top:14px}
+#mglProCard input{flex:1;padding:10px;border:1px solid var(--line,#d8dbe0);border-radius:10px;font-size:14px;background:transparent;color:inherit;min-width:0}
+#mglProCard .mgl-unlock{padding:10px 16px;border:1px solid var(--line,#d8dbe0);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:14px}
+#mglProCard .mgl-msg{min-height:18px;font-size:13px;margin-top:8px;opacity:.8}
+#mglProCard .mgl-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit;opacity:.6}
+</style>
+<div id="mglProOverlay" role="dialog" aria-modal="true">
+  <div id="mglProCard">
+    <button class="mgl-close" id="mglProClose" aria-label="Close">×</button>
+    <h2>MGL Pro</h2>
+    <p class="mgl-sub" id="mglProSub"></p>
+    <ul id="mglProFeatures"></ul>
+    <div class="mgl-prices">
+      <div class="mgl-price"><b>US$9.99</b><span data-mgl="perMonth"></span></div>
+      <div class="mgl-price"><b>US$88</b><span data-mgl="perYear"></span></div>
+      <div class="mgl-price"><b>US$166</b><span data-mgl="lifetime"></span></div>
+    </div>
+    <a class="mgl-buy" id="mglProBuy" href="../pricing.html" target="_blank" rel="noopener"></a>
+    <div class="mgl-keyrow">
+      <input id="mglProKey" type="text" autocomplete="off" spellcheck="false">
+      <button class="mgl-unlock" id="mglProUnlock"></button>
+    </div>
+    <div class="mgl-msg" id="mglProMsg"></div>
+  </div>
+</div>
+<script>
+window.MGLPro = (function () {
+  var VALIDATE = '../api/pro/validate';
+  var KEY = 'mgl-pro-key', TS = 'mgl-pro-validated-at';
+  var pro = false, listeners = [], features = { en: [], zh: [] };
+  var T = {
+    en: { sub: 'One key unlocks Pro in every Mountain Grey Lab tool. Enter the same key in each tool to unlock it there.',
+      perMonth: '/ month', perYear: '/ year', lifetime: 'lifetime', buy: 'Get MGL Pro',
+      keyPh: 'Paste your Pro key', unlock: 'Unlock', checking: 'Checking…',
+      ok: 'Unlocked. Thank you!', bad: 'That key did not validate. Check it and try again.',
+      offline: 'Could not reach the validation server. Try again when online.' },
+    zh: { sub: '一條 key 解鎖所有 Mountain Grey Lab 工具嘅 Pro。喺每個工具輸入同一條 key 即可解鎖。',
+      perMonth: '/ 月', perYear: '/ 年', lifetime: '終身', buy: '購買 MGL Pro',
+      keyPh: '貼上你嘅 Pro key', unlock: '解鎖', checking: '驗證中…',
+      ok: '已解鎖，多謝支持！', bad: '呢條 key 驗證唔到，檢查後再試。',
+      offline: '連唔到驗證伺服器，上線後再試。' }
+  };
+  function lang() {
+    try { var l = localStorage.getItem('openx-lang'); if (l === 'zh' || l === 'en') return l; } catch (e) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function storedKey() {
+    try { return localStorage.getItem(KEY) || localStorage.getItem('openx-pro') || ''; } catch (e) { return ''; }
+  }
+  function setPro(v) {
+    if (pro !== v) { pro = v; listeners.forEach(function (f) { try { f(pro); } catch (e) {} }); }
+  }
+  function validate(key) {
+    return fetch(VALIDATE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return !!(d && d.valid); });
+  }
+  function saveKey(k) {
+    try { localStorage.setItem(KEY, k); localStorage.setItem(TS, String(Date.now())); } catch (e) {}
+  }
+  function init() {
+    var k = storedKey(); if (!k) return;
+    var ts = 0; try { ts = +localStorage.getItem(TS) || 0; } catch (e) {}
+    if (Date.now() - ts < 24 * 3600 * 1000) { setPro(true); return; }
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); }
+      else { try { localStorage.removeItem(KEY); localStorage.removeItem(TS); } catch (e) {} setPro(false); }
+    }).catch(function () { setPro(true); }); // offline grace for an existing key
+  }
+  function render() {
+    var t = T[lang()];
+    document.getElementById('mglProSub').textContent = t.sub;
+    document.querySelectorAll('[data-mgl]').forEach(function (el) { el.textContent = t[el.getAttribute('data-mgl')]; });
+    document.getElementById('mglProBuy').textContent = t.buy;
+    document.getElementById('mglProKey').placeholder = t.keyPh;
+    document.getElementById('mglProUnlock').textContent = t.unlock;
+    var ul = document.getElementById('mglProFeatures'); ul.innerHTML = '';
+    (features[lang()] || []).forEach(function (f) {
+      var li = document.createElement('li'); li.textContent = f; ul.appendChild(li);
+    });
+  }
+  function open() { render(); document.getElementById('mglProOverlay').classList.add('open'); }
+  function close() { document.getElementById('mglProOverlay').classList.remove('open'); }
+  document.getElementById('mglProClose').addEventListener('click', close);
+  document.getElementById('mglProOverlay').addEventListener('click', function (e) { if (e.target === this) close(); });
+  document.getElementById('mglProUnlock').addEventListener('click', function () {
+    var t = T[lang()], msg = document.getElementById('mglProMsg');
+    var k = document.getElementById('mglProKey').value.trim();
+    if (!k) return;
+    msg.textContent = t.checking;
+    validate(k).then(function (ok) {
+      if (ok) { saveKey(k); setPro(true); msg.textContent = t.ok; setTimeout(close, 700); }
+      else msg.textContent = t.bad;
+    }).catch(function () { msg.textContent = t.offline; });
+  });
+  return {
+    init: init,
+    isPro: function () { return pro; },
+    onChange: function (f) { listeners.push(f); },
+    setFeatures: function (en, zh) { features = { en: en || [], zh: zh || en || [] }; },
+    open: open,
+    needPro: function (fn) { if (pro) { if (fn) fn(); return true; } open(); return false; }
+  };
+})();
+</script>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function isPro(){ return window.MGLPro && MGLPro.isPro(); }
+function applyTheme(){ document.documentElement.dataset.theme = theme==='silver'?'':theme;
+  try{ localStorage.setItem('wave-theme', theme); }catch(e){} }
+function applyLang(){
+  document.documentElement.lang = lang==='zh'?'zh-Hant':'en';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.dataset.i18n; if(T[lang][k]) el.textContent=T[lang][k]; });
+  $('langBtn').textContent = lang==='zh'?'EN':'繁中';
+  $('hint').textContent = T[lang].hint;
+  $('pauseBtn').textContent = state.paused?T[lang].play:T[lang].pause;
+  try{ localStorage.setItem('openx-lang', lang); }catch(e){}
+  buildChips(); buildDrawerButtons(); syncControls();
+  if(window.MGLPro) MGLPro.setFeatures(
+    ['Single & double slit diffraction, harbour gap','Doppler moving source and beats','Third source, extra palettes','PNG 2048, share links and JSON'],
+    ['單縫／雙縫繞射、海港缺口','多普勒移動波源同拍頻','第三個波源、額外配色','PNG 2048、分享連結同 JSON']);
+}
+function proTag(){ return '<span class="pro">PRO</span>'; }
+function buildChips(){
+  const row = $('chips'); row.innerHTML='';
+  Object.keys(PRESETS).forEach(key=>{
+    const b=document.createElement('button');
+    b.className='chip'+(state.preset===key?' on':'');
+    b.innerHTML = T[lang]['p_'+key] + (PRESETS[key].pro&&!isPro()?proTag():'');
+    b.onclick=()=>setPreset(key);
+    row.appendChild(b);
+  });
+}
+function buildDrawerButtons(){
+  const pr=$('presetRow'); pr.innerHTML='';
+  Object.keys(PRESETS).forEach(key=>{
+    const b=document.createElement('button');
+    b.className='btn'+(state.preset===key?' on':'');
+    b.innerHTML=T[lang]['p_'+key]+(PRESETS[key].pro&&!isPro()?proTag():'');
+    b.onclick=()=>setPreset(key);
+    pr.appendChild(b);
+  });
+  const sr=$('sourceRow'); sr.innerHTML='';
+  [1,2,3].forEach(n=>{
+    const b=document.createElement('button');
+    b.className='btn'+(state.nSrc===n&&!state.barrier&&state.preset!=='doppler'?' on':'');
+    b.innerHTML=T[lang]['src'+n]+(n===3&&!isPro()?proTag():'');
+    b.onclick=()=>{
+      if(n===3 && !isPro()){ MGLPro.open(); return; }
+      state.nSrc=n; state.barrier=null;
+      if(state.preset==='doppler'||state.preset==='beats') state.preset = n===1?'ripple':'interf';
+      if(n===3) state.sources[2]={x:-4.6,y:0};
+      dirty=true; buildChips(); buildDrawerButtons(); syncControls();
+    };
+    sr.appendChild(b);
+  });
+  const pl=$('paletteRow'); pl.innerHTML='';
+  Object.keys(PALETTES).forEach(key=>{
+    const b=document.createElement('button');
+    b.className='btn'+(state.palette===key?' on':'');
+    b.innerHTML=T[lang]['pal_'+key]+(PALETTES[key].pro&&!isPro()?proTag():'');
+    b.onclick=()=>{
+      if(PALETTES[key].pro && !isPro()){ MGLPro.open(); return; }
+      state.palette=key; buildDrawerButtons();
+    };
+    pl.appendChild(b);
+  });
+}
+function setPreset(key){
+  if(PRESETS[key].pro && !isPro()){ MGLPro.open(); return; }
+  state.preset=key; PRESETS[key].apply(state);
+  scopeData=[]; dirty=true;
+  buildChips(); buildDrawerButtons(); syncControls();
+}
+function syncControls(){
+  $('freq').value=state.freq; $('freqOut').textContent=state.freq.toFixed(2)+' Hz';
+  $('amp').value=state.amp; $('ampOut').textContent=state.amp.toFixed(2);
+  $('speed').value=state.speed; $('speedOut').textContent=state.speed.toFixed(2)+'×';
+  $('detune').value=state.detune; $('detuneOut').textContent='+'+state.detune.toFixed(2)+' Hz';
+  $('dopplerSpeed').value=state.dopplerV; $('dopplerOut').textContent=state.dopplerV.toFixed(2)+' c';
+  $('detuneRow').style.display = state.preset==='beats'?'flex':'none';
+  $('dopplerRow').style.display = state.preset==='doppler'?'flex':'none';
+}
+$('freq').addEventListener('input',e=>{ state.freq=+e.target.value; dirty=true; syncControls(); });
+$('amp').addEventListener('input',e=>{ state.amp=+e.target.value; dirty=true; syncControls(); });
+$('speed').addEventListener('input',e=>{ state.speed=+e.target.value; syncControls(); });
+$('detune').addEventListener('input',e=>{ state.detune=+e.target.value; dirty=true; syncControls(); });
+$('dopplerSpeed').addEventListener('input',e=>{ state.dopplerV=+e.target.value; syncControls(); });
+$('pauseBtn').onclick=()=>{ state.paused=!state.paused; $('pauseBtn').textContent=state.paused?T[lang].play:T[lang].pause; };
+$('stepBtn').onclick=()=>{ state.paused=true; $('pauseBtn').textContent=T[lang].play; state.t+=0.05; };
+$('menuBtn').onclick=()=>$('drawer').classList.toggle('open');
+$('themeBtn').onclick=()=>{ theme = theme==='silver'?'black':theme==='black'?'white':'silver'; applyTheme(); };
+$('langBtn').onclick=()=>{ lang = lang==='zh'?'en':'zh'; applyLang(); };
+/* dragging */
+let drag=null;
+tank.addEventListener('pointerdown',e=>{
+  const [x,y]=s2w(e.clientX,e.clientY);
+  const near=(p,r)=>Math.hypot(p.x-x,p.y-y)<r;
+  if(near(state.probe,0.55)) drag={kind:'probe'};
+  else if(state.preset!=='doppler'){
+    for(let i=0;i<state.nSrc;i++) if(near(state.sources[i],0.55)){ drag={kind:'src',i}; break; }
+  }
+  if(drag) tank.setPointerCapture(e.pointerId);
+});
+tank.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  let [x,y]=s2w(e.clientX,e.clientY);
+  x=Math.max(-worldW/2+0.3,Math.min(worldW/2-0.3,x));
+  y=Math.max(-worldH/2+0.3,Math.min(worldH/2-0.3,y));
+  if(drag.kind==='probe'){ state.probe={x,y}; scopeData=[]; }
+  else{
+    if(state.barrier) x=Math.min(x,-0.45);
+    state.sources[drag.i]={x,y}; dirty=true;
+  }
+});
+tank.addEventListener('pointerup',()=>drag=null);
+tank.addEventListener('pointercancel',()=>drag=null);
+/* export */
+function exportPNG(size){
+  const out=document.createElement('canvas');
+  out.width=size; out.height=Math.round(size*H/W);
+  const octx=out.getContext('2d');
+  octx.imageSmoothingEnabled=true;
+  octx.drawImage(field,0,0,out.width,out.height);
+  octx.fillStyle='rgba(255,255,255,0.92)';
+  octx.font='600 '+Math.round(size*0.02)+'px system-ui';
+  octx.fillText('Wave · Mountain Grey Lab', size*0.025, out.height-size*0.03);
+  const a=document.createElement('a');
+  a.download='wave-'+size+'.png'; a.href=out.toDataURL('image/png'); a.click();
+}
+$('pngBtn').onclick=()=>exportPNG(1024);
+$('png2Btn').onclick=()=>{ if(!isPro()){ MGLPro.open(); return; } exportPNG(2048); };
+function stateJSON(){
+  return {preset:state.preset,nSrc:state.nSrc,sources:state.sources,probe:state.probe,
+    freq:state.freq,amp:state.amp,speed:state.speed,detune:state.detune,
+    dopplerV:state.dopplerV,barrier:state.barrier,palette:state.palette};
+}
+function loadState(s){
+  if(!s||typeof s!=='object') return;
+  Object.assign(state, s);
+  if(!PRESETS[state.preset]) state.preset='interf';
+  if(PRESETS[state.preset].pro && !isPro()){ state.preset='interf'; PRESETS.interf.apply(state); }
+  if(!PALETTES[state.palette]||(PALETTES[state.palette].pro&&!isPro())) state.palette='ink';
+  state.nSrc=Math.max(1,Math.min(isPro()?3:2,state.nSrc|0||2));
+  dirty=true; buildChips(); buildDrawerButtons(); syncControls();
+}
+$('shareBtn').onclick=async()=>{
+  if(!isPro()){ MGLPro.open(); return; }
+  const hash='#s='+btoa(unescape(encodeURIComponent(JSON.stringify(stateJSON()))));
+  history.replaceState(null,'',hash);
+  try{ await navigator.clipboard.writeText(location.href); $('hint').textContent=T[lang].copied; }
+  catch(e){ $('hint').textContent=location.href; }
+};
+$('jsonBtn').onclick=()=>{
+  if(!isPro()){ MGLPro.open(); return; }
+  const a=document.createElement('a');
+  a.download='wave.json';
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(stateJSON(),null,2));
+  a.click();
+};
+function loadHash(){
+  if(location.hash.startsWith('#s=')){
+    try{ loadState(JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))))); }catch(e){}
+  }
+}
+window.addEventListener('hashchange',loadHash);
+/* main loop */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(!state.paused) state.t += dt*state.speed;
+  draw(state.t);
+  requestAnimationFrame(frame);
+}
+resize(); applyTheme(); applyLang(); loadHash();
+if(window.MGLPro){ MGLPro.init(); MGLPro.onChange(()=>{ buildChips(); buildDrawerButtons(); loadHash(); }); }
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduced){ state.paused=true; $('pauseBtn').textContent=T[lang].play; }
+requestAnimationFrame(frame);
+window.__wave = {state, heightAt, setPreset, C};
+</script>
+</body>
+</html>
