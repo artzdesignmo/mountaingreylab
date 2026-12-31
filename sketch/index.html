@@ -39,7 +39,7 @@ header>*{pointer-events:auto}
 #toolbar.show-labels .tlabel{display:block}
 #infoBtn{color:#8a867e}
 #infoBtn.on{background:var(--ink);color:var(--panel)}
-body.labels-on #hint{top:130px}
+body.labels-on #hint{display:block;top:130px}
 .tsep{flex:0 0 auto;width:1px;height:24px;background:var(--line);margin:0 3px}
 #stylebar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:16;display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px);max-width:96vw;overflow-x:auto;scrollbar-width:none}
 #stylebar::-webkit-scrollbar{display:none}
@@ -63,7 +63,7 @@ body.labels-on #hint{top:130px}
 #pagebar button{height:32px;min-width:32px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:15px;cursor:pointer;padding:0 6px}
 #pagebar .pro{color:var(--accent);font-size:9px;font-weight:800;vertical-align:3px;margin-left:2px}
 #pageLabel{color:var(--muted);font-variant-numeric:tabular-nums;padding:0 2px}
-#hint{position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:14;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;color:var(--muted);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#hint{display:none;position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:14;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;color:var(--muted);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #textEdit{position:fixed;z-index:25;display:none;background:transparent;border:1.5px dashed var(--accent);border-radius:6px;outline:none;resize:none;padding:4px 8px;font-family:"Caveat","Ma Shan Zheng","Noto Sans TC",cursive;color:var(--ink);min-width:120px}
 #drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,88vw);background:var(--panel);border-right:1px solid var(--line);z-index:30;transform:translateX(-105%);transition:transform .28s ease;overflow-y:auto;padding:14px 18px 24px}
 #drawer.open{transform:none;box-shadow:24px 0 60px rgba(0,0,0,.18)}
@@ -79,7 +79,6 @@ body.labels-on #hint{top:130px}
 .btn.on .pro{color:#ffb3c0}
 @media (max-width:760px){
   #toolbar{top:60px;left:8px;right:8px;transform:none;justify-content:flex-start}
-  #hint{display:none}
   #stylebar{bottom:106px;max-width:96vw}
   #zoombar{bottom:58px;right:8px}
   #pagebar{bottom:58px;left:8px}
@@ -171,7 +170,7 @@ freeNote:'Free: pen, marker, eraser, five hand-drawn shapes, text with four size
 honest:'Everything stays on this device — the board autosaves to your browser and nothing is uploaded. A sketching board, not a CAD tool.',
 papers:{plain:'Plain',grid:'Grid',dots:'Dots'},
 tools:{select:'Select / move',hand:'Pan',pen:'Pen',marker:'Marker',eraser:'Eraser',rect:'Rectangle',ellipse:'Ellipse',diamond:'Diamond',line:'Line',arrow:'Arrow',text:'Text',sticky:'Sticky note'},
-toolShort:{select:'Select',hand:'Pan',pen:'Pen',marker:'Marker',eraser:'Eraser',rect:'Rect',ellipse:'Ellipse',diamond:'Diamond',line:'Line',arrow:'Arrow',text:'Text',sticky:'Sticky'},info:'Show / hide tool labels',
+toolShort:{select:'Select',hand:'Pan',pen:'Pen',marker:'Marker',eraser:'Eraser',rect:'Rect',ellipse:'Ellipse',diamond:'Diamond',line:'Line',arrow:'Arrow',text:'Text',sticky:'Sticky'},info:'Show / hide tool labels and hint',
 page:'Page'},
 zh:{controls:'控制',closeControls:'收回控制',paper:'紙面',board:'畫板',export:'匯出',undo:'復原',redo:'重做',duplicate:'複製',delete:'刪除',clear:'清空本頁',transparent:'透明底',exportBtn:'匯出圖片',file:'檔案',save:'存檔',load:'讀取',fontSize:'字號',loadError:'呢個檔案唔係 Sketch 畫板檔。',loaded:'畫板已讀取。',
 hint:'隨處畫——筆觸會好似真墨咁輕微抖動。滾輪或雙指縮放，手掌工具平移。',
@@ -179,7 +178,7 @@ freeNote:'免費：筆、螢光筆、橡皮擦、五種手繪形狀、四種字�
 honest:'全部留喺呢部裝置——畫板自動存入瀏覽器，唔會上傳任何嘢。呢個係草圖板，唔係 CAD 工具。',
 papers:{plain:'白紙',grid:'方格',dots:'點陣'},
 tools:{select:'選取／移動',hand:'平移',pen:'筆',marker:'螢光筆',eraser:'橡皮擦',rect:'矩形',ellipse:'橢圓',diamond:'菱形',line:'直線',arrow:'箭頭',text:'文字',sticky:'便利貼'},
-toolShort:{select:'選取',hand:'平移',pen:'筆',marker:'螢光筆',eraser:'橡皮擦',rect:'矩形',ellipse:'橢圓',diamond:'菱形',line:'直線',arrow:'箭頭',text:'文字',sticky:'便利貼'},info:'顯示／隱藏工具名稱',
+toolShort:{select:'選取',hand:'平移',pen:'筆',marker:'螢光筆',eraser:'橡皮擦',rect:'矩形',ellipse:'橢圓',diamond:'菱形',line:'直線',arrow:'箭頭',text:'文字',sticky:'便利貼'},info:'顯示／隱藏工具名稱同提示',
 page:'頁'}};
 /* ---------- state ---------- */
 const FREE_COLORS=['#1c1e22','#c8102e','#2b5ea7','#1e7a4f','#e8a33d','#7a4fa3'];
