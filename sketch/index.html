@@ -484,14 +484,30 @@ $('pageAdd').onclick=()=>{
 /* ---------- pointer interaction ---------- */
 let preview=null,drag=null;
 const pointers=new Map();let pinch=null,swallowUp=false;
+let lastStickyTap=null; /* touch double-tap guard for sticky notes */
 function newEl(type,o){return Object.assign({id:uid++,type,seed:(Math.random()*1e9)|0,color:S.color,width:S.width},o);}
+function createSticky(p){
+  snapshot();
+  const el=newEl('sticky',{x:p.x-90,y:p.y-75,w:180,h:150,text:'',fontSize:Math.max(18,Math.min(44,Math.round(S.fontSize*.75))),
+    fill:STICKY_COLORS[(Math.random()*STICKY_COLORS.length)|0],color:'#1c1e22'});
+  els().push(el);S.sel=el.id;save();draw();openTextEditor({x:el.x+14,y:el.y+22},el);
+}
+function beginSelectDrag(el,p){
+  S.sel=el.id;
+  const b=bbox(el),m=7/S.view.k,hs=16/S.view.k;
+  const onHandle=Math.abs(p.x-(b.x+b.w+m))<hs&&Math.abs(p.y-(b.y+b.h+m))<hs;
+  snapshot();
+  drag=onHandle?{kind:'resize',el,sx:p.x,sy:p.y,orig:JSON.parse(JSON.stringify(el))}
+               :{kind:'move',el,lx:p.x,ly:p.y,moved:false};
+  draw();
+}
 canvas.addEventListener('pointerdown',e=>{
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size===2){
     const[a,b]=[...pointers.values()];
     pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:S.view.k,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,vx:S.view.x,vy:S.view.y};
-    drag=null;preview=null;draw();return;
+    drag=null;preview=null;lastStickyTap=null;draw();return;
   }
   if($('drawer').classList.contains('open')){setDrawer(false);swallowUp=true;return;}
   const p=s2w(e.clientX,e.clientY),tool=S.tool;
@@ -512,23 +528,33 @@ canvas.addEventListener('pointerdown',e=>{
   }
   if(tool==='text'){if(editing){commitText();return;}openTextEditor(p,null);return;}
   if(tool==='sticky'){
-    snapshot();
-    const el=newEl('sticky',{x:p.x-90,y:p.y-75,w:180,h:150,text:'',fontSize:Math.max(18,Math.min(44,Math.round(S.fontSize*.75))),
-      fill:STICKY_COLORS[(Math.random()*STICKY_COLORS.length)|0],color:'#1c1e22'});
-    els().push(el);S.sel=el.id;save();draw();openTextEditor({x:el.x+14,y:el.y+22},el);return;
+    if(e.pointerType==='touch'){
+      /* finger taps: single tap never creates (avoids accidental notes while
+         moving/editing); double-tap blank creates, double-tap a note edits */
+      const now=performance.now(),list=els();
+      const near=lastStickyTap&&now-lastStickyTap.t<350&&
+        Math.hypot(e.clientX-lastStickyTap.x,e.clientY-lastStickyTap.y)<48;
+      for(let i=list.length-1;i>=0;i--){
+        if(list[i].type==='sticky'&&hit(list[i],p)){
+          const el=list[i];
+          if(near&&lastStickyTap.id===el.id){
+            lastStickyTap=null;S.sel=el.id;draw();
+            openTextEditor({x:el.x+14,y:el.y+22},el);return;
+          }
+          lastStickyTap={t:now,x:e.clientX,y:e.clientY,id:el.id};
+          beginSelectDrag(el,p);return;
+        }
+      }
+      if(near&&lastStickyTap.id===null){lastStickyTap=null;createSticky(p);return;}
+      lastStickyTap={t:now,x:e.clientX,y:e.clientY,id:null};
+      return;
+    }
+    createSticky(p);return;
   }
   /* select */
   const list=els();
   for(let i=list.length-1;i>=0;i--){
-    if(hit(list[i],p)){
-      S.sel=list[i].id;
-      const b=bbox(list[i]),m=7/S.view.k,hs=16/S.view.k;
-      const onHandle=Math.abs(p.x-(b.x+b.w+m))<hs&&Math.abs(p.y-(b.y+b.h+m))<hs;
-      snapshot();
-      drag=onHandle?{kind:'resize',el:list[i],sx:p.x,sy:p.y,orig:JSON.parse(JSON.stringify(list[i]))}
-                   :{kind:'move',el:list[i],lx:p.x,ly:p.y,moved:false};
-      draw();return;
-    }
+    if(hit(list[i],p)){beginSelectDrag(list[i],p);return;}
   }
   S.sel=null;drag={kind:'pan',sx:e.clientX,sy:e.clientY,vx:S.view.x,vy:S.view.y};draw();
 });
@@ -581,7 +607,7 @@ canvas.addEventListener('pointermove',e=>{
     drag.lx=p.x;drag.ly=p.y;
   }
   else if(drag.kind==='shape'){preview.w=p.x-drag.sx;preview.h=p.y-drag.sy;draw();}
-  else if(drag.kind==='move'){moveEl(drag.el,p.x-drag.lx,p.y-drag.ly);drag.lx=p.x;drag.ly=p.y;drag.moved=true;draw();}
+  else if(drag.kind==='move'){moveEl(drag.el,p.x-drag.lx,p.y-drag.ly);drag.lx=p.x;drag.ly=p.y;drag.moved=true;lastStickyTap=null;draw();}
   else if(drag.kind==='resize'){
     const o=drag.orig,el=drag.el,dx=p.x-drag.sx,dy=p.y-drag.sy;
     if(el.type==='stroke'){
