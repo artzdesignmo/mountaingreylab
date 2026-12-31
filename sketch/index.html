@@ -33,6 +33,13 @@ header>*{pointer-events:auto}
 .tool.on{background:var(--ink);color:var(--panel)}
 .tool .pro{position:absolute;top:1px;right:2px;font-size:7.5px;font-weight:800;color:var(--accent);letter-spacing:.03em}
 .tool.on .pro{color:#ffb3c0}
+.tool{flex-direction:column;gap:1px}
+.tlabel{display:none;font-size:10px;font-weight:600;line-height:1.15;white-space:nowrap;color:inherit}
+#toolbar.show-labels .tool{height:auto;min-height:38px;padding:5px 2px 4px}
+#toolbar.show-labels .tlabel{display:block}
+#infoBtn{color:#8a867e}
+#infoBtn.on{background:var(--ink);color:var(--panel)}
+body.labels-on #hint{top:130px}
 .tsep{flex:0 0 auto;width:1px;height:24px;background:var(--line);margin:0 3px}
 #stylebar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:16;display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px);max-width:96vw;overflow-x:auto;scrollbar-width:none}
 #stylebar::-webkit-scrollbar{display:none}
@@ -164,6 +171,7 @@ freeNote:'Free: pen, marker, eraser, five hand-drawn shapes, text with four size
 honest:'Everything stays on this device — the board autosaves to your browser and nothing is uploaded. A sketching board, not a CAD tool.',
 papers:{plain:'Plain',grid:'Grid',dots:'Dots'},
 tools:{select:'Select / move',hand:'Pan',pen:'Pen',marker:'Marker',eraser:'Eraser',rect:'Rectangle',ellipse:'Ellipse',diamond:'Diamond',line:'Line',arrow:'Arrow',text:'Text',sticky:'Sticky note'},
+toolShort:{select:'Select',hand:'Pan',pen:'Pen',marker:'Marker',eraser:'Eraser',rect:'Rect',ellipse:'Ellipse',diamond:'Diamond',line:'Line',arrow:'Arrow',text:'Text',sticky:'Sticky'},info:'Show / hide tool labels',
 page:'Page'},
 zh:{controls:'控制',closeControls:'收回控制',paper:'紙面',board:'畫板',export:'匯出',undo:'復原',redo:'重做',duplicate:'複製',delete:'刪除',clear:'清空本頁',transparent:'透明底',exportBtn:'匯出圖片',file:'檔案',save:'存檔',load:'讀取',fontSize:'字號',loadError:'呢個檔案唔係 Sketch 畫板檔。',loaded:'畫板已讀取。',
 hint:'隨處畫——筆觸會好似真墨咁輕微抖動。滾輪或雙指縮放，手掌工具平移。',
@@ -171,6 +179,7 @@ freeNote:'免費：筆、螢光筆、橡皮擦、五種手繪形狀、四種字�
 honest:'全部留喺呢部裝置——畫板自動存入瀏覽器，唔會上傳任何嘢。呢個係草圖板，唔係 CAD 工具。',
 papers:{plain:'白紙',grid:'方格',dots:'點陣'},
 tools:{select:'選取／移動',hand:'平移',pen:'筆',marker:'螢光筆',eraser:'橡皮擦',rect:'矩形',ellipse:'橢圓',diamond:'菱形',line:'直線',arrow:'箭頭',text:'文字',sticky:'便利貼'},
+toolShort:{select:'選取',hand:'平移',pen:'筆',marker:'螢光筆',eraser:'橡皮擦',rect:'矩形',ellipse:'橢圓',diamond:'菱形',line:'直線',arrow:'箭頭',text:'文字',sticky:'便利貼'},info:'顯示／隱藏工具名稱',
 page:'頁'}};
 /* ---------- state ---------- */
 const FREE_COLORS=['#1c1e22','#c8102e','#2b5ea7','#1e7a4f','#e8a33d','#7a4fa3'];
@@ -376,16 +385,28 @@ arrow:'<path d="M4 20L19 5M10 5h9v9"/>',
 text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
 sticky:'<path d="M5 4h14v10l-5 5H5zM19 14h-5v5"/>'};
 const TOOL_ORDER=['select','hand','|','pen','marker','eraser','|','rect','ellipse','diamond','line','arrow','|','text','sticky'];
+let showLabels=false;
+try{showLabels=localStorage.getItem('sketch-show-labels')==='1';}catch(e){}
 function buildToolbar(){
   const bar=$('toolbar');bar.innerHTML='';
+  bar.classList.toggle('show-labels',showLabels);
+  document.body.classList.toggle('labels-on',showLabels);
   for(const t of TOOL_ORDER){
     if(t==='|'){const s=document.createElement('div');s.className='tsep';bar.appendChild(s);continue;}
     const b=document.createElement('button');b.className='tool'+(S.tool===t?' on':'');b.dataset.tool=t;
     b.title=T[lang].tools[t];b.setAttribute('aria-label',T[lang].tools[t]);
-    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[t]+'</svg>'+(t==='sticky'?'<span class="pro">PRO</span>':'');
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[t]+'</svg><span class="tlabel">'+T[lang].toolShort[t]+'</span>'+(t==='sticky'?'<span class="pro">PRO</span>':'');
     b.onclick=()=>{if(t==='sticky'&&!MGLPro.isPro()){MGLPro.open();return;}S.tool=t;buildToolbar();canvas.style.cursor=t==='hand'?'grab':t==='select'?'default':t==='text'?'text':'crosshair';};
     bar.appendChild(b);
   }
+  const sep=document.createElement('div');sep.className='tsep';bar.appendChild(sep);
+  const ib=document.createElement('button');
+  ib.className='tool'+(showLabels?' on':'');ib.id='infoBtn';
+  ib.title=T[lang].info;ib.setAttribute('aria-label',T[lang].info);
+  ib.setAttribute('aria-pressed',showLabels?'true':'false');
+  ib.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r="0.4" fill="currentColor"/></svg>';
+  ib.onclick=()=>{showLabels=!showLabels;try{localStorage.setItem('sketch-show-labels',showLabels?'1':'0');}catch(e){}buildToolbar();};
+  bar.appendChild(ib);
 }
 function buildSwatches(){
   const wrap=$('swatches');wrap.innerHTML='';
