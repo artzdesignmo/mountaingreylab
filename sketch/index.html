@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sketch — Hand-drawn Whiteboard</title>
-<meta name="description" content="A paper-feel whiteboard for meeting sketches and flow diagrams: wobbly pen strokes, hand-drawn shapes, sticky notes and PNG export. From Mountain Grey Lab, local-first, no sign-up.">
+<meta name="description" content="A paper-feel whiteboard for meeting sketches and flow diagrams: wobbly pen strokes, hand-drawn shapes, sticky notes and PNG/JPEG export. From Mountain Grey Lab, local-first, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Caveat:wght@500;700&family=Ma+Shan+Zheng&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -45,6 +45,10 @@ header>*{pointer-events:auto}
 .wbtn i{display:block;border-radius:50%;background:var(--ink)}
 .wbtn.on{background:var(--ink)}
 .wbtn.on i{background:var(--panel)}
+.fontsizes{display:flex;gap:4px;align-items:center}
+.fbtn{flex:0 0 auto;min-width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:var(--chip);color:var(--ink);cursor:pointer;padding:0 6px;font-weight:700;line-height:1}
+.fbtn.on{background:var(--ink);color:var(--panel)}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;cursor:pointer;padding:9px 4px}
 #zoombar{position:fixed;right:14px;bottom:14px;z-index:16;display:flex;gap:4px;align-items:center;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:4px;backdrop-filter:blur(6px)}
 #zoombar button{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:16px;cursor:pointer;padding:0}
 #zoomPct{font-size:12px;font-variant-numeric:tabular-nums;min-width:44px;text-align:center;color:var(--muted);cursor:pointer}
@@ -54,12 +58,12 @@ header>*{pointer-events:auto}
 #pageLabel{color:var(--muted);font-variant-numeric:tabular-nums;padding:0 2px}
 #hint{position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:14;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;color:var(--muted);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #textEdit{position:fixed;z-index:25;display:none;background:transparent;border:1.5px dashed var(--accent);border-radius:6px;outline:none;resize:none;padding:4px 8px;font-family:"Caveat","Ma Shan Zheng","Noto Sans TC",cursive;color:var(--ink);min-width:120px}
-#drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,88vw);background:var(--panel);border-right:1px solid var(--line);z-index:30;transform:translateX(-105%);transition:transform .28s ease;overflow-y:auto;padding:66px 18px 24px}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,88vw);background:var(--panel);border-right:1px solid var(--line);z-index:30;transform:translateX(-105%);transition:transform .28s ease;overflow-y:auto;padding:14px 18px 24px}
 #drawer.open{transform:none;box-shadow:24px 0 60px rgba(0,0,0,.18)}
-#drawerClose{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--chip);color:#8a867e;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#drawerClose{position:sticky;top:0;margin-left:auto;z-index:5;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--chip);color:#8a867e;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 #drawerClose:hover{color:var(--ink)}
 #drawer h2{font-family:"Dela Gothic One","Noto Sans TC",sans-serif;font-weight:400;font-size:15px;margin:20px 0 8px}
-#drawer h2:first-child{margin-top:0}
+#drawer h2:first-of-type{margin-top:2px}
 #drawer p.note{font-size:12px;color:var(--muted);line-height:1.6;margin:6px 0}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .btn{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:9px 13px;font-size:13px;font-weight:600;cursor:pointer}
@@ -96,6 +100,8 @@ header>*{pointer-events:auto}
   <input type="color" id="customColor" value="#1c1e22" aria-label="Custom colour">
   <div class="tsep"></div>
   <div class="widths" id="widths"></div>
+  <div class="tsep"></div>
+  <div class="fontsizes" id="fontsizes"></div>
 </div>
 <div id="pagebar">
   <button id="pagePrev" aria-label="Previous page">‹</button>
@@ -122,12 +128,24 @@ header>*{pointer-events:auto}
     <button class="btn" id="clearBtn" data-i18n="clear">Clear page</button>
   </div>
   <h2 data-i18n="export">Export</h2>
+  <div class="btnrow" id="fmtRow">
+    <button class="btn" data-fmt="png">PNG</button>
+    <button class="btn" data-fmt="jpeg">JPEG</button>
+  </div>
+  <div class="btnrow" id="resRow">
+    <button class="btn" data-res="1024">1024</button>
+    <button class="btn" data-res="2048">2048</button>
+    <label class="chk"><input type="checkbox" id="transChk"><span data-i18n="transparent">Transparent</span></label>
+  </div>
   <div class="btnrow">
-    <button class="btn" id="pngBtn">PNG 1024</button>
-    <button class="btn" id="png2Btn">PNG 2048<span class="pro">PRO</span></button>
-    <button class="btn" id="pngTBtn"><span data-i18n="transparent">Transparent PNG</span><span class="pro">PRO</span></button>
+    <button class="btn" id="exportBtn"><span data-i18n="exportBtn">Export image</span><span class="pro">PRO</span></button>
     <button class="btn" id="svgBtn">SVG<span class="pro">PRO</span></button>
-    <button class="btn" id="jsonBtn">JSON<span class="pro">PRO</span></button>
+  </div>
+  <h2 data-i18n="file">File</h2>
+  <div class="btnrow">
+    <button class="btn" id="saveBtn"><span data-i18n="save">Save board</span><span class="pro">PRO</span></button>
+    <button class="btn" id="loadBtn"><span data-i18n="load">Load board</span><span class="pro">PRO</span></button>
+    <input type="file" id="loadFile" accept=".json,application/json" hidden>
   </div>
   <p class="note" data-i18n="freeNote"></p>
   <p class="note" data-i18n="honest"></p>
@@ -140,16 +158,16 @@ const canvas=$('board'),ctx=canvas.getContext('2d');
 let lang='en';try{const l=localStorage.getItem('openx-lang');if(l==='zh'||l==='en')lang=l;}catch(e){}
 let theme='silver';try{const t=localStorage.getItem('sketch-theme');if(['white','silver','black'].includes(t))theme=t;}catch(e){}
 const T={
-en:{controls:'Controls',closeControls:'Close controls',paper:'Paper',board:'Board',export:'Export',undo:'Undo',redo:'Redo',duplicate:'Duplicate',delete:'Delete',clear:'Clear page',transparent:'Transparent PNG',
+en:{controls:'Controls',closeControls:'Close controls',paper:'Paper',board:'Board',export:'Export',undo:'Undo',redo:'Redo',duplicate:'Duplicate',delete:'Delete',clear:'Clear page',transparent:'Transparent',exportBtn:'Export image',file:'File',save:'Save board',load:'Load board',fontSize:'Text size',loadError:'That file is not a Sketch board.',loaded:'Board loaded.',
 hint:'Draw anywhere — pen strokes wobble like real ink. Scroll or pinch to zoom, hand tool to pan.',
-freeNote:'Free: pen, marker, eraser, five hand-drawn shapes, text, six inks, three papers, undo/redo, autosave, PNG 1024. Pro: sticky notes, custom ink colour, extra pages, PNG 2048, transparent PNG, SVG and JSON.',
+freeNote:'Free: pen, marker, eraser, five hand-drawn shapes, text with four sizes, six inks, three papers, undo/redo and autosave on this device. Pro: sticky notes, custom ink colour, extra pages, PNG/JPEG export (1024/2048, transparent PNG), SVG, and save/load board files.',
 honest:'Everything stays on this device — the board autosaves to your browser and nothing is uploaded. A sketching board, not a CAD tool.',
 papers:{plain:'Plain',grid:'Grid',dots:'Dots'},
 tools:{select:'Select / move',hand:'Pan',pen:'Pen',marker:'Marker',eraser:'Eraser',rect:'Rectangle',ellipse:'Ellipse',diamond:'Diamond',line:'Line',arrow:'Arrow',text:'Text',sticky:'Sticky note'},
 page:'Page'},
-zh:{controls:'控制',closeControls:'收回控制',paper:'紙面',board:'畫板',export:'匯出',undo:'復原',redo:'重做',duplicate:'複製',delete:'刪除',clear:'清空本頁',transparent:'透明底 PNG',
+zh:{controls:'控制',closeControls:'收回控制',paper:'紙面',board:'畫板',export:'匯出',undo:'復原',redo:'重做',duplicate:'複製',delete:'刪除',clear:'清空本頁',transparent:'透明底',exportBtn:'匯出圖片',file:'檔案',save:'存檔',load:'讀取',fontSize:'字號',loadError:'呢個檔案唔係 Sketch 畫板檔。',loaded:'畫板已讀取。',
 hint:'隨處畫——筆觸會好似真墨咁輕微抖動。滾輪或雙指縮放，手掌工具平移。',
-freeNote:'免費：筆、螢光筆、橡皮擦、五種手繪形狀、文字、六色墨、三種紙面、復原／重做、自動保存、PNG 1024。Pro：便利貼、自訂墨色、多頁、PNG 2048、透明底 PNG、SVG 同 JSON。',
+freeNote:'免費：筆、螢光筆、橡皮擦、五種手繪形狀、四種字號文字、六色墨、三種紙面、復原／重做、本機自動保存。Pro：便利貼、自訂墨色、多頁、PNG／JPEG 匯出（1024／2048、透明底 PNG）、SVG、同存檔／讀取畫板檔案。',
 honest:'全部留喺呢部裝置——畫板自動存入瀏覽器，唔會上傳任何嘢。呢個係草圖板，唔係 CAD 工具。',
 papers:{plain:'白紙',grid:'方格',dots:'點陣'},
 tools:{select:'選取／移動',hand:'平移',pen:'筆',marker:'螢光筆',eraser:'橡皮擦',rect:'矩形',ellipse:'橢圓',diamond:'菱形',line:'直線',arrow:'箭頭',text:'文字',sticky:'便利貼'},
@@ -158,7 +176,7 @@ page:'頁'}};
 const FREE_COLORS=['#1c1e22','#c8102e','#2b5ea7','#1e7a4f','#e8a33d','#7a4fa3'];
 const STICKY_COLORS=['#f7e08b','#f5b8c4','#a8d8b9','#a9cdea','#e3c8f2'];
 let uid=1;
-const S={tool:'pen',color:FREE_COLORS[0],width:3,paper:'dots',pages:[[]],page:0,sel:null,
+const S={tool:'pen',color:FREE_COLORS[0],width:3,fontSize:36,exportFmt:'png',exportRes:2048,paper:'dots',pages:[[]],page:0,sel:null,
 view:{x:0,y:0,k:1},undoStack:[],redoStack:[]};
 const els=()=>S.pages[S.page];
 function mulberry(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -226,6 +244,27 @@ function shapeOutline(e){
   if(e.shape==='ellipse'){const pts=[];for(let i=0;i<=28;i++){const a=i/28*Math.PI*2;pts.push({x:x+w/2+Math.cos(a)*w/2,y:y+h/2+Math.sin(a)*h/2});}return pts;}
   return[{x,y},{x:x+w,y:y+h}]; /* line / arrow */
 }
+function stickyLayout(c,e){
+  let fs=e.fontSize||27;
+  const maxW=Math.max(30,e.w-28),maxH=Math.max(24,e.h-34);
+  const wrap=()=>{
+    c.font='700 '+fs+'px Caveat,"Ma Shan Zheng","Noto Sans TC",cursive';
+    const out=[];
+    for(const para of (e.text||'').split('\n')){
+      if(!para){out.push('');continue;}
+      let line='';
+      for(const ch of para){
+        if(line&&c.measureText(line+ch).width>maxW){out.push(line);line=ch===' '? '':ch;}
+        else line+=ch;
+      }
+      out.push(line);
+    }
+    return out;
+  };
+  let lines=wrap();
+  while(lines.length*fs*1.12>maxH&&fs>12){fs-=2;lines=wrap();}
+  return{fs,lines};
+}
 function drawEl(c,e){
   c.save();c.lineCap='round';c.lineJoin='round';
   if(e.type==='stroke'){
@@ -268,9 +307,10 @@ function drawEl(c,e){
     c.fillStyle=e.fill||'#f7e08b';c.fillRect(-e.w/2,-e.h/2,e.w,e.h);
     c.shadowColor='transparent';
     c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-e.w/2,-e.h/2,e.w,16);
-    c.fillStyle=e.color||'#1c1e22';c.font='700 '+(e.fontSize||27)+'px Caveat,"Ma Shan Zheng","Noto Sans TC",cursive';
-    c.textBaseline='top';
-    (e.text||'').split('\n').forEach((ln,i)=>c.fillText(ln,-e.w/2+14,-e.h/2+22+i*(e.fontSize||27)*1.12));
+    c.fillStyle=e.color||'#1c1e22';c.textBaseline='top';
+    const lay=stickyLayout(c,e);
+    c.font='700 '+lay.fs+'px Caveat,"Ma Shan Zheng","Noto Sans TC",cursive';
+    lay.lines.forEach((ln,i)=>c.fillText(ln,-e.w/2+14,-e.h/2+22+i*lay.fs*1.12));
     c.restore();
   }else if(e.type==='text'){
     c.fillStyle=e.color;c.font='700 '+(e.fontSize||36)+'px Caveat,"Ma Shan Zheng","Noto Sans TC",cursive';
@@ -377,6 +417,32 @@ function buildWidths(){
     wrap.appendChild(b);
   }
 }
+const FONT_SIZES=[['S',22],['M',36],['L',52],['XL',72]];
+function buildFontSizes(){
+  const wrap=$('fontsizes');wrap.innerHTML='';
+  for(const[label,size]of FONT_SIZES){
+    const b=document.createElement('button');b.className='fbtn'+(S.fontSize===size?' on':'');
+    b.textContent=label;b.dataset.size=size;
+    b.style.fontSize=(11+size/9)+'px';
+    b.title=T[lang].fontSize+' '+label;b.setAttribute('aria-label',T[lang].fontSize+' '+label);
+    b.onclick=()=>setFontSize(size);
+    wrap.appendChild(b);
+  }
+}
+function setFontSize(size){
+  S.fontSize=size;
+  const e=els().find(q=>q.id===S.sel);
+  if(e&&(e.type==='text'||e.type==='sticky')){
+    snapshot();e.fontSize=size;
+    if(e.type==='text')e.h=(e.text||'').split('\n').length*size*1.12;
+    save();draw();
+  }
+  if(editing){
+    const ta=$('textEdit');ta.style.fontSize=(size*S.view.k)+'px';
+    if(editing.el)editing.el.fontSize=size;
+  }
+  buildFontSizes();
+}
 function buildPaper(){
   const row=$('paperRow');row.innerHTML='';
   for(const p of['plain','grid','dots']){
@@ -409,6 +475,7 @@ canvas.addEventListener('pointerdown',e=>{
   }
   if($('drawer').classList.contains('open')){setDrawer(false);swallowUp=true;return;}
   const p=s2w(e.clientX,e.clientY),tool=S.tool;
+  if(editing&&tool!=='text')commitText();
   if(tool==='hand'||e.button===1){drag={kind:'pan',sx:e.clientX,sy:e.clientY,vx:S.view.x,vy:S.view.y};return;}
   if(tool==='pen'||tool==='marker'){
     snapshot();
@@ -426,7 +493,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(tool==='text'){if(editing){commitText();return;}openTextEditor(p,null);return;}
   if(tool==='sticky'){
     snapshot();
-    const el=newEl('sticky',{x:p.x-90,y:p.y-75,w:180,h:150,text:'',fontSize:27,
+    const el=newEl('sticky',{x:p.x-90,y:p.y-75,w:180,h:150,text:'',fontSize:Math.max(18,Math.min(44,Math.round(S.fontSize*.75))),
       fill:STICKY_COLORS[(Math.random()*STICKY_COLORS.length)|0],color:'#1c1e22'});
     els().push(el);S.sel=el.id;save();draw();openTextEditor({x:el.x+14,y:el.y+22},el);return;
   }
@@ -501,7 +568,7 @@ canvas.addEventListener('pointermove',e=>{
       const b=bbox(o),sx=Math.max(.15,(b.w+dx)/b.w),sy=Math.max(.15,(b.h+dy)/b.h);
       el.points=o.points.map(q=>({x:b.x+(q.x-b.x)*sx,y:b.y+(q.y-b.y)*sy,w:q.w}));
     }else{
-      el.w=Math.max(24,o.w+dx);el.h=Math.max(20,o.h+dy);
+      el.w=Math.max(el.type==='sticky'?90:24,o.w+dx);el.h=Math.max(el.type==='sticky'?70:20,o.h+dy);
       if(el.type==='text')el.fontSize=Math.max(14,Math.min(90,(o.fontSize||36)*el.h/Math.max(20,o.h)));
     }
     draw();
@@ -544,7 +611,7 @@ let editing=null;
 function openTextEditor(p,el){
   editing={el,p,isNew:!el};
   const ta=$('textEdit');
-  const fs=el?(el.fontSize||36):36;
+  const fs=el?(el.fontSize||36):S.fontSize;
   ta.value=el?el.text:'';
   ta.style.display='block';
   ta.style.left=(p.x*S.view.k+S.view.x)+'px';
@@ -560,12 +627,12 @@ function commitText(){
   ta.style.display='none';
   const text=ta.value.replace(/\s+$/,'');
   if(editing.el){
-    if(text!==editing.el.text){snapshot();editing.el.text=text;
+    if(text!==editing.el.text){snapshot();editing.el.text=text;if(editing.el.type==='text')editing.el.h=text.split('\n').length*(editing.el.fontSize||36)*1.12;
       if(!text&&editing.el.type==='text')S.pages[S.page]=els().filter(q=>q.id!==editing.el.id);}
   }else if(text){
     snapshot();
     const lines=text.split('\n');
-    const el=newEl('text',{x:editing.p.x,y:editing.p.y,w:Math.max(...lines.map(l=>l.length))*19+30,h:lines.length*42,text,fontSize:36});
+    const el=newEl('text',{x:editing.p.x,y:editing.p.y,w:Math.max(...lines.map(l=>l.length))*S.fontSize*.52+30,h:lines.length*S.fontSize*1.12,text,fontSize:S.fontSize});
     els().push(el);S.sel=el.id;
   }
   editing=null;save();draw();
@@ -620,19 +687,29 @@ function download(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
 }
-function exportPNG(maxDim,transparent){
+function exportImage(fmt,maxDim,transparent){
   const b=contentBBox(),scale=Math.min(maxDim/b.w,maxDim/b.h,4);
   const c=document.createElement('canvas');
   c.width=Math.max(2,Math.round(b.w*scale));c.height=Math.max(2,Math.round(b.h*scale));
   const g=c.getContext('2d');
-  if(!transparent)drawPaper(g,c.width,c.height,{x:-b.x*scale,y:-b.y*scale,k:scale},true);
+  if(fmt==='jpeg'||!transparent)drawPaper(g,c.width,c.height,{x:-b.x*scale,y:-b.y*scale,k:scale},true);
   g.translate(-b.x*scale,-b.y*scale);g.scale(scale,scale);
   for(const e of els())drawEl(g,e);
-  c.toBlob(blob=>download(blob,'sketch.png'),'image/png');
+  if(fmt==='jpeg')c.toBlob(blob=>download(blob,'sketch.jpg'),'image/jpeg',.92);
+  else c.toBlob(blob=>download(blob,'sketch.png'),'image/png');
 }
-$('pngBtn').onclick=()=>exportPNG(1024,false);
-$('png2Btn').onclick=()=>{if(MGLPro.needPro())exportPNG(2048,false);};
-$('pngTBtn').onclick=()=>{if(MGLPro.needPro())exportPNG(2048,true);};
+function exportPNG(maxDim,transparent){exportImage('png',maxDim,transparent);}
+function syncExportUI(){
+  document.querySelectorAll('#fmtRow .btn').forEach(b=>b.classList.toggle('on',b.dataset.fmt===S.exportFmt));
+  document.querySelectorAll('#resRow .btn').forEach(b=>b.classList.toggle('on',+b.dataset.res===S.exportRes));
+  $('transChk').disabled=S.exportFmt!=='png';
+}
+document.querySelectorAll('#fmtRow .btn').forEach(b=>b.onclick=()=>{S.exportFmt=b.dataset.fmt;syncExportUI();});
+document.querySelectorAll('#resRow .btn').forEach(b=>b.onclick=()=>{S.exportRes=+b.dataset.res;syncExportUI();});
+$('exportBtn').onclick=()=>{
+  if(!MGLPro.needPro())return;
+  exportImage(S.exportFmt,S.exportRes,S.exportFmt==='png'&&$('transChk').checked);
+};
 function escXml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function ptsToPath(pts,close){
   return pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ')+(close?' Z':'');
@@ -654,8 +731,9 @@ function exportSVG(){
       }
     }else if(e.type==='sticky'){
       out.push('<rect x="'+e.x+'" y="'+e.y+'" width="'+e.w+'" height="'+e.h+'" fill="'+(e.fill||'#f7e08b')+'"/>');
-      (e.text||'').split('\n').forEach((ln,i)=>{
-        out.push('<text x="'+(e.x+14)+'" y="'+(e.y+22+(e.fontSize||27)*.85+i*(e.fontSize||27)*1.12)+'" font-family="Caveat, cursive" font-weight="700" font-size="'+(e.fontSize||27)+'" fill="'+(e.color||'#1c1e22')+'">'+escXml(ln)+'</text>');
+      const lay=stickyLayout(ctx,e);
+      lay.lines.forEach((ln,i)=>{
+        out.push('<text x="'+(e.x+14)+'" y="'+(e.y+22+lay.fs*.85+i*lay.fs*1.12)+'" font-family="Caveat, cursive" font-weight="700" font-size="'+lay.fs+'" fill="'+(e.color||'#1c1e22')+'">'+escXml(ln)+'</text>');
       });
     }else if(e.type==='text'){
       (e.text||'').split('\n').forEach((ln,i)=>{
@@ -667,10 +745,32 @@ function exportSVG(){
   download(new Blob([out.join('\n')],{type:'image/svg+xml'}),'sketch.svg');
 }
 $('svgBtn').onclick=()=>{if(MGLPro.needPro())exportSVG();};
-$('jsonBtn').onclick=()=>{
+function boardData(){return{app:'sketch',version:2,pages:S.pages,page:S.page,paper:S.paper,uid};}
+function loadBoardData(d){
+  if(!d||d.app!=='sketch'||!Array.isArray(d.pages)||!d.pages.length||!d.pages.every(pg=>Array.isArray(pg)))return false;
+  snapshot();
+  S.pages=d.pages;S.page=Math.min(Math.max(0,d.page||0),d.pages.length-1);
+  S.paper=['plain','grid','dots'].includes(d.paper)?d.paper:'dots';
+  if(d.uid)uid=Math.max(uid,d.uid);
+  S.sel=null;save();buildPaper();syncPageBar();draw();
+  return true;
+}
+$('saveBtn').onclick=()=>{
   if(!MGLPro.needPro())return;
-  download(new Blob([JSON.stringify({app:'sketch',pages:S.pages,paper:S.paper},null,2)],{type:'application/json'}),'sketch.json');
+  download(new Blob([JSON.stringify(boardData(),null,2)],{type:'application/json'}),'sketch-board.json');
 };
+$('loadBtn').onclick=()=>{
+  if(!MGLPro.needPro())return;
+  $('loadFile').click();
+};
+$('loadFile').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';
+  if(!f)return;
+  f.text().then(t=>{
+    let ok=false;try{ok=loadBoardData(JSON.parse(t));}catch(err){}
+    if(!ok)alert(T[lang].loadError);
+  }).catch(()=>alert(T[lang].loadError));
+});
 /* ---------- drawer / theme / language ---------- */
 function setDrawer(open){
   $('drawer').classList.toggle('open',open);
@@ -680,7 +780,7 @@ $('menuBtn').onclick=()=>setDrawer(!$('drawer').classList.contains('open'));
 $('drawerClose').onclick=()=>setDrawer(false);
 document.addEventListener('pointerdown',e=>{
   if(!$('drawer').classList.contains('open'))return;
-  if(e.target.closest('#drawer')||e.target.closest('#menuBtn')||e.target===canvas)return;
+  if(e.target.closest('#drawer')||e.target.closest('#menuBtn')||e.target.closest('#mglProOverlay')||e.target===canvas)return;
   setDrawer(false);
 });
 function applyTheme(){
@@ -698,17 +798,17 @@ function applyLang(){
   $('drawerClose').setAttribute('aria-label',T[lang].closeControls);
   document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(T[lang][k])el.textContent=T[lang][k];});
   $('hint').textContent=T[lang].hint;
-  buildToolbar();buildPaper();
+  buildToolbar();buildPaper();buildFontSizes();
 }
 $('langBtn').onclick=()=>{lang=lang==='zh'?'en':'zh';applyLang();};
 /* ---------- boot ---------- */
 load();
 S.view={x:innerWidth/2,y:innerHeight/2+20,k:Math.min(1,innerWidth/900)};
-applyTheme();applyLang();buildSwatches();buildWidths();syncPageBar();syncZoom();
+applyTheme();applyLang();buildSwatches();buildWidths();syncPageBar();syncZoom();syncExportUI();
 resize();
 addEventListener('resize',resize);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
-window.__sketch={S,els,draw,exportPNG,undo,redo,contentBBox};
+window.__sketch={S,els,draw,exportPNG,exportImage,undo,redo,contentBBox,boardData,loadBoardData,stickyLayout,setFontSize};
 </script>
 <!-- ===== MGL Pro (standard module, paste before </body>) ===== -->
 <style>
@@ -830,8 +930,8 @@ window.MGLPro = (function () {
 </script>
 <script>
 MGLPro.setFeatures(
- ['Sticky notes in five colours','Custom ink colour','Extra pages for longer sessions','PNG 2048 and transparent PNG','SVG export for slides and docs','JSON backup of the whole board'],
- ['五色便利貼','自訂墨色','多頁，開長會都夠用','PNG 2048 同透明底 PNG','SVG 匯出，貼簡報同文件','JSON 備份成塊畫板']);
+ ['Sticky notes in five colours, resizable','Custom ink colour','Extra pages for longer sessions','PNG/JPEG export 1024/2048, transparent PNG','SVG export for slides and docs','Save and load board files'],
+ ['五色便利貼，可調大小','自訂墨色','多頁，開長會都夠用','PNG／JPEG 匯出 1024／2048、透明底 PNG','SVG 匯出，貼簡報同文件','存檔同讀取畫板檔案']);
 MGLPro.onChange(()=>{buildSwatches();syncPageBar();});
 MGLPro.init();
 </script>
