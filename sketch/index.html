@@ -217,7 +217,7 @@ function roughPts(pts,seed,amp){
 function strokePath(c,pts,close){
   c.beginPath();
   pts.forEach((p,i)=>{if(i===0)c.moveTo(p.x,p.y);else{const q=pts[i-1];c.quadraticCurveTo(q.x,q.y,(q.x+p.x)/2,(q.y+p.y)/2);}});
-  if(close)c.closePath();
+  if(close)c.closePath();else if(pts.length>1)c.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);
 }
 function shapeOutline(e){
   const{x,y,w,h}=e;
@@ -232,13 +232,17 @@ function drawEl(c,e){
     if(e.tool==='marker'){c.globalAlpha=.38;c.strokeStyle=e.color;c.lineWidth=e.width;strokePath(c,e.points,false);c.stroke();}
     else{
       c.strokeStyle=e.color;
-      for(let i=1;i<e.points.length;i++){
-        const a=e.points[i-1],b=e.points[i];
-        c.lineWidth=Math.max(.6,(b.w||e.width));
-        c.beginPath();c.moveTo(a.x,a.y);
-        const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-        c.quadraticCurveTo(a.x,a.y,mx,my);c.stroke();
+      const pts=e.points,mid=(u,v)=>({x:(u.x+v.x)/2,y:(u.y+v.y)/2});
+      for(let i=1;i<pts.length;i++){
+        const a=pts[i-1],b=pts[i];
+        const start=i===1?a:mid(pts[i-2],a),end=mid(a,b);
+        c.lineWidth=Math.max(1.1,((a.w||e.width)+(b.w||e.width))/2);
+        c.beginPath();c.moveTo(start.x,start.y);
+        c.quadraticCurveTo(a.x,a.y,end.x,end.y);c.stroke();
       }
+      if(pts.length>1){const a=pts[pts.length-2],b=pts[pts.length-1],m=mid(a,b);
+        c.lineWidth=Math.max(1.1,(b.w||e.width));
+        c.beginPath();c.moveTo(m.x,m.y);c.quadraticCurveTo(b.x,b.y,b.x,b.y);c.stroke();}
       if(e.points.length===1){c.fillStyle=e.color;c.beginPath();c.arc(e.points[0].x,e.points[0].y,(e.points[0].w||e.width)/2,0,7);c.fill();}
     }
   }else if(e.type==='shape'){
@@ -412,7 +416,7 @@ canvas.addEventListener('pointerdown',e=>{
     const el=newEl('stroke',{tool,width:w,points:[{x:p.x,y:p.y,w}]});
     els().push(el);drag={kind:'draw',el,lx:p.x,ly:p.y,lt:performance.now()};S.sel=null;draw();return;
   }
-  if(tool==='eraser'){snapshot();drag={kind:'erase'};eraseAt(p);return;}
+  if(tool==='eraser'){snapshot();drag={kind:'erase',lx:p.x,ly:p.y};eraseAt(p);return;}
   if(['rect','ellipse','diamond','line','arrow'].includes(tool)){
     snapshot();
     preview=newEl('shape',{shape:tool,x:p.x,y:p.y,w:0,h:0,
@@ -460,14 +464,35 @@ canvas.addEventListener('pointermove',e=>{
   const p=s2w(e.clientX,e.clientY);
   if(drag.kind==='pan'){S.view.x=drag.vx+(e.clientX-drag.sx);S.view.y=drag.vy+(e.clientY-drag.sy);draw();}
   else if(drag.kind==='draw'){
-    const now=performance.now(),dt=Math.max(1,now-drag.lt);
-    const dist=Math.hypot(p.x-drag.lx,p.y-drag.ly);
-    if(dist<1.2/S.view.k)return;
-    let w=drag.el.width;
-    if(drag.el.tool==='pen'){const speed=dist/dt;w=Math.max(.7,S.width*(1.25-Math.min(.75,speed*.55)));}
-    drag.el.points.push({x:p.x,y:p.y,w});drag.lx=p.x;drag.ly=p.y;drag.lt=now;draw();
+    const evts=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+    for(const ev of evts){
+      const q=s2w(ev.clientX,ev.clientY);
+      const now=performance.now(),dt=Math.max(1,now-drag.lt);
+      const dist=Math.hypot(q.x-drag.lx,q.y-drag.ly);
+      if(dist<1.2/S.view.k)continue;
+      let w=drag.el.width;
+      if(drag.el.tool==='pen'){
+        const speed=dist/dt;
+        const target=Math.max(S.width*.6,1.4,S.width*(1.25-Math.min(.6,speed*.45)));
+        const prevW=drag.el.points[drag.el.points.length-1].w||target;
+        w=prevW+(target-prevW)*.45;
+      }
+      const steps=Math.min(60,Math.max(1,Math.ceil(dist/(4/S.view.k))));
+      const prevW=drag.el.points[drag.el.points.length-1].w||w;
+      for(let s=1;s<=steps;s++){
+        const t=s/steps;
+        drag.el.points.push({x:drag.lx+(q.x-drag.lx)*t,y:drag.ly+(q.y-drag.ly)*t,w:prevW+(w-prevW)*t});
+      }
+      drag.lx=q.x;drag.ly=q.y;drag.lt=now;
+    }
+    draw();
   }
-  else if(drag.kind==='erase')eraseAt(p);
+  else if(drag.kind==='erase'){
+    const lx=drag.lx??p.x,ly=drag.ly??p.y;
+    const dist=Math.hypot(p.x-lx,p.y-ly),steps=Math.min(60,Math.max(1,Math.ceil(dist/(6/S.view.k))));
+    for(let s=0;s<=steps;s++)eraseAt({x:lx+(p.x-lx)*s/steps,y:ly+(p.y-ly)*s/steps});
+    drag.lx=p.x;drag.ly=p.y;
+  }
   else if(drag.kind==='shape'){preview.w=p.x-drag.sx;preview.h=p.y-drag.sy;draw();}
   else if(drag.kind==='move'){moveEl(drag.el,p.x-drag.lx,p.y-drag.ly);drag.lx=p.x;drag.ly=p.y;drag.moved=true;draw();}
   else if(drag.kind==='resize'){
