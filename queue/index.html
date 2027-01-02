@@ -493,15 +493,19 @@ const view={z:1,ox:0,oy:0};   /* zoom / pan over the fitted hall */
 const PRESET_COL={cafe:'#b8860b',clinic:'#c8102e',bank:'#38618c',airport:'#2f6f8f',pharmacy:'#3e7d4e'};
 function layout(w,h,fitOnly){
   const cfg=sizeCfg();
-  const mx=Math.max(12,w*0.03), top=w<760?84:90;
-  const bottomReserve=w<760?248:172;
-  const fw=w-mx*2, fh=Math.max(300,h-top-bottomReserve);
-  const portrait=w<760;
-  const WW=portrait?cfg.WW*0.78:cfg.WW, WH=cfg.WH;
-  const ax=portrait?0.68:0.866, ay=portrait?0.72:0.5;
+  const narrow=w<760;
+  /* one isometric angle on every screen: phones fit the hall by width and
+     centre it between the selectors and the preset chips, never by
+     steepening the projection or squashing the hall */
+  const mx=narrow?8:Math.max(12,w*0.03), top=narrow?178:90;
+  const bottomReserve=narrow?276:172;
+  const fw=w-mx*2, fh=Math.max(220,h-top-bottomReserve);
+  const WW=cfg.WW, WH=cfg.WH;
+  const ax=0.866, ay=0.5;
   const sFit=Math.min(fw/((WW+WH)*ax+4),fh/((WW+WH)*ay+10));
   const s=sFit*(fitOnly?1:view.z);
-  const cx0=w/2, cy0=top+Math.max(30,(fh-(WW+WH)*ay*sFit)/2+16);
+  const cx0=w/2, cy0=narrow?top+Math.max(6,(fh-(WW+WH)*ay*sFit)/2)
+    :top+Math.max(30,(fh-(WW+WH)*ay*sFit)/2+16);
   const cx=cx0+(fitOnly?0:view.ox), cy=cy0+(fitOnly?0:view.oy);
   const proj=(x,y,z)=>({x:cx+(x-y)*ax*s,y:cy+(x+y)*ay*s-(z||0)*s*0.92});
   const shown=Math.min(cfg.maxCounters,state.staff+2);
@@ -515,7 +519,7 @@ function layout(w,h,fitOnly){
   }
   const perRow=Math.max(10,Math.round((WW-30)/4)), rows=cfg.rows;
   const laneStart=26, laneGap=5.6, laneEnd=laneStart+(rows-1)*laneGap;
-  return {mx,top,fw,fh,WW,WH,s,sFit,cx,cy,cx0,cy0,proj,shown,islands,perRow,rows,
+  return {mx,top,fw,fh,WW,WH,ax,ay,s,sFit,cx,cy,cx0,cy0,proj,shown,islands,perRow,rows,
     laneStart,laneGap,laneEnd,maxCounters:cfg.maxCounters,
     doorIn:{x:16,y:WH-3},doorOut:{x:WW-16,y:WH-3}};
 }
@@ -531,7 +535,7 @@ function slotPos(L,i){
    Count scales with map area so bigger halls still feel populated. */
 let ambient=[];
 function buildAmbient(){
-  const cfg=sizeCfg(), WW=innerWidth<760?cfg.WW*0.78:cfg.WW, WH=cfg.WH;
+  const cfg=sizeCfg(), WW=cfg.WW, WH=cfg.WH;
   const laneEnd=26+(cfg.rows-1)*5.6;
   let sd=987654321; const r=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
   ambient=[];
