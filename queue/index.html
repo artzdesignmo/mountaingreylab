@@ -39,6 +39,14 @@ header>*{pointer-events:auto}
 #chartRow{display:flex;gap:10px}
 #surgeBtn{margin-top:8px;border:0;background:var(--accent);color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer}
 #surgeBtn:active{transform:scale(.96)}
+#plateRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+#plateRow #surgeBtn{margin-top:0}
+#palWrap{position:fixed;top:104px;right:14px;z-index:16;display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:999px;padding:5px 8px;backdrop-filter:blur(6px)}
+#palWrap>span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.palBtn{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 10px 5px 8px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.palBtn .dots{display:inline-flex;gap:2px}
+.palBtn .dots i{width:9px;height:9px;border-radius:50%;display:block}
+.palBtn.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 #heat{display:block;width:100%;height:196px;cursor:pointer;border:1px solid var(--line);border-radius:10px}
 #chips{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:16;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96vw}
 .chip{border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px)}
@@ -74,6 +82,8 @@ table.opt tr.rec td{color:var(--ink);font-weight:700}
   #chips::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto}
   #hint{top:60px;font-size:11.5px}
+  #palWrap{top:96px;right:8px;padding:4px 6px}
+  .palBtn{font-size:11px;padding:4px 8px 4px 6px}
 }
 @media (prefers-reduced-motion:reduce){#drawer{transition:none}}
 </style>
@@ -92,6 +102,12 @@ table.opt tr.rec td{color:var(--ink);font-weight:700}
   <a class="iconbtn" href="https://buymeacoffee.com/whynotartmoney" target="_blank" rel="noopener" aria-label="Buy Me a Coffee"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zm13 1h2a3 3 0 0 1 0 6h-2V13h2a1 1 0 0 0 0-2h-2zM7 2h2v4H7zm4 0h2v4h-2z"/></svg></a>
 </header>
 <div id="hint"></div>
+    <div id="palWrap" role="group" aria-label="Colour scheme">
+      <span data-i18n="palette">Colours</span>
+      <button class="palBtn" data-scheme="classic"><span class="dots"><i style="background:#e63a2e"></i><i style="background:#f2b705"></i><i style="background:#2b6cb0"></i></span><span data-i18n="palClassic">Classic</span></button>
+      <button class="palBtn" data-scheme="morandi"><span class="dots"><i style="background:#b5838d"></i><i style="background:#a3b18a"></i><i style="background:#8d9db6"></i></span><span data-i18n="palMorandi">Morandi</span></button>
+      <button class="palBtn" data-scheme="neon"><span class="dots"><i style="background:#ff2e88"></i><i style="background:#ccff00"></i><i style="background:#00e5ff"></i></span><span data-i18n="palNeon">Neon</span></button>
+    </div>
 <aside id="drawer" aria-label="Controls">
   <button id="drawerClose" aria-label="Close controls">×</button>
   <h2 data-i18n="presets">Presets</h2>
@@ -140,7 +156,9 @@ table.opt tr.rec td{color:var(--ink);font-weight:700}
     <div><b id="roClock">–</b><span data-i18n="roClock">clock</span></div>
     <div><b id="roLittle">–</b><span data-i18n="roLittle">in system ≈ λW</span></div>
   </div>
-  <button id="surgeBtn" data-i18n="surge">Surge +12 arrivals</button>
+  <div id="plateRow">
+    <button id="surgeBtn" data-i18n="surge">Surge +12 arrivals</button>
+  </div>
 </div>
 <div id="chartWrap"><div id="chartRow"><div><label data-i18n="chart">Queue length</label><canvas id="chart" width="440" height="124"></canvas></div><div><label data-i18n="hist">Wait histogram</label><canvas id="hist" width="300" height="124"></canvas></div></div></div>
 <div id="chips"></div>
@@ -282,7 +300,7 @@ pause:'Pause',resume:'Resume',hint:'Tap a closed counter to open it — or hit S
 cafe:'Café',clinic:'Clinic',bank:'Bank',airport:'Airport',pharmacy:'Pharmacy',
 unstable:'never clears',min:'min',served:'served',walked:'walked away',p90:'p90 wait',
 optStaff:'Counters',optWait:'Theory wait',optCost:'Cost / hr',rec:'recommended',optLocked:'The full staffing table is MGL Pro.',
-sweep:'Parameter sweep',sweepNote:'Theory wait for every arrivals × counters pair. Tap a cell to jump there.',surge:'Surge +12 arrivals',roLittle:'in system ≈ λW',hist:'Wait histogram',openMe:'tap to open',snapNone:'No snapshot yet. Snapshot the current setup as A, change the sliders, and compare.',snapA:'A',snapNow:'now',copied:'Link copied'},
+palette:'Colours',palClassic:'Classic',palMorandi:'Morandi',palNeon:'Neon',sweep:'Parameter sweep',sweepNote:'Theory wait for every arrivals × counters pair. Tap a cell to jump there.',surge:'Surge +12 arrivals',roLittle:'in system ≈ λW',hist:'Wait histogram',openMe:'tap to open',snapNone:'No snapshot yet. Snapshot the current setup as A, change the sliders, and compare.',snapA:'A',snapNow:'now',copied:'Link copied'},
 zh:{controls:'控制',closeControls:'收起控制',presets:'預設場景',flow:'人流',arrivals:'每小時到達',service:'服務時間（分鐘）',staff:'開放櫃檯',speed:'時間速度',
 reset:'重新開始',rush:'繁忙時段',priority:'優先通道',walkaway:'等唔到走人',
 theoryNote:'理論線：Erlang-C（M/M/c）——泊松到達、指數服務時間、一條共用隊。模擬會即時同理論對照。',
@@ -294,7 +312,7 @@ pause:'暫停',resume:'繼續',hint:'撳閂咗嘅櫃檯開多個——或者撳�
 cafe:'咖啡店',clinic:'診所',bank:'銀行',airport:'機場',pharmacy:'藥房',
 unstable:'永遠清唔晒',min:'分鐘',served:'已服務',walked:'等唔到走咗',p90:'p90 等候',
 optStaff:'櫃檯',optWait:'理論等候',optCost:'每小時成本',rec:'建議',optLocked:'完整人手表係 MGL Pro 功能。',
-sweep:'參數掃描',sweepNote:'每種到達率 × 櫃檯數嘅理論等候。撳一格即跳去嗰個設定。',surge:'突發人潮 +12',roLittle:'系統內人數 ≈ λW',hist:'等候直方圖',openMe:'撳我開櫃檯',snapNone:'未有快照。影低而家嘅設定做 A，改滑杆，再比較。',snapA:'A',snapNow:'而家',copied:'連結已複製'}
+palette:'色系',palClassic:'一般',palMorandi:'莫蘭迪',palNeon:'螢光',sweep:'參數掃描',sweepNote:'每種到達率 × 櫃檯數嘅理論等候。撳一格即跳去嗰個設定。',surge:'突發人潮 +12',roLittle:'系統內人數 ≈ λW',hist:'等候直方圖',openMe:'撳我開櫃檯',snapNone:'未有快照。影低而家嘅設定做 A，改滑杆，再比較。',snapA:'A',snapNow:'而家',copied:'連結已複製'}
 };
 let lang='en', theme='silver';
 try{ const l=localStorage.getItem('openx-lang'); if(l==='zh'||l==='en') lang=l; }catch(e){}
@@ -309,7 +327,8 @@ const PRESETS={
   pharmacy:{lambda:55,service:2.5,staff:3,pro:true}
 };
 const state={preset:'cafe',lambda:54,service:3,staff:3,speed:2,paused:false,
-  rush:false,priority:false,walkaway:false,target:5,cost:120,snapshot:null};
+  rush:false,priority:false,walkaway:false,target:5,cost:120,snapshot:null,scheme:'classic'};
+try{ const sc=localStorage.getItem('queue-scheme'); if(['classic','morandi','neon'].includes(sc)) state.scheme=sc; }catch(e){}
 /* seeded RNG so a shared setup replays the same day */
 let seed=20270102;
 function rnd(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }
@@ -341,20 +360,41 @@ function effectiveLambda(){
 }
 function patience(){ return expovariate(14); }
 /* flat poster people: bold colour blocks, no outlines, chunky limbs, no faces */
-const CLOTHES=['#e63a2e','#f2b705','#2b6cb0','#1e9e57','#f5f2ea','#e8762d','#2a9d8f','#d64570'];
-const BOTTOMS=['#2b5ea7','#1e9e57','#8a8f98','#7a5230','#f5f2ea','#2b2e35','#e63a2e','#f2b705'];
-const SHOES=['#2b2e35','#e63a2e','#f5f2ea','#2b6cb0','#8a8f98','#1e9e57'];
+/* three switchable colour schemes; people store palette indices so one
+   tap recolours the whole hall (queue, ambient crowd and staff) */
+const SCHEMES={
+ classic:{clothes:['#e63a2e','#f2b705','#2b6cb0','#1e9e57','#f5f2ea','#e8762d','#2a9d8f','#d64570'],
+  bottoms:['#2b5ea7','#1e9e57','#8a8f98','#7a5230','#f5f2ea','#2b2e35','#e63a2e','#f2b705'],
+  shoes:['#2b2e35','#e63a2e','#f5f2ea','#2b6cb0','#8a8f98','#1e9e57'],
+  hats:['#e63a2e','#f2b705','#2b6cb0','#1e9e57','#f5f2ea'],
+  hair:['#23252b','#4a3220','#7a5a36','#9aa0a8','#e8c85a','#b03a2e'],
+  staff:{cafe:'#b8860b',clinic:'#c8102e',bank:'#38618c',airport:'#2f6f8f',pharmacy:'#3e7d4e'}},
+ morandi:{clothes:['#b5838d','#a3b18a','#8d9db6','#c9ada7','#9a8ea6','#d6ccc2','#a26769','#7f8c8d','#c2a878','#94a3a8'],
+  bottoms:['#6d7f8e','#8a7967','#a3a380','#7d8597','#b5838d','#5f6f6a','#c9ada7','#e0d6cc'],
+  shoes:['#6b6259','#a26769','#e0d6cc','#7d8597','#9a8ea6','#7f8c8d'],
+  hats:['#b5838d','#a3b18a','#8d9db6','#c9ada7','#e0d6cc'],
+  hair:['#3a3632','#5c4a3a','#8a7967','#a8a29a','#c2a878','#8a5a52'],
+  staff:{cafe:'#a98a5f',clinic:'#a26769',bank:'#6d7f8e',airport:'#7d8fa3',pharmacy:'#7d9070'}},
+ neon:{clothes:['#ff2e88','#00e5ff','#ccff00','#ff6b00','#7c4dff','#00ff87','#ffe600','#ff1744','#00b0ff','#d500f9'],
+  bottoms:['#00b0ff','#ff2e88','#76ff03','#ff9100','#651fff','#00e5ff','#212121','#f50057'],
+  shoes:['#212121','#ff2e88','#f5f5f5','#00e5ff','#ccff00','#ff6b00'],
+  hats:['#ff2e88','#ccff00','#00e5ff','#ff6b00','#7c4dff'],
+  hair:['#16161e','#ff2e88','#00e5ff','#7c4dff','#ccff00','#ff6b00'],
+  staff:{cafe:'#ff9100',clinic:'#ff1744',bank:'#00b0ff',airport:'#00e5ff',pharmacy:'#00ff87'}}
+};
 const SKIN=['#f6cfae','#eebd93','#d99e73','#b87a52','#8a5a3b','#f9dfc4'];
-const HAIR=['#23252b','#4a3220','#7a5a36','#9aa0a8','#e8c85a','#b03a2e'];
-const HAIRSTYLES=['cap','cap','bun','ponytail','long','flat','bald'];
-const HATS=['#e63a2e','#f2b705','#2b6cb0','#1e9e57','#f5f2ea'];
+const HAIRSTYLES=['cap','cap','bun','ponytail','long','flat','bald','afro','twintails','topknot','spiky','wavy','bob','sidepart','mohawk','cap'];
+const HATSTYLES=['cap','beanie','wide','bucket','visor'];
+const OUTFITS=['tee','tee','tee','dress','skirt','shorts','overalls','hoodie','shirt','vest','dress','shorts','hoodie'];
+function scheme(){ return SCHEMES[state.scheme]||SCHEMES.classic; }
 function pick(arr){ return arr[Math.floor(rnd()*arr.length)]; }
 function mkPerson(arrived){
   const child=rnd()<0.12;
   return {arrived,prio:state.priority&&rnd()<0.2,pat:state.walkaway?patience():Infinity,
-    clothes:pick(CLOTHES),bottom:pick(BOTTOMS),shoes:pick(SHOES),
-    skin:pick(SKIN),hair:pick(HAIR),hairStyle:pick(HAIRSTYLES),
-    hat:rnd()<0.18?pick(HATS):null,dress:!child&&rnd()<0.3,
+    ci:Math.floor(rnd()*10),bi:Math.floor(rnd()*8),si:Math.floor(rnd()*6),
+    skin:pick(SKIN),hairIdx:Math.floor(rnd()*6),hairStyle:pick(HAIRSTYLES),
+    hatIdx:rnd()<0.2?Math.floor(rnd()*5):-1,hatStyle:pick(HATSTYLES),
+    outfit:pick(OUTFITS),
     hgt:child?0.66+rnd()*0.12:0.92+rnd()*0.16,build:0.9+rnd()*0.35,child,
     moustache:!child&&rnd()<0.05,
     px:null,py:null,tx:0,ty:0,phase:rnd()*6.28,moving:0};
@@ -463,11 +503,11 @@ const ambient=[];
     if(zone===0){x=3+r()*8;y=8+r()*50;} else if(zone===1){x=95+r()*8;y=8+r()*50;}
     else if(zone===2){x=10+r()*86;y=60+r()*4;} else {x=10+r()*86;y=2.5+r()*4;}
     const child=i%9===4;
-    ambient.push({x,y,tx:x,ty:y,clothes:CLOTHES[i%CLOTHES.length],
-      bottom:BOTTOMS[(i*3+1)%BOTTOMS.length],shoes:SHOES[(i*5+2)%SHOES.length],
-      skin:SKIN[i%SKIN.length],hair:HAIR[(i*2)%HAIR.length],
-      hairStyle:HAIRSTYLES[i%HAIRSTYLES.length],
-      hat:i%6===3?HATS[i%HATS.length]:null,dress:!child&&i%10<3,
+    ambient.push({x,y,tx:x,ty:y,ci:i%10,bi:(i*3+1)%8,si:(i*5+2)%6,
+      skin:SKIN[i%SKIN.length],hairIdx:(i*2)%6,
+      hairStyle:HAIRSTYLES[(i*7+3)%HAIRSTYLES.length],
+      hatIdx:i%6===3?i%5:-1,hatStyle:HATSTYLES[i%HATSTYLES.length],
+      outfit:OUTFITS[(i*5+1)%OUTFITS.length],
       hgt:child?0.7:0.92+(i%5)*0.04,build:0.9+(i%4)*0.1,child,moustache:false,
       phase:r()*6.28,moving:0,wait:r()*8,seed:r()});
   }
@@ -532,79 +572,172 @@ function blob(c,x,y,rx,ry,col,rot){
 }
 function drawFigure(c,p,scale,waitMin,angry){
   const x=p.px,y=p.py;
-  const hgt=p.hgt||1, s=scale*hgt, bw=(p.build||1);
-  const top=p.clothes, bottom=p.bottom||'#2b5ea7', shoes=p.shoes||'#2b2e35';
-  const skin=p.skin, hair=p.hair;
+  const hgt=p.hgt||1, s=scale*hgt, bw=(p.build||1)*0.75; /* average build a quarter slimmer */
+  const SCH=scheme();
+  const top=p.clothes||SCH.clothes[(p.ci||0)%SCH.clothes.length];
+  const bottom=p.bottom||SCH.bottoms[(p.bi||0)%SCH.bottoms.length];
+  const shoes=p.shoes||SCH.shoes[(p.si||0)%SCH.shoes.length];
+  const skin=p.skin, hair=p.hair||SCH.hair[(p.hairIdx||0)%SCH.hair.length];
+  const outfit=p.outfit||'tee';
+  const bareLegs=outfit==='dress'||outfit==='skirt'||outfit==='shorts';
   const stride=p.moving?Math.sin(p.phase):0;
   const bob=p.moving?Math.abs(Math.cos(p.phase))*2.4*s:(angry?Math.abs(Math.sin(sim.t*14+p.phase))*1.6*s:Math.sin(p.phase+sim.t*2)*0.5*s);
   const feetY=y+15*s, hipY=y+3*s-bob, shoulderY=y-11*s-bob;
-  const headR=(p.child?8.6:7.8)*s, headY=shoulderY-headR*0.92;
+  const headR=(p.child?8.4:7.6)*s, headY=shoulderY-headR*0.92;
   const swing=stride*6.5*s;
   /* soft shadow + wait halo as a flat colour disc ring */
-  blob(c,x,feetY+1.5*s,11*s,3.6*s,'rgba(0,0,0,.15)');
+  blob(c,x,feetY+1.5*s,9*s,3.4*s,'rgba(0,0,0,.15)');
   if(waitMin!=null){
-    c.globalAlpha=0.28; blob(c,x,feetY+1.5*s,13.5*s,4.6*s,waitColour(waitMin)); c.globalAlpha=1;
+    c.globalAlpha=0.28; blob(c,x,feetY+1.5*s,11.5*s,4.4*s,waitColour(waitMin)); c.globalAlpha=1;
     c.strokeStyle=waitColour(waitMin); c.lineWidth=2.8*s;
-    c.beginPath(); c.ellipse(x,feetY+1.5*s,13.5*s,4.6*s,0,0,7); c.stroke();
+    c.beginPath(); c.ellipse(x,feetY+1.5*s,11.5*s,4.4*s,0,0,7); c.stroke();
   }
-  /* long hair falls behind the body */
-  if(p.hairStyle==='long'&&!p.hat)
-    { c.fillStyle=hair; rr2(c,x-headR*1.02,headY-headR*0.9,headR*2.04,headR*2.9,headR*0.95); c.fill(); }
-  /* chunky legs: trouser blocks, or bare legs under a dress */
-  const legCol=p.dress?skin:bottom, legW=6.4*s*bw;
-  limb(c,x-3.6*s,hipY,x-3.6*s+swing,feetY-2*s,legW,legCol);
-  limb(c,x+3.6*s,hipY,x+3.6*s-swing,feetY-2*s,legW,legCol);
+  /* back hair falls behind the body */
+  const hs=p.hairStyle;
+  if(!(p.hatIdx>=0)){
+    if(hs==='long'){ c.fillStyle=hair; rr2(c,x-headR*0.98,headY-headR*0.9,headR*1.96,headR*2.9,headR*0.9); c.fill(); }
+    else if(hs==='wavy'){ c.fillStyle=hair;
+      for(let k=0;k<4;k++){ blob(c,x-headR*0.92,headY+headR*(0.1+k*0.55),headR*0.42,headR*0.5,hair);
+        blob(c,x+headR*0.92,headY+headR*(0.1+k*0.55),headR*0.42,headR*0.5,hair); } }
+    else if(hs==='bob'){ c.fillStyle=hair; rr2(c,x-headR*1.02,headY-headR*0.95,headR*2.04,headR*1.9,headR*0.85); c.fill(); }
+    else if(hs==='twintails'){ blob(c,x-headR*1.05,headY+headR*0.55,headR*0.42,headR*1.0,hair,0.3);
+      blob(c,x+headR*1.05,headY+headR*0.55,headR*0.42,headR*1.0,hair,-0.3); }
+  }
+  /* legs: trouser blocks, or bare legs under dress / skirt / shorts */
+  const legCol=bareLegs?skin:bottom, legW=6.4*s*bw, legX=2.9*s;
+  limb(c,x-legX,hipY,x-legX+swing,feetY-2*s,legW,legCol);
+  limb(c,x+legX,hipY,x+legX-swing,feetY-2*s,legW,legCol);
+  if(outfit==='shorts'){ /* shorts block over the upper legs */
+    limb(c,x-legX,hipY-1*s,x-legX+swing*0.45,hipY+5.5*s,legW*1.35,bottom);
+    limb(c,x+legX,hipY-1*s,x+legX-swing*0.45,hipY+5.5*s,legW*1.35,bottom);
+  }
   /* shoe blobs */
-  blob(c,x-3.6*s+swing+1.2*s,feetY-0.6*s,4.6*s,2.5*s,shoes);
-  blob(c,x+3.6*s-swing+1.2*s,feetY-0.6*s,4.6*s,2.5*s,shoes);
-  /* arms behind torso swing opposite the legs; angry = arms thrown up */
+  blob(c,x-legX+swing+1.1*s,feetY-0.6*s,3.9*s,2.4*s,shoes);
+  blob(c,x+legX-swing+1.1*s,feetY-0.6*s,3.9*s,2.4*s,shoes);
+  /* arms: sleeve length follows the outfit; angry = arms thrown up */
   const armW=5.8*s*bw, shX=8.2*s*bw;
+  const sleeveCol=outfit==='vest'?'#f5f2ea':top;
+  const sleeveFrac=outfit==='vest'?0.3:outfit==='shirt'?0.45:outfit==='tee'||outfit==='dress'||outfit==='skirt'?0.55:1;
   let handL,handR;
   if(angry){
     handL=[x-shX-5*s,shoulderY-9*s]; handR=[x+shX+5*s,shoulderY-9*s];
   }else if(p.staff){
     handL=[x-shX-2*s,shoulderY+9*s]; handR=[x+shX+2*s,shoulderY+9*s];
   }else{
-    handL=[x-shX-2.4*s-swing*0.55,shoulderY+10.5*s];
-    handR=[x+shX+2.4*s+swing*0.55,shoulderY+10.5*s];
+    handL=[x-shX-2.2*s-swing*0.55,shoulderY+10.5*s];
+    handR=[x+shX+2.2*s+swing*0.55,shoulderY+10.5*s];
   }
-  limb(c,x-shX,shoulderY+1.5*s,handL[0],handL[1],armW,top);
-  limb(c,x+shX,shoulderY+1.5*s,handR[0],handR[1],armW,top);
-  blob(c,handL[0],handL[1],3*s,3*s,skin);
-  blob(c,handR[0],handR[1],3*s,3*s,skin);
-  /* torso: one big rounded block; dress flares to a trapezoid */
-  c.fillStyle=top;
-  if(p.dress){
-    c.beginPath();
+  [[x-shX,handL],[x+shX,handR]].forEach(([sx,hand])=>{
+    const mx=sx+(hand[0]-sx)*sleeveFrac, my=shoulderY+1.5*s+(hand[1]-shoulderY-1.5*s)*sleeveFrac;
+    limb(c,sx,shoulderY+1.5*s,mx,my,armW,sleeveCol);
+    if(sleeveFrac<1) limb(c,mx,my,hand[0],hand[1],armW*0.82,skin);
+  });
+  blob(c,handL[0],handL[1],2.5*s,2.5*s,skin);
+  blob(c,handR[0],handR[1],2.5*s,2.5*s,skin);
+  /* torso by outfit */
+  const torsoW=9.4*s*bw;
+  if(outfit==='hoodie') blob(c,x,shoulderY-1.5*s,7.6*s*bw,4.6*s,shade(top,0.82)); /* hood behind neck */
+  if(outfit==='dress'||outfit==='skirt'){
+    const flare=outfit==='dress'?11.5:10.5, hem=outfit==='dress'?5.5:4.2;
+    c.fillStyle=top; c.beginPath();
     c.moveTo(x-8.6*s*bw,shoulderY);
     c.quadraticCurveTo(x,shoulderY-3.4*s,x+8.6*s*bw,shoulderY);
-    c.lineTo(x+11.5*s*bw,hipY+5.5*s);
-    c.quadraticCurveTo(x,hipY+8.5*s,x-11.5*s*bw,hipY+5.5*s);
+    c.lineTo(x+flare*s*bw,hipY+hem*s);
+    c.quadraticCurveTo(x,hipY+(hem+3)*s,x-flare*s*bw,hipY+hem*s);
     c.closePath(); c.fill();
+    if(outfit==='skirt'){ c.fillStyle=bottom; /* skirt block over the top colour */
+      c.beginPath(); c.moveTo(x-7.4*s*bw,hipY-3.5*s); c.lineTo(x+7.4*s*bw,hipY-3.5*s);
+      c.lineTo(x+flare*s*bw,hipY+hem*s);
+      c.quadraticCurveTo(x,hipY+(hem+3)*s,x-flare*s*bw,hipY+hem*s);
+      c.closePath(); c.fill(); }
+  }else if(outfit==='overalls'){
+    c.fillStyle=top; rr2(c,x-torsoW,shoulderY-2.6*s,torsoW*2,(hipY+3.4*s)-(shoulderY-2.6*s),7*s); c.fill();
+    c.fillStyle=bottom; /* bib + straps */
+    rr2(c,x-5.6*s*bw,shoulderY+3.2*s,11.2*s*bw,hipY-shoulderY+0.6*s,2.6*s); c.fill();
+    rr2(c,x-6.6*s*bw,shoulderY-2.2*s,3*s*bw,6.4*s,1.4*s); c.fill();
+    rr2(c,x+3.6*s*bw,shoulderY-2.2*s,3*s*bw,6.4*s,1.4*s); c.fill();
+    c.fillStyle=bottom; rr2(c,x-8.8*s*bw,hipY-0.5*s,17.6*s*bw,5.4*s,2.6*s); c.fill();
   }else{
-    rr2(c,x-9.4*s*bw,shoulderY-2.6*s,18.8*s*bw,(hipY+3.4*s)-(shoulderY-2.6*s),7*s); c.fill();
-    /* waistband block where top meets trousers */
+    c.fillStyle=outfit==='vest'?'#f5f2ea':top;
+    rr2(c,x-torsoW,shoulderY-2.6*s,torsoW*2,(hipY+3.4*s)-(shoulderY-2.6*s),7*s); c.fill();
+    if(outfit==='vest'){ c.fillStyle=top; /* open vest panels */
+      rr2(c,x-torsoW,shoulderY-2.2*s,5.6*s*bw,hipY-shoulderY+5.4*s,3*s); c.fill();
+      rr2(c,x+torsoW-5.6*s*bw,shoulderY-2.2*s,5.6*s*bw,hipY-shoulderY+5.4*s,3*s); c.fill(); }
+    if(outfit==='hoodie'){ c.fillStyle=shade(top,0.82); /* kangaroo pocket */
+      rr2(c,x-5.2*s*bw,hipY-4.6*s,10.4*s*bw,6.4*s,2.4*s); c.fill(); }
+    if(outfit==='shirt'){ c.fillStyle='#f5f2ea'; /* collar V + button dots */
+      c.beginPath(); c.moveTo(x-3.6*s,shoulderY-2.4*s); c.lineTo(x+3.6*s,shoulderY-2.4*s);
+      c.lineTo(x,shoulderY+3.4*s); c.closePath(); c.fill();
+      c.fillStyle=shade(top,0.7);
+      for(let k=0;k<3;k++) blob(c,x,shoulderY+(5.4+k*3.4)*s,0.85*s,0.85*s,shade(top,0.7)); }
+    /* waistband block where top meets trousers / shorts */
     c.fillStyle=bottom; rr2(c,x-8.8*s*bw,hipY-0.5*s,17.6*s*bw,5.4*s,2.6*s); c.fill();
   }
   if(p.apron){ c.fillStyle='#f5f2ea';
     rr2(c,x-6.4*s*bw,shoulderY+2.5*s,12.8*s*bw,hipY-shoulderY+1*s,3.4*s); c.fill(); }
   /* head: plain skin disc, hair as a colour block, no face */
   blob(c,x,headY,headR,headR,skin);
-  if(p.hat){
-    c.fillStyle=p.hat;
-    c.beginPath(); c.arc(x,headY-headR*0.12,headR*1.02,Math.PI,0); c.closePath(); c.fill();
-    blob(c,x,headY-headR*0.12,headR*1.42,headR*0.3,p.hat);
-  }else if(p.hairStyle==='bun'){
+  const hatCol=p.hat||(p.hatIdx>=0?SCH.hats[p.hatIdx%SCH.hats.length]:null);
+  if(hatCol){
+    const hstyle=p.hatStyle||'cap';
+    if(hstyle==='beanie'){
+      c.fillStyle=hatCol; c.beginPath(); c.arc(x,headY-headR*0.1,headR*1.04,Math.PI,0); c.closePath(); c.fill();
+      rr2(c,x-headR*1.06,headY-headR*0.34,headR*2.12,headR*0.42,headR*0.2); c.fill();
+      blob(c,x,headY-headR*1.18,headR*0.34,headR*0.34,'#f5f2ea');
+    }else if(hstyle==='wide'){
+      blob(c,x,headY-headR*0.34,headR*1.85,headR*0.34,hatCol);
+      c.fillStyle=hatCol; c.beginPath(); c.arc(x,headY-headR*0.3,headR*0.92,Math.PI,0); c.closePath(); c.fill();
+    }else if(hstyle==='bucket'){
+      c.fillStyle=hatCol;
+      c.beginPath(); c.moveTo(x-headR*0.95,headY-headR*0.95); c.lineTo(x+headR*0.95,headY-headR*0.95);
+      c.lineTo(x+headR*1.28,headY-headR*0.05); c.lineTo(x-headR*1.28,headY-headR*0.05);
+      c.closePath(); c.fill();
+    }else if(hstyle==='visor'){
+      c.fillStyle=hair; c.beginPath(); c.arc(x,headY-headR*0.14,headR*1.01,Math.PI*0.96,Math.PI*2.04); c.closePath(); c.fill();
+      blob(c,x,headY-headR*0.42,headR*1.5,headR*0.26,hatCol);
+    }else{ /* cap */
+      c.fillStyle=hatCol;
+      c.beginPath(); c.arc(x,headY-headR*0.12,headR*1.02,Math.PI,0); c.closePath(); c.fill();
+      blob(c,x+headR*0.55,headY-headR*0.1,headR*1.05,headR*0.26,hatCol);
+    }
+  }else if(hs==='bun'){
     c.fillStyle=hair;
     c.beginPath(); c.arc(x,headY-headR*0.16,headR*1.0,Math.PI*0.98,Math.PI*2.02); c.closePath(); c.fill();
     blob(c,x+headR*0.72,headY-headR*0.98,headR*0.42,headR*0.42,hair);
-  }else if(p.hairStyle==='ponytail'){
+  }else if(hs==='topknot'){
+    c.fillStyle=hair;
+    c.beginPath(); c.arc(x,headY-headR*0.3,headR*0.98,Math.PI*0.98,Math.PI*2.02); c.closePath(); c.fill();
+    blob(c,x,headY-headR*1.28,headR*0.4,headR*0.46,hair);
+  }else if(hs==='ponytail'){
     c.fillStyle=hair;
     c.beginPath(); c.arc(x,headY-headR*0.16,headR*1.0,Math.PI*0.98,Math.PI*2.02); c.closePath(); c.fill();
     blob(c,x+headR*1.06,headY+headR*0.42,headR*0.4,headR*0.95,hair,0.35);
-  }else if(p.hairStyle==='flat'){
+  }else if(hs==='twintails'){
+    c.fillStyle=hair;
+    c.beginPath(); c.arc(x,headY-headR*0.14,headR*1.01,Math.PI*0.96,Math.PI*2.04); c.closePath(); c.fill();
+    blob(c,x-headR*0.95,headY-headR*0.55,headR*0.3,headR*0.3,top);
+    blob(c,x+headR*0.95,headY-headR*0.55,headR*0.3,headR*0.3,top);
+  }else if(hs==='afro'){
+    blob(c,x,headY-headR*0.55,headR*1.32,headR*1.18,hair);
+    blob(c,x,headY+headR*0.18,headR*0.82,headR*0.82,skin);
+  }else if(hs==='spiky'){
+    c.fillStyle=hair; c.beginPath();
+    for(let k=0;k<7;k++){ const a=Math.PI*(1.02+k*0.16);
+      const bx=x+Math.cos(a)*headR*0.95, by=headY+Math.sin(a)*headR*0.95;
+      const tx=x+Math.cos(a)*headR*1.5, ty=headY+Math.sin(a)*headR*1.5-headR*0.22;
+      if(k===0) c.moveTo(bx,by); c.lineTo(tx,ty); }
+    c.lineTo(x+headR*0.98,headY-headR*0.1); c.lineTo(x-headR*0.98,headY-headR*0.1);
+    c.closePath(); c.fill();
+  }else if(hs==='mohawk'){
+    c.fillStyle=hair;
+    rr2(c,x-headR*0.3,headY-headR*1.75,headR*0.6,headR*1.7,headR*0.3); c.fill();
+  }else if(hs==='sidepart'){
+    c.fillStyle=hair;
+    c.beginPath(); c.arc(x-headR*0.18,headY-headR*0.2,headR*1.0,Math.PI*0.9,Math.PI*2.05); c.closePath(); c.fill();
+    blob(c,x+headR*0.72,headY-headR*0.52,headR*0.5,headR*0.34,hair,0.5);
+  }else if(hs==='flat'){
     c.fillStyle=hair; rr2(c,x-headR*0.94,headY-headR*1.06,headR*1.88,headR*0.78,headR*0.34); c.fill();
-  }else if(p.hairStyle!=='bald'){
+  }else if(hs!=='bald'){
     c.fillStyle=hair;
     c.beginPath(); c.arc(x,headY-headR*0.14,headR*1.01,Math.PI*0.96,Math.PI*2.04); c.closePath(); c.fill();
   }
@@ -743,9 +876,9 @@ function drawScene(c,w,h){
       c.globalAlpha=1;
       /* staff figure behind the counter */
       const sp=L.proj(isl.cx,13.4,3.85);
-      const staffP={px:sp.x,py:sp.y+14*pScale,clothes:col,bottom:'#2b2e35',shoes:'#2b2e35',
-        skin:SKIN[i%SKIN.length],hair:HAIR[i%HAIR.length],
-        hairStyle:i%2?'bun':'cap',hat:null,dress:false,hgt:1,build:1,child:false,
+      const staffP={px:sp.x,py:sp.y+14*pScale,clothes:scheme().staff[preset]||col,bottom:'#2b2e35',shoes:'#2b2e35',
+        skin:SKIN[i%SKIN.length],hairIdx:i%6,
+        hairStyle:['bun','cap','topknot','sidepart','ponytail','flat'][i%6],hatIdx:-1,outfit:'tee',hgt:1,build:1,child:false,
         moustache:false,staff:true,apron:true,
         phase:0,moving:0,prio:false};
       drawFigure(c,staffP,pScale*0.92,null,false);
@@ -951,6 +1084,11 @@ function refreshCompare(){
   el.textContent=T[lang].snapA+': '+s.lambda+'/h · '+s.service+T[lang].min+' · ×'+s.staff+' → '+fmtWait(s.wait)+
     '   |   '+T[lang].snapNow+': '+state.lambda+'/h · '+state.service+T[lang].min+' · ×'+state.staff+' → '+fmtWait(now.waitMin);
 }
+function applyScheme(){
+  document.querySelectorAll('.palBtn').forEach(b=>b.classList.toggle('on',b.dataset.scheme===state.scheme));
+  try{ localStorage.setItem('queue-scheme',state.scheme); }catch(e){}
+}
+document.querySelectorAll('.palBtn').forEach(b=>{ b.onclick=()=>{ state.scheme=b.dataset.scheme; applyScheme(); }; });
 function applyTheme(){ document.documentElement.dataset.theme=theme==='silver'?'':theme;
   try{ localStorage.setItem('queue-theme',theme); }catch(e){} }
 function applyLang(){
@@ -1064,10 +1202,10 @@ function frame(ts){
   }
   requestAnimationFrame(frame);
 }
-applyTheme(); applyLang(); resetSim(); stepSim(200); loadHash();
+applyTheme(); applyLang(); applyScheme(); resetSim(); stepSim(200); loadHash();
 if(window.MGLPro){ MGLPro.init(); MGLPro.onChange(()=>{ refreshOpt(); loadHash(); }); }
 requestAnimationFrame(frame);
-window.__queue={state,sim,stats,erlangC,stepSim,resetSim,setPreset,surge,drawHeat,animOut,layout,islandAt,getLAY:()=>LAY,
+window.__queue={state,sim,stats,erlangC,stepSim,resetSim,setPreset,surge,drawHeat,animOut,layout,islandAt,getLAY:()=>LAY,SCHEMES,HAIRSTYLES,OUTFITS,applyScheme,
   setParams(p){ Object.assign(state,p); syncSliders(); refreshOpt(); }};
 </script>
 </body>
