@@ -340,13 +340,24 @@ function effectiveLambda(){
   return state.lambda*(0.45+1.35*Math.max(0,Math.sin(phase*Math.PI*2-Math.PI/2))*0.5+0.675*Math.max(0,Math.sin(phase*Math.PI*2-Math.PI/2)));
 }
 function patience(){ return expovariate(14); }
-const CLOTHES=['#2f6f8f','#c7512c','#3e7d4e','#7a5aa0','#b8860b','#a03a5c','#38618c','#5c7a3a','#8a4b2a','#2a7a7a'];
-const SKIN=['#f2c9a0','#e0ac82','#c68863','#9c6644','#f7d7b5'];
-const HAIR=['#2b2118','#4a3220','#6e5636','#1c1e22','#8a867e','#b03a2e'];
+/* flat poster people: bold colour blocks, no outlines, chunky limbs, no faces */
+const CLOTHES=['#e63a2e','#f2b705','#2b6cb0','#1e9e57','#f5f2ea','#e8762d','#2a9d8f','#d64570'];
+const BOTTOMS=['#2b5ea7','#1e9e57','#8a8f98','#7a5230','#f5f2ea','#2b2e35','#e63a2e','#f2b705'];
+const SHOES=['#2b2e35','#e63a2e','#f5f2ea','#2b6cb0','#8a8f98','#1e9e57'];
+const SKIN=['#f6cfae','#eebd93','#d99e73','#b87a52','#8a5a3b','#f9dfc4'];
+const HAIR=['#23252b','#4a3220','#7a5a36','#9aa0a8','#e8c85a','#b03a2e'];
+const HAIRSTYLES=['cap','cap','bun','ponytail','long','flat','bald'];
+const HATS=['#e63a2e','#f2b705','#2b6cb0','#1e9e57','#f5f2ea'];
+function pick(arr){ return arr[Math.floor(rnd()*arr.length)]; }
 function mkPerson(arrived){
+  const child=rnd()<0.12;
   return {arrived,prio:state.priority&&rnd()<0.2,pat:state.walkaway?patience():Infinity,
-    clothes:CLOTHES[Math.floor(rnd()*CLOTHES.length)],skin:SKIN[Math.floor(rnd()*SKIN.length)],
-    hair:HAIR[Math.floor(rnd()*HAIR.length)],px:null,py:null,tx:0,ty:0,phase:rnd()*6.28,moving:0};
+    clothes:pick(CLOTHES),bottom:pick(BOTTOMS),shoes:pick(SHOES),
+    skin:pick(SKIN),hair:pick(HAIR),hairStyle:pick(HAIRSTYLES),
+    hat:rnd()<0.18?pick(HATS):null,dress:!child&&rnd()<0.3,
+    hgt:child?0.66+rnd()*0.12:0.92+rnd()*0.16,build:0.9+rnd()*0.35,child,
+    moustache:!child&&rnd()<0.05,
+    px:null,py:null,tx:0,ty:0,phase:rnd()*6.28,moving:0};
 }
 const animOut=[];   /* people walking to the exit (real-time animation) */
 function surge(n){
@@ -451,8 +462,14 @@ const ambient=[];
     const zone=i%4; let x,y;
     if(zone===0){x=3+r()*8;y=8+r()*50;} else if(zone===1){x=95+r()*8;y=8+r()*50;}
     else if(zone===2){x=10+r()*86;y=60+r()*4;} else {x=10+r()*86;y=2.5+r()*4;}
-    ambient.push({x,y,tx:x,ty:y,clothes:CLOTHES[i%CLOTHES.length],skin:SKIN[i%SKIN.length],
-      hair:HAIR[i%HAIR.length],phase:r()*6.28,moving:0,wait:r()*8,seed:r()});
+    const child=i%9===4;
+    ambient.push({x,y,tx:x,ty:y,clothes:CLOTHES[i%CLOTHES.length],
+      bottom:BOTTOMS[(i*3+1)%BOTTOMS.length],shoes:SHOES[(i*5+2)%SHOES.length],
+      skin:SKIN[i%SKIN.length],hair:HAIR[(i*2)%HAIR.length],
+      hairStyle:HAIRSTYLES[i%HAIRSTYLES.length],
+      hat:i%6===3?HATS[i%HATS.length]:null,dress:!child&&i%10<3,
+      hgt:child?0.7:0.92+(i%5)*0.04,build:0.9+(i%4)*0.1,child,moustache:false,
+      phase:r()*6.28,moving:0,wait:r()*8,seed:r()});
   }
 })();
 
@@ -503,38 +520,110 @@ function updatePeople(dtReal){
   });
 }
 
-/* a miniature person: legs, body, head, hair, mood; halo colour = wait */
+/* flat poster person: bold colour blocks, chunky limbs, no outline, no face.
+   Top / bottom / shoes / hair are separate blocks; mood shows in the floor
+   halo colour, posture and symbols only. */
+function limb(c,x1,y1,x2,y2,w,col){
+  c.strokeStyle=col; c.lineWidth=w; c.lineCap='round';
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+}
+function blob(c,x,y,rx,ry,col,rot){
+  c.fillStyle=col; c.beginPath(); c.ellipse(x,y,rx,ry,rot||0,0,7); c.fill();
+}
 function drawFigure(c,p,scale,waitMin,angry){
-  const x=p.px,y=p.py,s=scale;
-  const bob=p.moving?Math.abs(Math.sin(p.phase))*2.2*s:Math.sin(p.phase+sim.t*2)*0.5*s;
-  c.fillStyle='rgba(0,0,0,.16)'; c.beginPath(); c.ellipse(x,y+15*s,10*s,3.4*s,0,0,7); c.fill();
-  if(waitMin!=null){ c.strokeStyle=waitColour(waitMin); c.lineWidth=2.4*s;
-    c.beginPath(); c.ellipse(x,y+15*s,12*s,4.2*s,0,0,7); c.stroke(); }
-  const swing=p.moving?Math.sin(p.phase)*6*s:0;
-  c.strokeStyle='#3a3e47'; c.lineWidth=3.4*s; c.lineCap='round';
-  c.beginPath(); c.moveTo(x-3*s,y+4*s-bob); c.lineTo(x-3*s+swing,y+14*s); c.stroke();
-  c.beginPath(); c.moveTo(x+3*s,y+4*s-bob); c.lineTo(x+3*s-swing,y+14*s); c.stroke();
-  c.fillStyle=p.clothes; rr2(c,x-8*s,y-12*s-bob,16*s,18*s,6*s); c.fill();
-  c.strokeStyle=p.clothes; c.lineWidth=3.2*s;
-  c.beginPath(); c.moveTo(x-8*s,y-8*s-bob); c.lineTo(x-11*s-swing*0.6,y+2*s-bob); c.stroke();
-  c.beginPath(); c.moveTo(x+8*s,y-8*s-bob); c.lineTo(x+11*s+swing*0.6,y+2*s-bob); c.stroke();
-  c.fillStyle=p.skin; c.beginPath(); c.arc(x,y-19*s-bob,7.4*s,0,7); c.fill();
-  c.fillStyle=p.hair; c.beginPath(); c.arc(x,y-20.5*s-bob,7.4*s,Math.PI*1.02,Math.PI*1.98); c.fill();
-  if(s>0.55){
-    c.fillStyle='#1c1e22';
-    c.beginPath(); c.arc(x-2.6*s,y-18.6*s-bob,0.95*s,0,7); c.fill();
-    c.beginPath(); c.arc(x+2.6*s,y-18.6*s-bob,0.95*s,0,7); c.fill();
-    c.strokeStyle='#1c1e22'; c.lineWidth=1.2*s; c.beginPath();
-    if(angry||(waitMin!=null&&waitMin>=8)) c.arc(x,y-12.4*s-bob,2.6*s,Math.PI*1.15,Math.PI*1.85);
-    else if(waitMin!=null&&waitMin>=3){ c.moveTo(x-2.4*s,y-14.6*s-bob); c.lineTo(x+2.4*s,y-14.6*s-bob); }
-    else c.arc(x,y-16.4*s-bob,2.8*s,Math.PI*0.15,Math.PI*0.85);
-    c.stroke();
+  const x=p.px,y=p.py;
+  const hgt=p.hgt||1, s=scale*hgt, bw=(p.build||1);
+  const top=p.clothes, bottom=p.bottom||'#2b5ea7', shoes=p.shoes||'#2b2e35';
+  const skin=p.skin, hair=p.hair;
+  const stride=p.moving?Math.sin(p.phase):0;
+  const bob=p.moving?Math.abs(Math.cos(p.phase))*2.4*s:(angry?Math.abs(Math.sin(sim.t*14+p.phase))*1.6*s:Math.sin(p.phase+sim.t*2)*0.5*s);
+  const feetY=y+15*s, hipY=y+3*s-bob, shoulderY=y-11*s-bob;
+  const headR=(p.child?8.6:7.8)*s, headY=shoulderY-headR*0.92;
+  const swing=stride*6.5*s;
+  /* soft shadow + wait halo as a flat colour disc ring */
+  blob(c,x,feetY+1.5*s,11*s,3.6*s,'rgba(0,0,0,.15)');
+  if(waitMin!=null){
+    c.globalAlpha=0.28; blob(c,x,feetY+1.5*s,13.5*s,4.6*s,waitColour(waitMin)); c.globalAlpha=1;
+    c.strokeStyle=waitColour(waitMin); c.lineWidth=2.8*s;
+    c.beginPath(); c.ellipse(x,feetY+1.5*s,13.5*s,4.6*s,0,0,7); c.stroke();
   }
-  if(p.prio){ c.fillStyle='#f4c95d'; c.beginPath(); c.arc(x+9*s,y-24*s-bob,4.6*s,0,7); c.fill();
-    c.fillStyle='#1c1e22'; c.font='800 '+(7*s)+'px "Noto Sans TC",sans-serif'; c.textAlign='center';
-    c.fillText('★',x+9*s,y-21.6*s-bob); }
-  if(waitMin!=null&&waitMin>=12){ c.fillStyle='#c8102e'; c.font='800 '+(14*s)+'px "Noto Sans TC",sans-serif';
-    c.textAlign='center'; c.fillText('!',x+12*s,y-26*s-bob); }
+  /* long hair falls behind the body */
+  if(p.hairStyle==='long'&&!p.hat)
+    { c.fillStyle=hair; rr2(c,x-headR*1.02,headY-headR*0.9,headR*2.04,headR*2.9,headR*0.95); c.fill(); }
+  /* chunky legs: trouser blocks, or bare legs under a dress */
+  const legCol=p.dress?skin:bottom, legW=6.4*s*bw;
+  limb(c,x-3.6*s,hipY,x-3.6*s+swing,feetY-2*s,legW,legCol);
+  limb(c,x+3.6*s,hipY,x+3.6*s-swing,feetY-2*s,legW,legCol);
+  /* shoe blobs */
+  blob(c,x-3.6*s+swing+1.2*s,feetY-0.6*s,4.6*s,2.5*s,shoes);
+  blob(c,x+3.6*s-swing+1.2*s,feetY-0.6*s,4.6*s,2.5*s,shoes);
+  /* arms behind torso swing opposite the legs; angry = arms thrown up */
+  const armW=5.8*s*bw, shX=8.2*s*bw;
+  let handL,handR;
+  if(angry){
+    handL=[x-shX-5*s,shoulderY-9*s]; handR=[x+shX+5*s,shoulderY-9*s];
+  }else if(p.staff){
+    handL=[x-shX-2*s,shoulderY+9*s]; handR=[x+shX+2*s,shoulderY+9*s];
+  }else{
+    handL=[x-shX-2.4*s-swing*0.55,shoulderY+10.5*s];
+    handR=[x+shX+2.4*s+swing*0.55,shoulderY+10.5*s];
+  }
+  limb(c,x-shX,shoulderY+1.5*s,handL[0],handL[1],armW,top);
+  limb(c,x+shX,shoulderY+1.5*s,handR[0],handR[1],armW,top);
+  blob(c,handL[0],handL[1],3*s,3*s,skin);
+  blob(c,handR[0],handR[1],3*s,3*s,skin);
+  /* torso: one big rounded block; dress flares to a trapezoid */
+  c.fillStyle=top;
+  if(p.dress){
+    c.beginPath();
+    c.moveTo(x-8.6*s*bw,shoulderY);
+    c.quadraticCurveTo(x,shoulderY-3.4*s,x+8.6*s*bw,shoulderY);
+    c.lineTo(x+11.5*s*bw,hipY+5.5*s);
+    c.quadraticCurveTo(x,hipY+8.5*s,x-11.5*s*bw,hipY+5.5*s);
+    c.closePath(); c.fill();
+  }else{
+    rr2(c,x-9.4*s*bw,shoulderY-2.6*s,18.8*s*bw,(hipY+3.4*s)-(shoulderY-2.6*s),7*s); c.fill();
+    /* waistband block where top meets trousers */
+    c.fillStyle=bottom; rr2(c,x-8.8*s*bw,hipY-0.5*s,17.6*s*bw,5.4*s,2.6*s); c.fill();
+  }
+  if(p.apron){ c.fillStyle='#f5f2ea';
+    rr2(c,x-6.4*s*bw,shoulderY+2.5*s,12.8*s*bw,hipY-shoulderY+1*s,3.4*s); c.fill(); }
+  /* head: plain skin disc, hair as a colour block, no face */
+  blob(c,x,headY,headR,headR,skin);
+  if(p.hat){
+    c.fillStyle=p.hat;
+    c.beginPath(); c.arc(x,headY-headR*0.12,headR*1.02,Math.PI,0); c.closePath(); c.fill();
+    blob(c,x,headY-headR*0.12,headR*1.42,headR*0.3,p.hat);
+  }else if(p.hairStyle==='bun'){
+    c.fillStyle=hair;
+    c.beginPath(); c.arc(x,headY-headR*0.16,headR*1.0,Math.PI*0.98,Math.PI*2.02); c.closePath(); c.fill();
+    blob(c,x+headR*0.72,headY-headR*0.98,headR*0.42,headR*0.42,hair);
+  }else if(p.hairStyle==='ponytail'){
+    c.fillStyle=hair;
+    c.beginPath(); c.arc(x,headY-headR*0.16,headR*1.0,Math.PI*0.98,Math.PI*2.02); c.closePath(); c.fill();
+    blob(c,x+headR*1.06,headY+headR*0.42,headR*0.4,headR*0.95,hair,0.35);
+  }else if(p.hairStyle==='flat'){
+    c.fillStyle=hair; rr2(c,x-headR*0.94,headY-headR*1.06,headR*1.88,headR*0.78,headR*0.34); c.fill();
+  }else if(p.hairStyle!=='bald'){
+    c.fillStyle=hair;
+    c.beginPath(); c.arc(x,headY-headR*0.14,headR*1.01,Math.PI*0.96,Math.PI*2.04); c.closePath(); c.fill();
+  }
+  if(p.moustache) blob(c,x,headY+headR*0.42,headR*0.44,headR*0.17,'#23252b');
+  /* symbols only: priority star badge, long-wait !, anger marks */
+  if(p.prio){ blob(c,x+11*s,headY-headR-2*s,5.2*s,5.2*s,'#f4c95d');
+    c.fillStyle='#1c1e22'; c.font='800 '+(8*s)+'px "Noto Sans TC",sans-serif'; c.textAlign='center';
+    c.fillText('★',x+11*s,headY-headR+0.8*s); }
+  if(waitMin!=null&&waitMin>=12){ c.fillStyle='#c8102e';
+    c.font='800 '+(16*s)+'px "Noto Sans TC",sans-serif'; c.textAlign='center';
+    c.fillText('!',x+13*s,headY-headR-1*s); }
+  if(angry){
+    c.strokeStyle='#e63a2e'; c.lineWidth=2.6*s; c.lineCap='round';
+    const ax=x+headR+5*s, ay=headY-headR-3*s, r=3.6*s;
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([dx,dy])=>{
+      c.beginPath(); c.moveTo(ax+dx*r*0.35,ay+dy*r*0.35);
+      c.quadraticCurveTo(ax+dx*r*1.15,ay+dy*r*0.4,ax+dx*r*1.05,ay+dy*r*1.1); c.stroke();
+    });
+  }
 }
 
 /* isometric box: top + two side faces with shading */
@@ -635,7 +724,7 @@ function drawScene(c,w,h){
     }
   }
   /* counter islands (back row) + staff + signs */
-  const pScale=Math.max(0.4,L.s*0.17);
+  const pScale=Math.max(0.42,L.s*0.19);
   L.islands.forEach(isl=>{
     const i=isl.i, open=i<state.staff, sv=sim.servers[i];
     if(open){
@@ -654,7 +743,10 @@ function drawScene(c,w,h){
       c.globalAlpha=1;
       /* staff figure behind the counter */
       const sp=L.proj(isl.cx,13.4,3.85);
-      const staffP={px:sp.x,py:sp.y+14*pScale,clothes:'#5c7a8a',skin:'#e0ac82',hair:'#2b2118',
+      const staffP={px:sp.x,py:sp.y+14*pScale,clothes:col,bottom:'#2b2e35',shoes:'#2b2e35',
+        skin:SKIN[i%SKIN.length],hair:HAIR[i%HAIR.length],
+        hairStyle:i%2?'bun':'cap',hat:null,dress:false,hgt:1,build:1,child:false,
+        moustache:false,staff:true,apron:true,
         phase:0,moving:0,prio:false};
       drawFigure(c,staffP,pScale*0.92,null,false);
       /* number badge + service progress */
@@ -665,7 +757,7 @@ function drawScene(c,w,h){
       if(sv.person){
         const prog=Math.min(1,(sim.t-sv.started)/sv.total);
         c.strokeStyle='#c8102e'; c.lineWidth=Math.max(2,L.s*0.42); c.beginPath();
-        c.arc(sp.x,sp.y-19*pScale*0.92,13*pScale,-Math.PI/2,-Math.PI/2+prog*Math.PI*2); c.stroke();
+        c.arc(sp.x,sp.y-3*pScale,14.5*pScale,-Math.PI/2,-Math.PI/2+prog*Math.PI*2); c.stroke();
       }
     }else{
       /* ghost island: dashed footprint, tap to open */
@@ -694,7 +786,7 @@ function drawScene(c,w,h){
   /* people: ambient + queue + at counters + walking out, depth-sorted */
   const cap=L.perRow*L.rows, items=[];
   ambient.forEach(a=>{ if(a.px!=null&&a.x<L.WW&&a.y<L.WH)
-    items.push({d:a.x+a.y,fn:()=>drawFigure(c,a,pScale*0.62,null,false)}); });
+    items.push({d:a.x+a.y,fn:()=>drawFigure(c,a,pScale*0.66,null,false)}); });
   sim.queue.slice(0,cap).forEach(p=>{ if(p.px!=null)
     items.push({d:p.wx+p.wy,fn:()=>drawFigure(c,p,pScale,sim.t-p.arrived,false)}); });
   sim.servers.forEach(sv=>{ if(sv.person&&sv.person.px!=null)
