@@ -47,6 +47,10 @@ header>*{pointer-events:auto}
 .palBtn .dots{display:inline-flex;gap:2px}
 .palBtn .dots i{width:9px;height:9px;border-radius:50%;display:block}
 .palBtn.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#sizeWrap{position:fixed;top:150px;right:14px;z-index:16;display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:999px;padding:5px 8px;backdrop-filter:blur(6px)}
+#sizeWrap>span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.palBtn .pro{color:var(--accent);font-size:9px;font-weight:800;margin-left:3px}
+.palBtn.on .pro{color:#ffb3c0}
 #heat{display:block;width:100%;height:196px;cursor:pointer;border:1px solid var(--line);border-radius:10px}
 #chips{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:16;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96vw}
 .chip{border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px)}
@@ -84,6 +88,7 @@ table.opt tr.rec td{color:var(--ink);font-weight:700}
   #hint{top:60px;font-size:11.5px}
   #palWrap{top:96px;right:8px;padding:4px 6px}
   .palBtn{font-size:11px;padding:4px 8px 4px 6px}
+  #sizeWrap{top:136px;right:8px;padding:4px 6px}
 }
 @media (prefers-reduced-motion:reduce){#drawer{transition:none}}
 </style>
@@ -108,10 +113,18 @@ table.opt tr.rec td{color:var(--ink);font-weight:700}
       <button class="palBtn" data-scheme="morandi"><span class="dots"><i style="background:#b5838d"></i><i style="background:#a3b18a"></i><i style="background:#8d9db6"></i></span><span data-i18n="palMorandi">Morandi</span></button>
       <button class="palBtn" data-scheme="neon"><span class="dots"><i style="background:#ff2e88"></i><i style="background:#ccff00"></i><i style="background:#00e5ff"></i></span><span data-i18n="palNeon">Neon</span></button>
     </div>
+<div id="sizeWrap" role="group" aria-label="Map size">
+      <span data-i18n="mapSize">Map</span>
+      <button class="palBtn sizeBtn" data-size="basic">S ×1</button>
+      <button class="palBtn sizeBtn" data-size="medium">M ×4<span class="pro">PRO</span></button>
+      <button class="palBtn sizeBtn" data-size="large">L ×8<span class="pro">PRO</span></button>
+      <button class="palBtn" id="fitBtn" data-i18n="fit">Fit</button>
+    </div>
 <aside id="drawer" aria-label="Controls">
   <button id="drawerClose" aria-label="Close controls">×</button>
   <h2 data-i18n="presets">Presets</h2>
   <div class="btnrow" id="presetRow"></div>
+  <p class="note" id="sizeNote"></p>
   <h2 data-i18n="flow">The flow</h2>
   <div class="row"><label data-i18n="arrivals">Arrivals / hour</label><input type="range" id="lambda" min="5" max="140" step="1"><output id="lambdaOut"></output></div>
   <div class="row"><label data-i18n="service">Service (min)</label><input type="range" id="service" min="1" max="20" step="0.5"><output id="serviceOut"></output></div>
@@ -300,7 +313,7 @@ pause:'Pause',resume:'Resume',hint:'Tap a closed counter to open it — or hit S
 cafe:'Café',clinic:'Clinic',bank:'Bank',airport:'Airport',pharmacy:'Pharmacy',
 unstable:'never clears',min:'min',served:'served',walked:'walked away',p90:'p90 wait',
 optStaff:'Counters',optWait:'Theory wait',optCost:'Cost / hr',rec:'recommended',optLocked:'The full staffing table is MGL Pro.',
-palette:'Colours',palClassic:'Classic',palMorandi:'Morandi',palNeon:'Neon',sweep:'Parameter sweep',sweepNote:'Theory wait for every arrivals × counters pair. Tap a cell to jump there.',surge:'Surge +12 arrivals',roLittle:'in system ≈ λW',hist:'Wait histogram',openMe:'tap to open',snapNone:'No snapshot yet. Snapshot the current setup as A, change the sliders, and compare.',snapA:'A',snapNow:'now',copied:'Link copied'},
+palette:'Colours',palClassic:'Classic',palMorandi:'Morandi',palNeon:'Neon',mapSize:'Map',fit:'Fit',sizeNote:'Map area ×{a} · up to {c} counters · {r} queue lanes. Medium (×4 area) and Large (×8 area) are MGL Pro. Scroll or pinch to zoom, drag to pan, Fit to reset.',sweep:'Parameter sweep',sweepNote:'Theory wait for every arrivals × counters pair. Tap a cell to jump there.',surge:'Surge +{n} arrivals',roLittle:'in system ≈ λW',hist:'Wait histogram',openMe:'tap to open',snapNone:'No snapshot yet. Snapshot the current setup as A, change the sliders, and compare.',snapA:'A',snapNow:'now',copied:'Link copied'},
 zh:{controls:'控制',closeControls:'收起控制',presets:'預設場景',flow:'人流',arrivals:'每小時到達',service:'服務時間（分鐘）',staff:'開放櫃檯',speed:'時間速度',
 reset:'重新開始',rush:'繁忙時段',priority:'優先通道',walkaway:'等唔到走人',
 theoryNote:'理論線：Erlang-C（M/M/c）——泊松到達、指數服務時間、一條共用隊。模擬會即時同理論對照。',
@@ -312,7 +325,7 @@ pause:'暫停',resume:'繼續',hint:'撳閂咗嘅櫃檯開多個——或者撳�
 cafe:'咖啡店',clinic:'診所',bank:'銀行',airport:'機場',pharmacy:'藥房',
 unstable:'永遠清唔晒',min:'分鐘',served:'已服務',walked:'等唔到走咗',p90:'p90 等候',
 optStaff:'櫃檯',optWait:'理論等候',optCost:'每小時成本',rec:'建議',optLocked:'完整人手表係 MGL Pro 功能。',
-palette:'色系',palClassic:'一般',palMorandi:'莫蘭迪',palNeon:'螢光',sweep:'參數掃描',sweepNote:'每種到達率 × 櫃檯數嘅理論等候。撳一格即跳去嗰個設定。',surge:'突發人潮 +12',roLittle:'系統內人數 ≈ λW',hist:'等候直方圖',openMe:'撳我開櫃檯',snapNone:'未有快照。影低而家嘅設定做 A，改滑杆，再比較。',snapA:'A',snapNow:'而家',copied:'連結已複製'}
+palette:'色系',palClassic:'一般',palMorandi:'莫蘭迪',palNeon:'螢光',mapSize:'地圖',fit:'全圖',sizeNote:'地圖面積 ×{a} · 最多 {c} 個櫃檯 · {r} 條隊道。中尺寸（面積 ×4）同大尺寸（面積 ×8）係 MGL Pro。滾輪或雙指縮放、拖動平移、撳全圖還原。',sweep:'參數掃描',sweepNote:'每種到達率 × 櫃檯數嘅理論等候。撳一格即跳去嗰個設定。',surge:'突發人潮 +{n}',roLittle:'系統內人數 ≈ λW',hist:'等候直方圖',openMe:'撳我開櫃檯',snapNone:'未有快照。影低而家嘅設定做 A，改滑杆，再比較。',snapA:'A',snapNow:'而家',copied:'連結已複製'}
 };
 let lang='en', theme='silver';
 try{ const l=localStorage.getItem('openx-lang'); if(l==='zh'||l==='en') lang=l; }catch(e){}
@@ -326,8 +339,19 @@ const PRESETS={
   airport:{lambda:95,service:4,staff:8,pro:true},
   pharmacy:{lambda:55,service:2.5,staff:3,pro:true}
 };
+/* map sizes: medium = 4x the floor area, large = 8x (linear ~2x / ~2.83x).
+   Bigger halls hold more counter islands, more queue lanes and a bigger
+   ambient crowd, and the arrival / counter dials scale with capacity. */
+const SIZES={
+  basic:{area:1,WW:106,WH:66,maxCounters:10,rows:6,ambient:74,lambdaMax:140,surge:12,pro:false},
+  medium:{area:4,WW:212,WH:132,maxCounters:20,rows:12,ambient:240,lambdaMax:300,surge:24,pro:true},
+  large:{area:8,WW:300,WH:187,maxCounters:32,rows:17,ambient:420,lambdaMax:520,surge:48,pro:true}
+};
 const state={preset:'cafe',lambda:54,service:3,staff:3,speed:2,paused:false,
-  rush:false,priority:false,walkaway:false,target:5,cost:120,snapshot:null,scheme:'classic'};
+  rush:false,priority:false,walkaway:false,target:5,cost:120,snapshot:null,scheme:'classic',size:'basic'};
+function sizeCfg(){ return SIZES[state.size]||SIZES.basic; }
+let storedSize='basic';
+try{ const z=localStorage.getItem('queue-size'); if(SIZES[z]) storedSize=z; }catch(e){}
 try{ const sc=localStorage.getItem('queue-scheme'); if(['classic','morandi','neon'].includes(sc)) state.scheme=sc; }catch(e){}
 /* seeded RNG so a shared setup replays the same day */
 let seed=20270102;
@@ -350,7 +374,7 @@ const sim={t:0,queue:[],servers:[],nextArrival:0,served:0,walked:0,waits:[],busy
 function resetSim(){
   seed=20270102;
   sim.t=0; sim.queue=[]; animOut.length=0; sim.served=0; sim.walked=0; sim.waits=[]; sim.busyTime=0; sim.history=[]; sim.lastHist=0; sim.departing=[];
-  sim.servers=Array.from({length:10},()=>({busyUntil:-1,person:null,started:0,total:1}));
+  sim.servers=Array.from({length:sizeCfg().maxCounters},()=>({busyUntil:-1,person:null,started:0,total:1}));
   sim.nextArrival=expovariate(60/effectiveLambda());
 }
 function effectiveLambda(){
@@ -425,7 +449,7 @@ function stepSim(dtMin){
         if(sim.t-sim.queue[i].arrived>sim.queue[i].pat){ const p=sim.queue.splice(i,1)[0]; sim.walked++; if(p.px!=null) animOut.push({p,angry:true}); }
     }
     /* finish services */
-    for(let i=0;i<10;i++){
+    for(let i=0;i<sim.servers.length;i++){
       const s=sim.servers[i];
       if(s.person&&sim.t>=s.busyUntil){
         sim.served++; if(s.person.px!=null) animOut.push({p:s.person,angry:false});
@@ -465,17 +489,22 @@ function rr2(c,x,y,w,h,r){ c.beginPath(); c.roundRect(x,y,w,h,r); }
 
 /* isometric miniature hall geometry; also drives movement targets + island taps */
 let LAY=null;
+const view={z:1,ox:0,oy:0};   /* zoom / pan over the fitted hall */
 const PRESET_COL={cafe:'#b8860b',clinic:'#c8102e',bank:'#38618c',airport:'#2f6f8f',pharmacy:'#3e7d4e'};
-function layout(w,h){
+function layout(w,h,fitOnly){
+  const cfg=sizeCfg();
   const mx=Math.max(12,w*0.03), top=w<760?84:90;
   const bottomReserve=w<760?248:172;
   const fw=w-mx*2, fh=Math.max(300,h-top-bottomReserve);
-  const WW=w<760?80:106, WH=66;
-  const portrait=w<760, ax=portrait?0.68:0.866, ay=portrait?0.72:0.5;
-  const s=Math.min(fw/((WW+WH)*ax+4),fh/((WW+WH)*ay+10));
-  const cx=w/2, cy=top+Math.max(30,(fh-(WW+WH)*ay*s)/2+16);
+  const portrait=w<760;
+  const WW=portrait?cfg.WW*0.78:cfg.WW, WH=cfg.WH;
+  const ax=portrait?0.68:0.866, ay=portrait?0.72:0.5;
+  const sFit=Math.min(fw/((WW+WH)*ax+4),fh/((WW+WH)*ay+10));
+  const s=sFit*(fitOnly?1:view.z);
+  const cx0=w/2, cy0=top+Math.max(30,(fh-(WW+WH)*ay*sFit)/2+16);
+  const cx=cx0+(fitOnly?0:view.ox), cy=cy0+(fitOnly?0:view.oy);
   const proj=(x,y,z)=>({x:cx+(x-y)*ax*s,y:cy+(x+y)*ay*s-(z||0)*s*0.92});
-  const shown=Math.min(10,state.staff+2);
+  const shown=Math.min(cfg.maxCounters,state.staff+2);
   const span=WW-14, iw=span/shown-1.4;
   const islands=[];
   for(let i=0;i<shown;i++){
@@ -484,24 +513,35 @@ function layout(w,h){
     islands.push({i,x0,x1:x0+iw,y0:9,y1:17,cx:x0+iw/2,sc:c,
       hit:{x:c.x-iw*0.62*s,y:c.y-4.6*s,w:iw*1.24*s,h:8.6*s}});
   }
-  const perRow=w<760?13:19, rows=6;
-  return {mx,top,fw,fh,WW,WH,s,cx,cy,proj,shown,islands,perRow,rows,
+  const perRow=Math.max(10,Math.round((WW-30)/4)), rows=cfg.rows;
+  const laneStart=26, laneGap=5.6, laneEnd=laneStart+(rows-1)*laneGap;
+  return {mx,top,fw,fh,WW,WH,s,sFit,cx,cy,cx0,cy0,proj,shown,islands,perRow,rows,
+    laneStart,laneGap,laneEnd,maxCounters:cfg.maxCounters,
     doorIn:{x:16,y:WH-3},doorOut:{x:WW-16,y:WH-3}};
 }
 function slotPos(L,i){
   const row=Math.floor(i/L.perRow), col=i%L.perRow;
   const x0=15,x1=L.WW-15,dx=(x1-x0)/(L.perRow-1);
   const x=row%2? x0+col*dx : x1-col*dx;
-  return {x,y:26+row*5.6,row};
+  return {x,y:L.laneStart+row*L.laneGap,row};
 }
 
-/* ambient background crowd: tiny strollers at the hall edges (not in the queue) */
-const ambient=[];
-(function(){ let sd=987654321; const r=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
-  for(let i=0;i<74;i++){
-    const zone=i%4; let x,y;
-    if(zone===0){x=3+r()*8;y=8+r()*50;} else if(zone===1){x=95+r()*8;y=8+r()*50;}
-    else if(zone===2){x=10+r()*86;y=60+r()*4;} else {x=10+r()*86;y=2.5+r()*4;}
+/* ambient background crowd: strollers at the hall edges and in the seating
+   zone below the lanes (not in the queue, not in the statistics).
+   Count scales with map area so bigger halls still feel populated. */
+let ambient=[];
+function buildAmbient(){
+  const cfg=sizeCfg(), WW=innerWidth<760?cfg.WW*0.78:cfg.WW, WH=cfg.WH;
+  const laneEnd=26+(cfg.rows-1)*5.6;
+  let sd=987654321; const r=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+  ambient=[];
+  for(let i=0;i<cfg.ambient;i++){
+    const u=r(); let x,y;
+    const bottomShare=cfg.area===1?0.25:0.42;
+    if(u<0.2){x=3+r()*8;y=8+r()*(WH-16);}
+    else if(u<0.4){x=WW-11+r()*8;y=8+r()*(WH-16);}
+    else if(u<1-bottomShare){x=10+r()*(WW-20);y=2.5+r()*4;}
+    else {x=10+r()*(WW-20);y=laneEnd+7+r()*Math.max(3,WH-laneEnd-11);}
     const child=i%9===4;
     ambient.push({x,y,tx:x,ty:y,ci:i%10,bi:(i*3+1)%8,si:(i*5+2)%6,
       skin:SKIN[i%SKIN.length],hairIdx:(i*2)%6,
@@ -511,7 +551,8 @@ const ambient=[];
       hgt:child?0.7:0.92+(i%5)*0.04,build:0.9+(i%4)*0.1,child,moustache:false,
       phase:r()*6.28,moving:0,wait:r()*8,seed:r()});
   }
-})();
+}
+buildAmbient();
 
 /* assign movement targets (world coords), walk everyone toward theirs */
 let firstPlace=true;
@@ -554,7 +595,7 @@ function updatePeople(dtReal){
       if(a.wait<=0){ a.wait=2+a.seed*7;
         a.tx=Math.max(2,Math.min(L.WW-2,a.x+(a.seed-0.5)*22));
         a.ty=Math.max(2,Math.min(L.WH-2,a.y+(0.5-a.seed)*10));
-        if(a.ty>21&&a.ty<58&&a.tx>11&&a.tx<L.WW-11) a.ty=a.y; /* keep out of the lanes */
+        if(a.ty>L.laneStart-5&&a.ty<L.laneEnd+5&&a.tx>11&&a.tx<L.WW-11) a.ty=a.y; /* keep out of the lanes */
       } }
     const s=L.proj(a.x,a.y,0); a.px=s.x; a.py=s.y;
   });
@@ -759,6 +800,24 @@ function drawFigure(c,p,scale,waitMin,angry){
   }
 }
 
+/* simplified figure for dense big halls: same colour blocks, fewer paths */
+function drawFigureSimple(c,p,scale,waitMin){
+  const SCH=scheme(), s=scale*(p.hgt||1), x=p.px, y=p.py;
+  const top=p.clothes||SCH.clothes[(p.ci||0)%SCH.clothes.length];
+  const bottom=p.bottom||SCH.bottoms[(p.bi||0)%SCH.bottoms.length];
+  const hair=p.hair||SCH.hair[(p.hairIdx||0)%SCH.hair.length];
+  const stride=p.moving?Math.sin(p.phase)*5*s:0, feetY=y+15*s;
+  blob(c,x,feetY+1.5*s,8*s,3*s,'rgba(0,0,0,.14)');
+  if(waitMin!=null){ c.strokeStyle=waitColour(waitMin); c.lineWidth=2.4*s;
+    c.beginPath(); c.ellipse(x,feetY+1.5*s,10.5*s,4*s,0,0,7); c.stroke(); }
+  limb(c,x-2.6*s,y+3*s,x-2.6*s+stride,feetY-1*s,5.6*s,bottom);
+  limb(c,x+2.6*s,y+3*s,x+2.6*s-stride,feetY-1*s,5.6*s,bottom);
+  c.fillStyle=top; rr2(c,x-8*s,y-13*s,16*s,17*s,6*s); c.fill();
+  blob(c,x,y-19*s,7.4*s,7.4*s,p.skin);
+  if(p.hatIdx>=0) blob(c,x,y-23.5*s,8.6*s,3.4*s,SCH.hats[p.hatIdx%SCH.hats.length]);
+  else if(p.hairStyle!=='bald'){ c.fillStyle=hair;
+    c.beginPath(); c.arc(x,y-20*s,7.5*s,Math.PI*0.96,Math.PI*2.04); c.closePath(); c.fill(); }
+}
 /* isometric box: top + two side faces with shading */
 function isoBox(c,L,x0,y0,x1,y1,z,colTop,colL,colR){
   const a=L.proj(x0,y0,z),b=L.proj(x1,y0,z),d=L.proj(x1,y1,z),e=L.proj(x0,y1,z);
@@ -773,38 +832,48 @@ function shade(hex,f){ const n=parseInt(hex.slice(1),16);
 
 function drawProps(c,L,dark){
   const preset=state.preset||'cafe', col=PRESET_COL[preset];
-  const muted=dark?'#33363e':'#d8dde1', muted2=dark?'#2a2d34':'#c9cfd5';
+  const muted2=dark?'#2a2d34':'#c9cfd5';
   const plant=(x,y)=>{ const p=L.proj(x,y,0);
     c.fillStyle='#a85b38'; c.beginPath(); c.ellipse(p.x,p.y,3.4*L.s*0.16+2,2.2*L.s*0.16+1.4,0,0,7); c.fill();
     c.fillStyle=dark?'#2e5d3a':'#3e7d4e';
     for(let k=0;k<6;k++){ const a=k/6*Math.PI*2;
       c.beginPath(); c.ellipse(p.x+Math.cos(a)*L.s*0.55,p.y-L.s*0.9+Math.sin(a)*L.s*0.3,L.s*0.62,L.s*0.34,a,0,7); c.fill(); } };
   const table=(x,y)=>{ const p=L.proj(x,y,0);
-    c.strokeStyle=muted2; c.lineWidth=Math.max(1.4,L.s*0.22);
+    c.strokeStyle=muted2; c.lineWidth=Math.max(1.2,L.s*0.22);
     c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(p.x,p.y-L.s*1.1); c.stroke();
     c.fillStyle=dark?'#3a3e47':'#ffffff'; c.beginPath(); c.ellipse(p.x,p.y-L.s*1.15,L.s*1.5,L.s*0.78,0,0,7); c.fill();
     c.strokeStyle=muted2; c.lineWidth=1; c.stroke();
-    c.fillStyle=col; c.beginPath(); c.arc(p.x+L.s*0.4,p.y-L.s*1.3,L.s*0.22,0,7); c.fill(); };
-  const seats=(x,y,n,alongX)=>{ for(let i=0;i<n;i++)
-    isoBox(c,L,x+(alongX?i*3.4:0),y+(alongX?0:i*3.4),x+(alongX?i*3.4+2.8:2.8),y+(alongX?2.8:i*3.4+2.8),1.1,
-      dark?'#3d434e':'#b9c4cc',dark?'#2c313a':'#9fabb4',dark?'#23272f':'#8b98a1'); };
-  if(preset==='cafe'){
-    [[6,26],[6,40],[6,54],[L.WW-6,26],[L.WW-6,40],[L.WW-6,54]].forEach(([x,y])=>table(x,y));
-    plant(4,8); plant(L.WW-4,8); plant(4,L.WH-4); plant(L.WW-4,L.WH-4);
-  }else if(preset==='clinic'||preset==='pharmacy'){
-    seats(3.5,26,5,false); seats(L.WW-6.5,26,5,false);
-    if(preset==='pharmacy') for(let i=0;i<4;i++)
-      isoBox(c,L,L.WW-6,44+i*4.4,L.WW-3,47.4+i*4.4,3.4,'#eef2ee','#cfd8cf','#b7c4b7');
-    plant(4,8); plant(L.WW-4,8);
-  }else if(preset==='bank'){
-    [22,38,54].forEach(y=>{ isoBox(c,L,3,y,5.4,y+2.4,7,'#e8ecf0','#c3ccd4','#a9b5bf');
-      isoBox(c,L,L.WW-5.4,y,L.WW-3,y+2.4,7,'#e8ecf0','#c3ccd4','#a9b5bf'); });
-    plant(6,L.WH-4); plant(L.WW-6,L.WH-4);
-  }else if(preset==='airport'){
-    seats(3.5,24,6,false); seats(L.WW-6.5,24,6,false);
+    c.fillStyle=col; c.beginPath(); c.arc(p.x+L.s*0.4,p.y-L.s*1.3,Math.max(1,L.s*0.22),0,7); c.fill(); };
+  const seat=(x,y)=>isoBox(c,L,x,y,x+2.8,y+2.8,1.1,
+      dark?'#3d434e':'#b9c4cc',dark?'#2c313a':'#9fabb4',dark?'#23272f':'#8b98a1');
+  const column=(x,y)=>isoBox(c,L,x,y,x+2.4,y+2.4,7,'#e8ecf0','#c3ccd4','#a9b5bf');
+  const shelf=(x,y)=>isoBox(c,L,x,y,x+3,y+3.4,3.4,'#eef2ee','#cfd8cf','#b7c4b7');
+  const sideItem=preset==='cafe'?table
+    :preset==='bank'?(x,y)=>column(x-1.2,y-1.2)
+    :preset==='pharmacy'?(x,y)=>{ seat(x-1.4,y-1.4); }
+    :(x,y)=>seat(x-1.4,y-1.4);
+  /* side strips alongside the lanes, spaced down the hall */
+  for(let y=28;y<L.laneEnd+4;y+=14){ sideItem(6,y); sideItem(L.WW-6,y); }
+  if(preset==='pharmacy') for(let y=44;y<L.laneEnd+8;y+=8.8) shelf(L.WW-6,y);
+  if(preset==='airport')
     isoBox(c,L,L.WW/2-14,3,L.WW/2+14,5,0.7,dark?'#26292f':'#3a3e47',dark?'#1c1e23':'#2c2f36',dark?'#141519':'#22252b');
-    plant(4,8); plant(L.WW-4,8);
+  /* seating / waiting zone below the lanes — the extra districts of the
+     medium and large halls */
+  if(L.WH-L.laneEnd>20){
+    let rowI=0;
+    for(let y=L.laneEnd+13;y<L.WH-8;y+=13,rowI++){
+      let colI=0;
+      for(let x=16+(rowI%2)*9;x<L.WW-12;x+=18,colI++){
+        if((rowI+colI)%5===4){ plant(x,y); continue; }
+        if(preset==='cafe') table(x,y);
+        else if(preset==='bank'&&(colI%3===0)) column(x-1.2,y-1.2);
+        else if(preset==='pharmacy'&&colI%4===3) shelf(x-1.5,y-1.7);
+        else { seat(x-5,y-1.4); seat(x-1.4,y-1.4); seat(x+2.2,y-1.4); }
+      }
+    }
   }
+  plant(4,8); plant(L.WW-4,8); plant(4,L.WH-4); plant(L.WW-4,L.WH-4);
+  if(L.WW>150){ plant(L.WW/2,4); plant(L.WW/2,L.WH-4); }
   /* entrance / exit mats */
   [[L.doorIn,'#3e7d4e'],[L.doorOut,'#8a867e']].forEach(([d,colr])=>{
     const a=L.proj(d.x-5,d.y-2.4,0),b=L.proj(d.x+5,d.y-2.4,0),e=L.proj(d.x+5,d.y+2.4,0),f=L.proj(d.x-5,d.y+2.4,0);
@@ -813,9 +882,9 @@ function drawProps(c,L,dark){
     c.strokeStyle=colr; c.lineWidth=1.6; c.stroke(); });
 }
 
-function drawScene(c,w,h){
-  const dark=theme==='black';
-  const L=layout(w,h); if(c===ctx) LAY=L;
+/* static hall layer: floor, grid, district tints, props, lane tint, ropes.
+   Cached offscreen so dense big halls do not redraw it every frame. */
+function drawStaticLayer(c,w,h,L,dark){
   const preset=state.preset||'cafe', col=PRESET_COL[preset];
   c.fillStyle=dark?'#101114':'#e6eaed'; c.fillRect(0,0,w,h);
   /* hall floor: big light diamond with soft shadow, like a miniature model base */
@@ -831,33 +900,61 @@ function drawScene(c,w,h){
     c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke(); }
   for(let y=8;y<L.WH;y+=8){ const a=L.proj(0,y,0),b=L.proj(L.WW,y,0);
     c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke(); }
+  if(L.WH-L.laneEnd>20){ /* seating district floor tint */
+    const a=L.proj(8,L.laneEnd+6,0),b=L.proj(L.WW-8,L.laneEnd+6,0),
+          d=L.proj(L.WW-8,L.WH-6,0),e=L.proj(8,L.WH-6,0);
+    c.fillStyle=dark?'rgba(244,201,93,.05)':'rgba(216,164,65,.09)';
+    c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.lineTo(d.x,d.y); c.lineTo(e.x,e.y);
+    c.closePath(); c.fill(); }
   drawProps(c,L,dark);
   /* queue lane floor tint */
   for(let rI=0;rI<L.rows;rI++){
-    const y0=26+rI*5.6-2.6,y1=y0+5.2;
+    const y0=L.laneStart+rI*L.laneGap-2.6,y1=y0+5.2;
     const a=L.proj(12,y0,0),b=L.proj(L.WW-12,y0,0),d=L.proj(L.WW-12,y1,0),e=L.proj(12,y1,0);
-    c.fillStyle=dark?'rgba(255,255,255,.03)':'rgba(56,97,140,.05)';
+    c.fillStyle=dark?'rgba(255,255,255,.04)':'rgba(56,97,140,.08)';
     c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.lineTo(d.x,d.y); c.lineTo(e.x,e.y); c.closePath(); c.fill();
   }
   /* serpentine rope barriers between lanes */
   const ropeRows=Math.min(L.rows,Math.ceil(sim.queue.length/L.perRow)+1);
   for(let rI=0;rI<ropeRows;rI++){
-    const y=26+rI*5.6-2.8;
+    const y=L.laneStart+rI*L.laneGap-2.8;
     c.strokeStyle=dark?'rgba(244,201,93,.45)':'rgba(138,134,126,.6)'; c.lineWidth=Math.max(1.2,L.s*0.2);
-    for(let x=13;x<L.WW-13;x+=11){
-      const a=L.proj(x,y,1.15),b=L.proj(Math.min(x+11,L.WW-13),y,1.15);
+    const postStep=L.WW>150?16:11;
+    for(let x=13;x<L.WW-13;x+=postStep){
+      const a=L.proj(x,y,1.15),b=L.proj(Math.min(x+postStep,L.WW-13),y,1.15);
       c.beginPath(); c.moveTo(a.x,a.y);
       c.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2+L.s*0.55,b.x,b.y); c.stroke();
     }
-    for(let x=13;x<=L.WW-13;x+=11){
+    for(let x=13;x<=L.WW-13;x+=postStep){
       const base=L.proj(x,y,0),topP=L.proj(x,y,1.15);
       c.strokeStyle='#8a867e'; c.lineWidth=Math.max(1.2,L.s*0.2);
       c.beginPath(); c.moveTo(base.x,base.y); c.lineTo(topP.x,topP.y); c.stroke();
       c.fillStyle=col; c.beginPath(); c.arc(topP.x,topP.y,Math.max(1.8,L.s*0.3),0,7); c.fill();
     }
   }
+}
+let staticCache={key:'',canvas:null};
+function drawScene(c,w,h){
+  const dark=theme==='black';
+  const L=layout(w,h,c!==ctx); if(c===ctx) LAY=L;
+  const preset=state.preset||'cafe', col=PRESET_COL[preset];
+  if(c===ctx){
+    const ropeRows=Math.min(L.rows,Math.ceil(sim.queue.length/L.perRow)+1);
+    const key=[w,h,theme,preset,state.size,view.z.toFixed(3),Math.round(view.ox),Math.round(view.oy),ropeRows].join('|');
+    if(staticCache.key!==key){
+      const off=document.createElement('canvas');
+      off.width=Math.max(1,w*DPR); off.height=Math.max(1,h*DPR);
+      const g=off.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0);
+      drawStaticLayer(g,w,h,L,dark);
+      staticCache={key,canvas:off};
+    }
+    c.save(); c.setTransform(1,0,0,1,0,0);
+    c.drawImage(staticCache.canvas,0,0); c.restore();
+  }else{
+    drawStaticLayer(c,w,h,L,dark);
+  }
   /* counter islands (back row) + staff + signs */
-  const pScale=Math.max(0.42,L.s*0.19);
+  const pScale=Math.min(0.95,Math.max(0.34,L.s*0.19));
   L.islands.forEach(isl=>{
     const i=isl.i, open=i<state.staff, sv=sim.servers[i];
     if(open){
@@ -918,10 +1015,14 @@ function drawScene(c,w,h){
   }
   /* people: ambient + queue + at counters + walking out, depth-sorted */
   const cap=L.perRow*L.rows, items=[];
-  ambient.forEach(a=>{ if(a.px!=null&&a.x<L.WW&&a.y<L.WH)
-    items.push({d:a.x+a.y,fn:()=>drawFigure(c,a,pScale*0.66,null,false)}); });
-  sim.queue.slice(0,cap).forEach(p=>{ if(p.px!=null)
-    items.push({d:p.wx+p.wy,fn:()=>drawFigure(c,p,pScale,sim.t-p.arrived,false)}); });
+  const crowd=ambient.length+Math.min(cap,sim.queue.length);
+  const simpleAmbient=crowd>240, simpleQueue=crowd>400;
+  ambient.forEach(a=>{ if(a.px!=null&&a.x<L.WW+2&&a.y<L.WH+2)
+    items.push({d:a.x+a.y,fn:()=>simpleAmbient?drawFigureSimple(c,a,pScale*0.8,null)
+      :drawFigure(c,a,pScale*0.66,null,false)}); });
+  sim.queue.slice(0,cap).forEach((p,i)=>{ if(p.px!=null)
+    items.push({d:p.wx+p.wy,fn:()=>(simpleQueue&&i>50)?drawFigureSimple(c,p,pScale,sim.t-p.arrived)
+      :drawFigure(c,p,pScale,sim.t-p.arrived,false)}); });
   sim.servers.forEach(sv=>{ if(sv.person&&sv.person.px!=null)
     items.push({d:sv.person.wx+sv.person.wy,fn:()=>drawFigure(c,sv.person,pScale,null,false)}); });
   animOut.forEach(a=>items.push({d:a.p.wx+a.p.wy,fn:()=>drawFigure(c,a.p,pScale,null,a.angry)}));
@@ -949,18 +1050,71 @@ function islandAt(x,y){
   }
   return -1;
 }
-canvas.addEventListener('pointerdown',e=>{
+function zoomAt(mx,my,newZ){
+  if(!LAY) return;
+  newZ=Math.min(4,Math.max(1,newZ));
+  const ratio=newZ/view.z;
+  view.ox=mx-LAY.cx0-(mx-LAY.cx0-view.ox)*ratio;
+  view.oy=my-LAY.cy0-(my-LAY.cy0-view.oy)*ratio;
+  view.z=newZ;
+  if(view.z<=1.001){ view.z=1; view.ox=0; view.oy=0; }
+}
+function tapIsland(x,y){
   if(!LAY||$('drawer').classList.contains('open')) return;
-  const i=islandAt(e.clientX,e.clientY);
+  const i=islandAt(x,y);
   if(i<0) return;
-  if(i>=state.staff&&state.staff<10) state.staff++;
+  if(i>=state.staff&&state.staff<sizeCfg().maxCounters) state.staff++;
   else if(i<state.staff&&state.staff>1) state.staff--;
   else return;
   state.preset=''; syncSliders(); buildChips(); refreshOpt(); refreshCompare(); drawHeat();
+}
+const pointers=new Map(); let drag=null, pinch=null;
+canvas.addEventListener('pointerdown',e=>{
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    const [a,b]=[...pointers.values()];
+    pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:view.z};
+    drag=null;
+  }else if(pointers.size===1){
+    drag={x:e.clientX,y:e.clientY,ox:view.ox,oy:view.oy,moved:false};
+  }
 });
 canvas.addEventListener('pointermove',e=>{
-  canvas.style.cursor=islandAt(e.clientX,e.clientY)>=0?'pointer':'default';
+  if(pointers.has(e.pointerId)) pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pointers.size===2){
+    const [a,b]=[...pointers.values()];
+    const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinch.d>0) zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.z*d/pinch.d);
+    return;
+  }
+  if(drag){
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(Math.hypot(dx,dy)>6) drag.moved=true;
+    if(drag.moved&&view.z>1){
+      view.ox=Math.max(-W,Math.min(W,drag.ox+dx));
+      view.oy=Math.max(-H,Math.min(H,drag.oy+dy));
+      canvas.style.cursor='grabbing';
+    }
+    return;
+  }
+  canvas.style.cursor=islandAt(e.clientX,e.clientY)>=0?'pointer':(view.z>1?'grab':'default');
 });
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if(pointers.size<2) pinch=null;
+  if(drag&&pointers.size===0){
+    if(!drag.moved) tapIsland(e.clientX,e.clientY);
+    drag=null; canvas.style.cursor='default';
+  }
+}
+canvas.addEventListener('pointerup',endPointer);
+canvas.addEventListener('pointercancel',endPointer);
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  zoomAt(e.clientX,e.clientY,view.z*(e.deltaY<0?1.12:1/1.12));
+},{passive:false});
+$('fitBtn').onclick=()=>{ view.z=1; view.ox=0; view.oy=0; };
 
 
 function drawChart(){
@@ -997,7 +1151,8 @@ function drawHist(){
   if(st.served){ c.textAlign='right'; c.fillText('p90 '+st.p90.toFixed(1),w-4,20); }
 }
 /* parameter sweep: theory wait for arrivals × counters (tap a cell to jump) */
-const HEAT_LAMBDAS=[10,20,30,40,50,60,70,80,90,100,110,120,130];
+function heatLambdas(){ const step=sizeCfg().lambdaMax<=140?10:sizeCfg().lambdaMax<=300?20:40;
+  return Array.from({length:13},(_,i)=>step*(i+1)); }
 function heatColour(wait){
   if(!isFinite(wait)) return '#7a0a1e';
   if(wait<1) return '#2e7d4f'; if(wait<3) return '#5da05a'; if(wait<6) return '#a8b545';
@@ -1007,33 +1162,36 @@ function drawHeat(){
   const ch=$('heat'); if(!ch) return;
   const c=ch.getContext('2d'), w=ch.width,h=ch.height;
   const padL=44,padB=30,padT=8,padR=8;
-  const cw=(w-padL-padR)/HEAT_LAMBDAS.length, chh=(h-padT-padB)/10;
+  const lams=heatLambdas(), rows=sizeCfg().maxCounters;
+  const cw=(w-padL-padR)/lams.length, chh=(h-padT-padB)/rows;
   c.clearRect(0,0,w,h);
-  for(let rI=0;rI<10;rI++){
-    const counters=10-rI;
-    HEAT_LAMBDAS.forEach((lam,ci)=>{
+  for(let rI=0;rI<rows;rI++){
+    const counters=rows-rI;
+    lams.forEach((lam,ci)=>{
       const e=erlangC(lam,state.service,counters);
       c.fillStyle=heatColour(e.waitMin);
       c.fillRect(padL+ci*cw+1,padT+rI*chh+1,cw-2,chh-2);
-      if(counters===state.staff&&Math.abs(lam-state.lambda)<=5){
+      if(counters===state.staff&&Math.abs(lam-state.lambda)<=lams[0]/2){
         c.strokeStyle=theme==='black'?'#fff':'#1c1e22'; c.lineWidth=3;
         c.strokeRect(padL+ci*cw+1.5,padT+rI*chh+1.5,cw-3,chh-3);
       }
     });
-    c.fillStyle=theme==='black'?'#9aa0a8':'#6b7078'; c.font='600 17px "Noto Sans TC",sans-serif';
-    c.textAlign='right'; c.fillText(String(counters),padL-7,padT+rI*chh+chh/2+6);
+    if(rows<=10||counters%4===0||counters===rows){
+      c.fillStyle=theme==='black'?'#9aa0a8':'#6b7078'; c.font='600 17px "Noto Sans TC",sans-serif';
+      c.textAlign='right'; c.fillText(String(counters),padL-7,padT+rI*chh+chh/2+6); }
   }
   c.textAlign='center';
-  HEAT_LAMBDAS.forEach((lam,ci)=>{ if(ci%2===0) c.fillText(String(lam),padL+ci*cw+cw/2,h-8); });
+  lams.forEach((lam,ci)=>{ if(ci%2===0) c.fillText(String(lam),padL+ci*cw+cw/2,h-8); });
 }
 $('heat').addEventListener('pointerdown',e=>{
   const r=$('heat').getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width*584, y=(e.clientY-r.top)/r.height*392;
   const padL=44,padB=30,padT=8,padR=8;
-  const cw=(584-padL-padR)/HEAT_LAMBDAS.length, chh=(392-padT-padB)/10;
+  const lams=heatLambdas(), rows=sizeCfg().maxCounters;
+  const cw=(584-padL-padR)/lams.length, chh=(392-padT-padB)/rows;
   const ci=Math.floor((x-padL)/cw), rI=Math.floor((y-padT)/chh);
-  if(ci<0||ci>=HEAT_LAMBDAS.length||rI<0||rI>9) return;
-  state.lambda=HEAT_LAMBDAS[ci]; state.staff=10-rI; state.preset='';
+  if(ci<0||ci>=lams.length||rI<0||rI>=rows) return;
+  state.lambda=lams[ci]; state.staff=rows-rI; state.preset='';
   syncSliders(); buildChips(); refreshOpt(); refreshCompare(); drawHeat();
 });
 
@@ -1050,10 +1208,16 @@ function buildChips(){
   mk($('chips'),false); mk($('presetRow'),true);
 }
 function setPreset(k){
-  const p=PRESETS[k]; state.preset=k; state.lambda=p.lambda; state.service=p.service; state.staff=p.staff;
+  const p=PRESETS[k], cfg=sizeCfg(), k2=cfg.maxCounters/10;
+  state.preset=k;
+  state.lambda=Math.min(cfg.lambdaMax,Math.round(p.lambda*k2));
+  state.service=p.service;
+  state.staff=Math.min(cfg.maxCounters,Math.max(1,Math.round(p.staff*k2)));
   syncSliders(); resetSim(); buildChips(); refreshOpt();
 }
 function syncSliders(){
+  const cfg=sizeCfg();
+  $('lambda').max=cfg.lambdaMax; $('staff').max=cfg.maxCounters;
   $('lambda').value=state.lambda; $('service').value=state.service; $('staff').value=state.staff;
   $('speed').value=state.speed; $('target').value=state.target; $('cost').value=state.cost;
   $('lambdaOut').textContent=state.lambda+'/h';
@@ -1062,6 +1226,7 @@ function syncSliders(){
   $('speedOut').textContent=state.speed+'×';
   $('targetOut').textContent=state.target+' '+T[lang].min;
   $('costOut').textContent=state.cost;
+  $('surgeBtn').textContent=T[lang].surge.replace('{n}',cfg.surge);
   drawHeat();
 }
 function refreshOpt(){
@@ -1069,7 +1234,7 @@ function refreshOpt(){
   if(!isPro()){ wrap.innerHTML='<p class="note">'+T[lang].optLocked+'</p>'; return; }
   let rec=-1;
   const rows=[];
-  for(let c=1;c<=10;c++){
+  for(let c=1;c<=sizeCfg().maxCounters;c++){
     const e=erlangC(state.lambda,state.service,c);
     if(rec<0&&isFinite(e.waitMin)&&e.waitMin<=state.target) rec=c;
     rows.push({c,wait:e.waitMin,cost:c*state.cost});
@@ -1085,10 +1250,39 @@ function refreshCompare(){
     '   |   '+T[lang].snapNow+': '+state.lambda+'/h · '+state.service+T[lang].min+' · ×'+state.staff+' → '+fmtWait(now.waitMin);
 }
 function applyScheme(){
-  document.querySelectorAll('.palBtn').forEach(b=>b.classList.toggle('on',b.dataset.scheme===state.scheme));
+  document.querySelectorAll('.palBtn[data-scheme]').forEach(b=>b.classList.toggle('on',b.dataset.scheme===state.scheme));
   try{ localStorage.setItem('queue-scheme',state.scheme); }catch(e){}
 }
-document.querySelectorAll('.palBtn').forEach(b=>{ b.onclick=()=>{ state.scheme=b.dataset.scheme; applyScheme(); }; });
+document.querySelectorAll('.palBtn[data-scheme]').forEach(b=>{ b.onclick=()=>{ state.scheme=b.dataset.scheme; applyScheme(); }; });
+function applySizeUI(){
+  const cfg=sizeCfg();
+  document.querySelectorAll('.sizeBtn').forEach(b=>b.classList.toggle('on',b.dataset.size===state.size));
+  $('sizeNote').textContent=T[lang].sizeNote.replace('{a}',cfg.area)
+    .replace('{c}',cfg.maxCounters).replace('{r}',cfg.rows);
+}
+function setSize(key,opts){
+  opts=opts||{};
+  if(!SIZES[key]) return false;
+  if(SIZES[key].pro&&!isPro()){ MGLPro.open(); return false; }
+  if(key===state.size){ applySizeUI(); return true; }
+  const old=sizeCfg(); state.size=key; const cfg=sizeCfg();
+  if(opts.scale!==false){
+    const ratio=cfg.maxCounters/old.maxCounters;
+    state.lambda=Math.min(cfg.lambdaMax,Math.max(5,Math.round(state.lambda*ratio)));
+    state.staff=Math.min(cfg.maxCounters,Math.max(1,Math.round(state.staff*ratio)));
+    state.preset='';
+  }
+  state.lambda=Math.min(cfg.lambdaMax,state.lambda);
+  state.staff=Math.min(cfg.maxCounters,state.staff);
+  view.z=1; view.ox=0; view.oy=0;
+  buildAmbient(); firstPlace=true;
+  resetSim(); stepSim(140);
+  try{ localStorage.setItem('queue-size',key); }catch(e){}
+  storedSize=key;
+  applySizeUI(); syncSliders(); buildChips(); refreshOpt(); refreshCompare();
+  return true;
+}
+document.querySelectorAll('.sizeBtn').forEach(b=>{ b.onclick=()=>setSize(b.dataset.size); });
 function applyTheme(){ document.documentElement.dataset.theme=theme==='silver'?'':theme;
   try{ localStorage.setItem('queue-theme',theme); }catch(e){} }
 function applyLang(){
@@ -1101,9 +1295,9 @@ function applyLang(){
   $('pauseBtn').textContent=state.paused?T[lang].resume:T[lang].pause;
   try{ localStorage.setItem('openx-lang',lang); }catch(e){}
   if(window.MGLPro) MGLPro.setFeatures(
-    ['Airport and pharmacy presets','Rush hour, priority lane and walk-aways','Full staffing table with cost','Snapshot compare, share links and JSON','PNG export at 2048 px'],
-    ['機場同藥房預設場景','繁忙時段、優先通道同等唔到走人','完整人手表連成本','快照比較、分享連結同 JSON','PNG 2048 匯出']);
-  buildChips(); syncSliders(); refreshOpt(); refreshCompare();
+    ['Medium (×4 area) and Large (×8 area) halls — more counters, lanes and crowd','Airport and pharmacy presets','Rush hour, priority lane and walk-aways','Full staffing table with cost','Snapshot compare, share links and JSON','PNG export at 2048 px'],
+    ['中尺寸（面積 ×4）同大尺寸（面積 ×8）大堂——更多櫃檯、隊道同人流','機場同藥房預設場景','繁忙時段、優先通道同等唔到走人','完整人手表連成本','快照比較、分享連結同 JSON','PNG 2048 匯出']);
+  buildChips(); syncSliders(); refreshOpt(); refreshCompare(); applySizeUI();
 }
 function setDrawer(open){ $('drawer').classList.toggle('open',open); $('menuBtn').setAttribute('aria-expanded',String(open)); }
 $('menuBtn').onclick=()=>setDrawer(!$('drawer').classList.contains('open'));
@@ -1124,7 +1318,7 @@ $('target').oninput=e=>{ state.target=+e.target.value; syncSliders(); refreshOpt
 $('cost').oninput=e=>{ state.cost=+e.target.value; syncSliders(); refreshOpt(); };
 $('pauseBtn').onclick=()=>{ state.paused=!state.paused; $('pauseBtn').textContent=state.paused?T[lang].resume:T[lang].pause; };
 $('resetBtn').onclick=()=>resetSim();
-$('surgeBtn').onclick=()=>surge(12);
+$('surgeBtn').onclick=()=>surge(sizeCfg().surge);
 function togglePro(id,key){ $(id).onclick=()=>{ if(!isPro()){ MGLPro.open(); return; }
   state[key]=!state[key]; $(id).classList.toggle('on',state[key]); }; }
 togglePro('rushBtn','rush'); togglePro('prioBtn','priority'); togglePro('walkBtn','walkaway');
@@ -1136,20 +1330,24 @@ function exportPNG(size){
   const g=c.getContext('2d');
   const saved=[];
   const snap=(p,x,y)=>{ saved.push([p,p.wx,p.wy,p.px,p.py]); p.wx=x; p.wy=y; };
-  const L=layout(1280,800), cap=L.perRow*L.rows;
+  const L=layout(1280,800,true), cap=L.perRow*L.rows;
   sim.queue.slice(0,cap).forEach((p,i)=>{ const t=slotPos(L,i); snap(p,t.x,t.y); });
   sim.servers.forEach((sv,i)=>{ if(sv.person) snap(sv.person,L.islands[Math.min(i,L.shown-1)].cx,20.5); });
+  const savedPx=[];
+  ambient.forEach(a=>{ savedPx.push([a,a.px,a.py]); const s=L.proj(a.x,a.y,0); a.px=s.x; a.py=s.y; });
+  animOut.forEach(a=>{ savedPx.push([a.p,a.p.px,a.p.py]); const s=L.proj(a.p.wx,a.p.wy,0); a.p.px=s.x; a.p.py=s.y; });
   sim.queue.forEach(p=>{ const s=L.proj(p.wx,p.wy,0); p.px=s.x; p.py=s.y; });
   sim.servers.forEach(sv=>{ if(sv.person){ const s=L.proj(sv.person.wx,sv.person.wy,0); sv.person.px=s.x; sv.person.py=s.y; } });
   g.save(); g.scale(size/1280,size/1280); drawScene(g,1280,800); g.restore();
   saved.forEach(([p,wx,wy,px,py])=>{ p.wx=wx; p.wy=wy; p.px=px; p.py=py; });
+  savedPx.forEach(([p,px,py])=>{ p.px=px; p.py=py; });
   g.fillStyle=theme==='black'?'#eceef1':'#1c1e22';
   g.font='400 '+Math.round(size*0.032)+'px "Dela Gothic One","Noto Sans TC",sans-serif'; g.textAlign='left';
   g.fillText('QUEUE',size*0.04,c.height-size*0.07);
   g.font='500 '+Math.round(size*0.016)+'px "Noto Sans TC",sans-serif';
   g.fillStyle='#8a867e';
   const st=stats();
-  g.fillText(state.lambda+'/h · '+state.service+' min · ×'+state.staff+' · avg wait '+st.avgWait.toFixed(1)+' min · Mountain Grey Lab',size*0.04,c.height-size*0.035);
+  g.fillText('map ×'+sizeCfg().area+' area · '+state.lambda+'/h · '+state.service+' min · ×'+state.staff+' · avg wait '+st.avgWait.toFixed(1)+' min · Mountain Grey Lab',size*0.04,c.height-size*0.035);
   const a=document.createElement('a'); a.download='queue-'+size+'.png'; a.href=c.toDataURL('image/png'); a.click();
 }
 $('pngBtn').onclick=()=>exportPNG(1024);
@@ -1160,7 +1358,7 @@ $('shareBtn').onclick=async()=>{ if(!isPro()){ MGLPro.open(); return; }
   try{ await navigator.clipboard.writeText(location.href); $('hint').textContent=T[lang].copied; }catch(e){}
 };
 $('jsonBtn').onclick=()=>{ if(!isPro()){ MGLPro.open(); return; }
-  const data={tool:'Queue',lambda:state.lambda,serviceMin:state.service,staff:state.staff,
+  const data={tool:'Queue',mapSize:state.size,mapArea:sizeCfg().area,lambda:state.lambda,serviceMin:state.service,staff:state.staff,
     theory:erlangC(state.lambda,state.service,state.staff),simulated:stats()};
   const a=document.createElement('a'); a.download='queue.json';
   a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(data,null,2)); a.click();
@@ -1168,9 +1366,9 @@ $('jsonBtn').onclick=()=>{ if(!isPro()){ MGLPro.open(); return; }
 function loadHash(){
   const m=location.hash.match(/#q=([\d.,]+)/); if(!m||!isPro()) return;
   const [l,s,c,r,p,w]=m[1].split(',').map(Number);
-  if(l) state.lambda=Math.min(140,Math.max(5,l));
+  if(l) state.lambda=Math.min(sizeCfg().lambdaMax,Math.max(5,l));
   if(s) state.service=Math.min(20,Math.max(1,s));
-  if(c) state.staff=Math.min(10,Math.max(1,c));
+  if(c) state.staff=Math.min(sizeCfg().maxCounters,Math.max(1,c));
   state.rush=!!r; state.priority=!!p; state.walkaway=!!w;
   $('rushBtn').classList.toggle('on',state.rush);
   $('prioBtn').classList.toggle('on',state.priority);
@@ -1202,10 +1400,13 @@ function frame(ts){
   }
   requestAnimationFrame(frame);
 }
-applyTheme(); applyLang(); applyScheme(); resetSim(); stepSim(200); loadHash();
-if(window.MGLPro){ MGLPro.init(); MGLPro.onChange(()=>{ refreshOpt(); loadHash(); }); }
+applyTheme(); applyLang(); applyScheme(); applySizeUI(); resetSim(); stepSim(200); loadHash();
+if(window.MGLPro){ MGLPro.init();
+  MGLPro.onChange(()=>{ refreshOpt();
+    if(isPro()&&storedSize!==state.size) setSize(storedSize);
+    loadHash(); }); }
 requestAnimationFrame(frame);
-window.__queue={state,sim,stats,erlangC,stepSim,resetSim,setPreset,surge,drawHeat,animOut,layout,islandAt,getLAY:()=>LAY,SCHEMES,HAIRSTYLES,OUTFITS,applyScheme,
+window.__queue={state,sim,stats,erlangC,stepSim,resetSim,setPreset,surge,drawHeat,animOut,layout,islandAt,getLAY:()=>LAY,SCHEMES,HAIRSTYLES,OUTFITS,applyScheme,SIZES,setSize,sizeCfg,view,zoomAt,getAmbient:()=>ambient,heatLambdas,
   setParams(p){ Object.assign(state,p); syncSliders(); refreshOpt(); }};
 </script>
 </body>
